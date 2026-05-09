@@ -15,6 +15,19 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 2 因子计算**：
+  - `src/indicators/technical.py`：MA / EMA / MACD / RSI / 布林带 / KDJ / ATR、量比、N 日新高低
+  - `src/indicators/risk.py`：已实现波动率（年化）、平均成交额、换手率 z-score、回撤、下行波动率
+  - `src/indicators/meta.py`：上市天数、市值、行业归一
+  - `src/fundamentals/`：valuation (PE/PB/PEG)、profitability (ROE/ROA/毛利率)、growth (YoY/QoQ)、quality (现金流质量、债务比)
+  - `src/sentiment/flow.py`：北向资金变化与百分比变化
+  - `src/factors.py`：因子 orchestrator
+    - `FactorSpec` 描述 + 默认 14 个因子（技术 12 + 风控 2）
+    - `compute_factors(panel, *, factors, as_of)` 批量计算 + 截面切片
+    - `factor_coverage` 覆盖率报告
+  - 关键检查测试：覆盖率、按 as_of 切片、无未来函数（用历史数据子集对比同一日期因子值）
+  - `stock-cli factors recompute --date X` / `factors coverage --date X` 子命令
+  - 30 个新增因子单元测试
 - **Phase 1 数据底座（部分）**：
   - `src/data/schemas.py`：pyarrow schema 定义（kline/financial/stock_basic/calendar/north_money/dragon_tiger/signals/factors_daily）
   - `src/data/fetcher.py`：抽象 `Fetcher` 基类 + `AKShareFetcher`、令牌桶限速器、指数退避重试

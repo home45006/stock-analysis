@@ -9,7 +9,7 @@ from enum import Enum
 import pandas as pd
 
 
-class Severity(str, Enum):
+class Severity(str, Enum):  # noqa: UP042 - keep str+Enum for json serialization compat
     HARD = "HARD"
     SOFT = "SOFT"
     INFO = "INFO"

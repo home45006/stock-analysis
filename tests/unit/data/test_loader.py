@@ -9,9 +9,8 @@ import pandas as pd
 import pytest
 
 from src.data.loader import Loader
-from src.data.schemas import KLINE_DAILY_QFQ, STOCK_BASIC, TRADING_CALENDAR
+from src.data.schemas import KLINE_DAILY_QFQ, STOCK_BASIC, TRADING_CALENDAR, cast_to_schema
 from src.data.storage import atomic_write_parquet, write_full, write_partitioned
-from src.data.schemas import cast_to_schema
 from src.settings import DataPathsConfig
 
 
@@ -71,7 +70,9 @@ def test_get_kline_filters_by_date_range(loader: Loader) -> None:
 
 
 def test_query_rejects_non_select(loader: Loader) -> None:
-    with pytest.raises(Exception):  # LoaderError
+    from src.exceptions import LoaderError
+
+    with pytest.raises(LoaderError):
         loader.query("DROP TABLE foo")
 
 

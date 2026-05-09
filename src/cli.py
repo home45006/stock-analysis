@@ -132,6 +132,86 @@ def validate_table(
 
 
 # ---------------------------------------------------------------------------
+# 因子子命令
+# ---------------------------------------------------------------------------
+
+
+factors_app = typer.Typer(help="因子计算与覆盖率报告")
+app.add_typer(factors_app, name="factors")
+
+
+@factors_app.command("recompute")
+def factors_recompute(
+    as_of: Annotated[str, typer.Option("--date", help="截面日期 YYYY-MM-DD")],
+    codes: Annotated[
+        str | None,
+        typer.Option("--codes", help="逗号分隔股票代码；默认全市场"),
+    ] = None,
+    lookback_days: Annotated[
+        int,
+        typer.Option("--lookback", help="回溯天数（用于 rolling 因子）"),
+    ] = 250,
+) -> None:
+    """重算指定日期的截面因子并写入 factors_daily。"""
+
+    from datetime import timedelta
+
+    from src.data.loader import Loader
+    from src.data.schemas import factors_daily_schema
+    from src.data.storage import write_partitioned
+    from src.factors import DEFAULT_FACTORS, compute_factors
+    from src.settings import get_settings
+
+    target = _parse_date(as_of)
+    start = target - timedelta(days=lookback_days)
+
+    loader = Loader()
+    code_list = (
+        [c.strip() for c in codes.split(",")] if codes else loader.get_universe(target)
+    )
+    if not code_list:
+        typer.echo("no codes to compute; populate stock_basic first", err=True)
+        raise typer.Exit(2)
+
+    typer.echo(f"loading kline for {len(code_list)} codes ...")
+    panel = loader.get_kline(code_list, start, target)
+    if panel.empty:
+        typer.echo("no kline data in window", err=True)
+        raise typer.Exit(2)
+
+    typer.echo("computing factors ...")
+    factors = compute_factors(panel, as_of=target)
+    if factors.empty:
+        typer.echo("factor result is empty", err=True)
+        raise typer.Exit(2)
+
+    schema = factors_daily_schema([f.name for f in DEFAULT_FACTORS])
+    root = get_settings().data.processed / "factors_daily"
+    n = write_partitioned(factors, schema, root)
+    typer.echo(f"wrote {n} factor rows -> {root}")
+
+
+@factors_app.command("coverage")
+def factors_coverage_cmd(
+    as_of: Annotated[str, typer.Option("--date", help="YYYY-MM-DD")],
+) -> None:
+    """打印当日各因子的覆盖率。"""
+    import pandas as pd
+
+    from src.factors import factor_coverage
+    from src.settings import get_settings
+
+    target = _parse_date(as_of)
+    path = get_settings().data.processed / "factors_daily" / f"date={target}" / "data.parquet"
+    if not path.exists():
+        typer.echo(f"no factors at {path}", err=True)
+        raise typer.Exit(2)
+    df = pd.read_parquet(path)
+    cov = factor_coverage(df)
+    typer.echo(cov.to_string(index=False))
+
+
+# ---------------------------------------------------------------------------
 # 入口
 # ---------------------------------------------------------------------------
 
