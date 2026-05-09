@@ -25,6 +25,27 @@
 - **架构**：完全遵循 `docs/ARCHITECTURE.md` 的 L1-L6 分层
 
 ### Added
+- **Phase 5 Dashboard 增强（可视化全套）**：
+  - `apps/_charts.py`：Plotly 通用图表组件库
+    - K 线 + 成交量副图（A股红涨绿跌）
+    - 净值曲线（含基准）+ 回撤区域图
+    - 月度收益热力图（年×月）
+    - 行业涨跌横向 bar / 行业分布饼图
+    - 因子雷达 / 直方图 / 多曲线叠加
+    - 通用时序折线
+  - `apps/_data_access.py`：数据访问层
+    - 真实数据缓存（@st.cache_data）
+    - 7 个 demo 数据工厂（kline/signals/index/industry/north/factor/IC/quintile）
+    - `is_demo_mode()` + `demo_banner()`：无数据时自动降级到合成数据
+  - 6 个 Streamlit 页面（全部 HTTP 200 验证通过）：
+    - `dashboard.py`：欢迎页 + 速览 + 最近回测列表
+    - `01_market_overview.py`：多指数归一化曲线 + 行业排名 + 行业饼图 + 北向资金
+    - `02_screener.py`：Top-N 表格 + 行业饼图 + 单股 K 线钻取 + 因子雷达 + 加自选
+    - `03_watchlist.py`：持仓快照表（红涨绿跌着色）+ 持仓敞口 + 行业敞口 + 组合净值 + 异动提醒
+    - `04_backtest.py`：参数侧栏 + 净值曲线 + 回撤 + 月度热力 + 交易明细 + 历史回测加载
+    - `05_factor_research.py`：因子分布 + Top/Bottom + IC 时序 + ICIR + 五分位分组净值
+    - `06_system.py`：数据更新状态 + 文件清单 + 隔离区监控 + 回测记录
+  - ruff 配置：`apps/**/*.py` 豁免 N806/N816（Streamlit colA/colB 惯用）
 - **Phase 5 Dashboard + 告警**：
   - `src/notify/email.py`：SMTP 邮件推送（可注入 SMTP factory，便于测试）
   - `src/notify/dingtalk.py`：钉钉 Webhook 推送
