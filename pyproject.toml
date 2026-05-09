@@ -81,7 +81,16 @@ exclude = ["notebooks/", "tests/", "build/", "dist/"]
 warn_unused_ignores = false
 
 [[tool.mypy.overrides]]
-module = ["akshare.*", "vectorbt.*", "talib.*", "duckdb.*", "loguru.*"]
+module = [
+    "akshare.*",
+    "vectorbt.*",
+    "talib.*",
+    "duckdb.*",
+    "loguru.*",
+    "pandas.*",
+    "pyarrow.*",
+    "pyarrow",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

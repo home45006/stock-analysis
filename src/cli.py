@@ -1,22 +1,24 @@
 """统一 CLI 入口（typer）。
 
 入口已注册为 ``stock-cli``（见 pyproject.toml ``[project.scripts]``）。
-本模块只放骨架与 hello 子命令；具体业务子命令在 Phase 1+ 注册。
 
-示例：
-
-    $ stock-cli hello
-    $ stock-cli config
-    $ stock-cli version
+子命令：
+- ``stock-cli hello``：smoke test
+- ``stock-cli version``：版本号
+- ``stock-cli config``：打印当前配置
+- ``stock-cli init --since YYYY-MM-DD``：全量初始化
+- ``stock-cli update``：日常增量更新
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from datetime import date, datetime
 from typing import Annotated
 
 import typer
+from loguru import logger
 
 from src import __version__
 from src.settings import get_settings
@@ -27,6 +29,11 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+
+
+# ---------------------------------------------------------------------------
+# 通用
+# ---------------------------------------------------------------------------
 
 
 @app.command()
@@ -57,11 +64,84 @@ def config(
     typer.echo(json.dumps(data, indent=2, ensure_ascii=False, default=str))
 
 
+# ---------------------------------------------------------------------------
+# 数据子命令
+# ---------------------------------------------------------------------------
+
+
+def _parse_date(value: str) -> date:
+    return datetime.strptime(value, "%Y-%m-%d").date()
+
+
+@app.command("init")
+def init_data(
+    since: Annotated[str, typer.Option("--since", help="初始化起始日期 YYYY-MM-DD")],
+    codes: Annotated[
+        str | None,
+        typer.Option("--codes", help="逗号分隔的股票代码；默认全市场（需先有 stock_basic）"),
+    ] = None,
+) -> None:
+    """全量初始化数据：基础信息 + 日历 + 行情。"""
+    from src.data.fetcher import default_fetcher
+    from src.data.updater import Updater
+
+    code_list = [c.strip() for c in codes.split(",")] if codes else None
+    start_date = _parse_date(since)
+
+    updater = Updater(default_fetcher())
+    typer.echo(f"initializing data since {start_date}...")
+    results = updater.initial_load(since=start_date, codes=code_list)
+    typer.echo(json.dumps(results, indent=2, ensure_ascii=False))
+
+
+@app.command("update")
+def update_data(
+    codes: Annotated[
+        str | None,
+        typer.Option("--codes", help="逗号分隔的股票代码；默认全市场"),
+    ] = None,
+) -> None:
+    """每日增量更新。"""
+    from src.data.fetcher import default_fetcher
+    from src.data.updater import Updater
+
+    code_list = [c.strip() for c in codes.split(",")] if codes else None
+    updater = Updater(default_fetcher())
+    typer.echo("running daily increment...")
+    results = updater.daily_increment(code_list)
+    typer.echo(json.dumps(results, indent=2, ensure_ascii=False))
+
+
+@app.command("validate")
+def validate_table(
+    table: Annotated[str, typer.Argument(help="schema 名，如 kline_daily_qfq")],
+    file: Annotated[str, typer.Argument(help="待校验 parquet 文件")],
+) -> None:
+    """跑一个 parquet 文件的全部校验规则。"""
+    import pandas as pd
+
+    from src.data.validator import validate
+
+    df = pd.read_parquet(file)
+    result = validate(df, schema_name=table)
+    typer.echo(result.summary())
+    for v in result.violations:
+        typer.echo(f"  {v}")
+    if result.hard:
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# 入口
+# ---------------------------------------------------------------------------
+
+
 def main() -> None:
     """脚本入口（兼容 ``python -m src.cli``）。"""
     try:
         app()
     except Exception as exc:  # noqa: BLE001 - top-level CLI guard
+        logger.exception("CLI failed")
         typer.secho(f"error: {exc}", err=True, fg=typer.colors.RED)
         sys.exit(1)
 

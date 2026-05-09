@@ -15,6 +15,15 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 1 数据底座（部分）**：
+  - `src/data/schemas.py`：pyarrow schema 定义（kline/financial/stock_basic/calendar/north_money/dragon_tiger/signals/factors_daily）
+  - `src/data/fetcher.py`：抽象 `Fetcher` 基类 + `AKShareFetcher`、令牌桶限速器、指数退避重试
+  - `src/data/validator/`：HARD/SOFT/INFO 三档校验框架，已实现 K1-K10、F1-F5、B1-B3 规则
+  - `src/data/storage.py`：原子写 parquet（tmp+replace）、按 schema 强校验、按 PK 去重 upsert、按分区写
+  - `src/data/loader.py`：DuckDB-backed `Loader`，提供 `get_kline / get_universe / get_calendar / get_factors / get_financial / query`
+  - `src/data/updater.py`：增量更新调度，含元数据维护与隔离区（quarantine）
+  - `stock-cli init / update / validate` 三个数据子命令
+  - 42 个新增数据层单元测试（fetcher/validator/storage/loader/updater）
 - **Phase 0 项目骨架**：
   - `pyproject.toml` 配置 uv 依赖、ruff/black/mypy/pytest 工具链
   - 标准目录结构（`src/`、`tests/`、`config/`、`data/`、`apps/` 等）
