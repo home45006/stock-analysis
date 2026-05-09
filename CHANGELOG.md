@@ -15,6 +15,35 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 3 策略与回测**：
+  - `src/strategies/base.py`：`Strategy` 抽象基类、`Signal` / `SignalSet` dataclass、参数指纹
+  - 4 个原型策略：
+    - `trend_ma`：短均线上穿长均线 + 量能放大
+    - `macd_momentum`：MACD 金叉 + 柱状图由负转正
+    - `oversold_rebound`：RSI 超卖 + 显著回撤后的均值回归
+    - `industry_rotation`：行业动量轮动（行业内 top-K）
+  - `src/strategies/__init__.py::discover_strategies` 自动发现机制
+  - `src/backtest/constraints.py`：A股交易约束
+    - T+1（当日买入不能当日卖出）
+    - 涨跌停拒单（主板 10% / 创业板 / 科创板 20% / 北交所 30%）
+    - 停牌跳过、ST 剔除、新上市 60 日剔除
+    - 印花税 + 佣金（含最低 5 元）+ 滑点
+  - `src/backtest/metrics.py`：全套绩效指标
+    - 累计 / 年化收益、最大回撤、夏普、索提诺、卡玛
+    - 胜率、盈亏比、平均持仓天数、换手率
+    - Beta / Alpha / 信息比率
+  - `src/backtest/engine.py`：事件驱动回测引擎
+    - 逐日推进，开盘成交，应用全部约束
+    - 持仓限制、score-weighted 权重、止损止盈、最大回撤熔断
+    - `BacktestConfig` / `BacktestResult` / `run_backtest` / `save_run` / `load_run`
+  - `src/backtest/report.py`：Markdown 回测报告生成
+  - `stock-cli backtest -s STRATEGY --start X --end Y` 子命令
+  - 41 个新增策略/回测单元测试，覆盖：
+    - 4 个策略的合约一致性 + 参数指纹
+    - **关键检查**：四个策略的"无未来函数"测试（同日期下用全量 vs 子集数据计算信号一致）
+    - A股 9 类约束的正负样本
+    - Metrics 指标对照已知样本
+    - 回测端到端 + 持久化往返
 - **Phase 2 因子计算**：
   - `src/indicators/technical.py`：MA / EMA / MACD / RSI / 布林带 / KDJ / ATR、量比、N 日新高低
   - `src/indicators/risk.py`：已实现波动率（年化）、平均成交额、换手率 z-score、回撤、下行波动率

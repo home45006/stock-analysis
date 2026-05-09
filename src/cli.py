@@ -191,6 +191,41 @@ def factors_recompute(
     typer.echo(f"wrote {n} factor rows -> {root}")
 
 
+@app.command("backtest")
+def backtest_cmd(
+    strategy: Annotated[str, typer.Option("--strategy", "-s", help="策略名")],
+    start: Annotated[str, typer.Option("--start", help="起始日期 YYYY-MM-DD")],
+    end: Annotated[str, typer.Option("--end", help="结束日期 YYYY-MM-DD")],
+    universe: Annotated[str, typer.Option("--universe", help="股票池：all / 逗号分隔代码")] = "all",
+    capital: Annotated[float, typer.Option("--capital", help="初始资金")] = 1_000_000,
+    params_json: Annotated[
+        str | None,
+        typer.Option("--params", help="策略参数 JSON，如 '{\"short_window\":5}'"),
+    ] = None,
+) -> None:
+    """跑一次回测，结果写到 data/backtest/runs/{run_id}/。"""
+    from src.backtest import BacktestConfig, run_backtest, save_run, write_report
+
+    params = json.loads(params_json) if params_json else {}
+    universe_arg: str | list[str] = (
+        [c.strip() for c in universe.split(",")] if "," in universe else universe
+    )
+    cfg = BacktestConfig(
+        strategy_name=strategy,
+        strategy_params=params,
+        start=_parse_date(start),
+        end=_parse_date(end),
+        universe=universe_arg,
+        capital=capital,
+    )
+    typer.echo(f"running backtest: {cfg.strategy_name} {cfg.start}..{cfg.end}")
+    result = run_backtest(cfg)
+    base = save_run(result)
+    write_report(result, base / "REPORT.md")
+    typer.echo(json.dumps(result.metrics.to_dict(), indent=2, ensure_ascii=False))
+    typer.echo(f"saved to {base}")
+
+
 @factors_app.command("coverage")
 def factors_coverage_cmd(
     as_of: Annotated[str, typer.Option("--date", help="YYYY-MM-DD")],
