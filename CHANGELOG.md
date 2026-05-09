@@ -14,7 +14,31 @@
 
 ## [Unreleased]
 
+### Implementation summary
+
+按 `docs/00_overview/DEVELOPMENT_PLAN.md` 完成 Phase 0-5 端到端骨架。
+
+- **代码量**：~7100 行（src 5400 + tests 1700）
+- **测试**：153 用例，全部通过（≈ 2.2s）
+- **工具链**：`uv run pytest` / `ruff check` / `mypy src` 全绿
+- **CLI**：9 个子命令注册成功
+- **架构**：完全遵循 `docs/ARCHITECTURE.md` 的 L1-L6 分层
+
 ### Added
+- **Phase 5 Dashboard + 告警**：
+  - `src/notify/email.py`：SMTP 邮件推送（可注入 SMTP factory，便于测试）
+  - `src/notify/dingtalk.py`：钉钉 Webhook 推送
+    - HMAC-SHA256 加签
+    - text + markdown 两种消息类型
+    - @ 指定手机号 / @所有人
+  - `apps/dashboard.py`：Streamlit 主入口
+  - `apps/pages/`：4 个子页面
+    - `01_market_overview.py`：市场概览
+    - `02_screener.py`：当日 Top 关注列表
+    - `03_watchlist.py`：自选股监控
+    - `04_backtest.py`：交互式策略回测
+  - `scripts/daily_pipeline.py`：端到端调度脚本（cron / systemd 调用）
+  - 7 个新增通知层单元测试（邮件 + 钉钉，全部 mock 真实 IO）
 - **Phase 4 决策融合与信号**：
   - `src/screener/aggregator.py`：多策略加权聚合
     - 任一策略 sell 即出局（保守原则）

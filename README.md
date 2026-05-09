@@ -39,17 +39,38 @@
 uv sync
 
 # 2. 初始化数据（首次约 30 分钟）
-stock-cli init --since 2020-01-01
+uv run stock-cli init --since 2020-01-01
 
 # 3. 每日增量更新（推荐 cron 17:00 触发）
-stock-cli update
+uv run stock-cli update
 
-# 4. 生成今日信号
-stock-cli signal
+# 4. 重算因子
+uv run stock-cli factors recompute --date 2025-05-09
 
-# 5. 启动 Dashboard
-streamlit run apps/dashboard.py
+# 5. 生成今日 Top-20 关注列表
+uv run stock-cli signal --date 2025-05-09
+
+# 6. 跑一次回测
+uv run stock-cli backtest -s trend_ma --start 2020-01-01 --end 2025-12-31
+
+# 7. 启动 Dashboard
+uv run streamlit run apps/dashboard.py
+
+# 8. 一键流水线（数据→因子→信号→推送）
+uv run python scripts/daily_pipeline.py
 ```
+
+完整 CLI：
+
+| 命令 | 用途 |
+|---|---|
+| `stock-cli init --since` | 全量初始化 |
+| `stock-cli update` | 每日增量更新 |
+| `stock-cli validate` | 校验 parquet 文件 |
+| `stock-cli factors recompute --date` | 重算因子 |
+| `stock-cli factors coverage --date` | 因子覆盖率 |
+| `stock-cli signal --date` | 生成关注列表 |
+| `stock-cli backtest -s X --start Y --end Z` | 跑回测 |
 
 ---
 
