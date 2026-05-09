@@ -15,6 +15,15 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 0 项目骨架**：
+  - `pyproject.toml` 配置 uv 依赖、ruff/black/mypy/pytest 工具链
+  - 标准目录结构（`src/`、`tests/`、`config/`、`data/`、`apps/` 等）
+  - `src/exceptions.py`：项目异常层次（数据 / 因子 / 策略 / 回测 / 信号 / 通知）
+  - `src/settings.py`：pydantic-settings 全局配置加载（env > yaml > 默认值）
+  - `src/cli.py`：typer CLI 骨架，含 `hello` / `version` / `config` 命令
+  - `config/settings.yaml` + `config/secrets.example.yaml` 配置模板
+  - smoke / settings / exceptions / cli 单元测试（20 用例全过）
+  - `.pre-commit-config.yaml`、`.gitignore`
 - 项目方案文档 `PROJECT_PLAN.md`
 - 系统架构设计文档 `docs/ARCHITECTURE.md`
 - 文档体系规划 `docs/DOCUMENTATION_PLAN.md`

@@ -1,0 +1,64 @@
+# 全局配置 - 详见 docs/07_ops/CONFIG_REFERENCE.md
+data:
+  root_path: "./data"
+  raw_subpath: "raw"
+  processed_subpath: "processed"
+  cache_subpath: "cache"
+  audit_subpath: "audit"
+  quarantine_subpath: "quarantine"
+  factors_subpath: "factors"
+  signals_subpath: "signals"
+  backtest_subpath: "backtest"
+  meta_subpath: "meta"
+
+duckdb:
+  database_path: ":memory:"
+  threads: 4
+  memory_limit: "4GB"
+
+fetcher:
+  rate_limit_per_sec: 5
+  retry_max: 3
+  retry_backoff: 2.0
+  timeout: 30
+  batch_size: 100
+
+locale:
+  timezone: "Asia/Shanghai"
+  market: "A_SHARE"
+
+logging:
+  level: "INFO"
+  rotation: "1 day"
+  retention: "30 days"
+  format: "text"
+
+scheduler:
+  daily_update_time: "17:00"
+  signal_generation_time: "17:30"
+
+notify:
+  enabled: false
+  channels: ["email"]
+  on_signal: true
+  on_error: true
+
+risk:
+  capital_total: 1000000
+  max_positions: 10
+  max_single_weight: 0.10
+  max_industry_weight: 0.30
+  max_drawdown_stop: 0.20
+  liquidity_min_amount: 50000000
+
+backtest:
+  fee_rate: 0.00025
+  fee_min: 5.0
+  stamp_duty: 0.0005
+  slippage: 0.001
+  benchmark: "000300.SH"
+  enforce_t_plus_1: true
+  enforce_price_limit: true
+  enforce_suspension: true
+  exclude_st: true
+  exclude_new_listing_days: 60
