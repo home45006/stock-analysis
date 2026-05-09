@@ -15,6 +15,20 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 4 决策融合与信号**：
+  - `src/screener/aggregator.py`：多策略加权聚合
+    - 任一策略 sell 即出局（保守原则）
+    - 同股多策略加权求和
+    - `min_strategies_voted` 控制最低投票数
+  - `src/risk/filters.py`：硬性过滤（ST / 退市 / 停牌 / 新上市 / 流动性）
+  - `src/screener/ranker.py`：行业分散排序（单行业 ≤ K 只）
+  - `src/screener/watchlist.py`：每日 Top-N 端到端
+    - `DailyWatchlist` 容器
+    - `build_watchlist`：聚合 → 过滤 → 排序 → 解释
+    - `persist_signals`：写入 ``data/processed/signals/`` 分区表
+    - Markdown 渲染
+  - `stock-cli signal --date X` 子命令
+  - 13 个新增 screener 测试
 - **Phase 3 策略与回测**：
   - `src/strategies/base.py`：`Strategy` 抽象基类、`Signal` / `SignalSet` dataclass、参数指纹
   - 4 个原型策略：

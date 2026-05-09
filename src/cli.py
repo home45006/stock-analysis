@@ -191,6 +191,51 @@ def factors_recompute(
     typer.echo(f"wrote {n} factor rows -> {root}")
 
 
+@app.command("signal")
+def signal_cmd(
+    as_of: Annotated[str, typer.Option("--date", help="截面日期 YYYY-MM-DD")],
+    strategies: Annotated[
+        str,
+        typer.Option(
+            "--strategies",
+            help="逗号分隔策略名；默认 trend_ma,macd_momentum,oversold_rebound,industry_rotation",
+        ),
+    ] = "trend_ma,macd_momentum,oversold_rebound,industry_rotation",
+    top_n: Annotated[int, typer.Option("--top", help="入选数量")] = 20,
+) -> None:
+    """生成当日关注列表并落盘到 signals/ 分区表。"""
+    import pandas as pd
+
+    from src.data.loader import Loader
+    from src.screener.watchlist import build_watchlist, persist_signals
+    from src.strategies import get_strategy
+
+    target = _parse_date(as_of)
+    loader = Loader()
+
+    strategy_names = [n.strip() for n in strategies.split(",") if n.strip()]
+    instances = {n: get_strategy(n)(loader=loader) for n in strategy_names}
+
+    sets = [s.generate_signals(target) for s in instances.values()]
+    basic_path = loader.paths.processed / "stock_basic.parquet"
+    basic = pd.read_parquet(basic_path) if basic_path.exists() else pd.DataFrame()
+
+    watchlist = build_watchlist(
+        signal_sets=sets,
+        as_of=target,
+        basic=basic,
+        explainers=instances,
+        top_n=top_n,
+    )
+    n_persisted = persist_signals(watchlist)
+    typer.echo(f"top {len(watchlist.items)} watchlist for {target}")
+    for i, item in enumerate(watchlist.items, start=1):
+        typer.echo(
+            f"  {i:2d}. {item.code} score={item.score:5.1f} | {watchlist.explanations.get(item.code, '')}"
+        )
+    typer.echo(f"persisted {n_persisted} rows")
+
+
 @app.command("backtest")
 def backtest_cmd(
     strategy: Annotated[str, typer.Option("--strategy", "-s", help="策略名")],
