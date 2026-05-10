@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股市场规则速查 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html" class="active">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 04_domain <span style="color:var(--fg-soft)">›</span> MARKET_RULES.html</div>
+    <div class="meta-row"><span class="badge info">📄 04_domain/MARKET_RULES.md</span><span class="badge">⏱ 约 5 分钟</span><span class="badge">📏 1867 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">**代码影响**：所有时序计算必须用交易日历（`loader.get_calendar`），不可用自然日。</p></div>
+    <article class="content">
+<h1 id="a">A股市场规则速查<a class="headerlink" href="#a" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>把代码必须正面应对的 A股特殊规则集中一处。开发任何模块前先扫一眼，避免"想当然"导致的 Bug。本文档以截至 2026-05 的规则为准，监管规则变化时需要更新。</p>
+</blockquote>
+<hr>
+<h2 id="1">1. 交易时间与日历<a class="headerlink" href="#1" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易日</td>
+<td>周一至周五，节假日休市（春节、国庆、五一等）</td>
+</tr>
+<tr>
+<td>集合竞价</td>
+<td>开盘 09:15-09:25（09:25 撮合）、收盘 14:57-15:00</td>
+</tr>
+<tr>
+<td>连续竞价</td>
+<td>上午 09:30-11:30，下午 13:00-14:57</td>
+</tr>
+<tr>
+<td>北交所</td>
+<td>同上时段，集合竞价规则略有差异</td>
+</tr>
+<tr>
+<td>节假日</td>
+<td>必须使用 AKShare 的 <code>tool_trade_date_hist_sina</code> 获取，不可用 <code>pd.bdate_range</code> 替代</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：所有时序计算必须用交易日历（<code>loader.get_calendar</code>），不可用自然日。</p>
+<hr>
+<h2 id="2-t1">2. T+1 交易<a class="headerlink" href="#2-t1" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>当日买入</td>
+<td>当日不可卖出，T+1 日才能卖</td>
+</tr>
+<tr>
+<td>当日卖出后</td>
+<td>资金 T+1 可用（部分券商可融资 T+0 周转）</td>
+</tr>
+<tr>
+<td>北交所</td>
+<td>同 T+1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：回测引擎 <code>enforce_t_plus_1=True</code> 默认开启，禁止当日买入当日卖出。</p>
+<hr>
+<h2 id="3">3. 涨跌停限制<a class="headerlink" href="#3" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>板块</th>
+<th>涨跌幅限制</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>沪深主板</td>
+<td>±10%</td>
+<td>ST 股票 ±5%</td>
+</tr>
+<tr>
+<td>创业板（300 开头）</td>
+<td>±20%</td>
+<td>注册制后</td>
+</tr>
+<tr>
+<td>科创板（688 开头）</td>
+<td>±20%</td>
+<td>上市前 5 日不设涨跌幅</td>
+</tr>
+<tr>
+<td>北交所（4/8 开头）</td>
+<td>±30%</td>
+<td>上市首日不设涨跌幅</td>
+</tr>
+<tr>
+<td>新股上市首日</td>
+<td>主板 +44% / -36%（弹性涨跌停）；其余板块详见上</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>计算基准</strong>：以前一交易日收盘价为基准。<strong>精度</strong>：涨停价 = <code>round(prev_close × (1 + limit), 2)</code>。</p>
+<p><strong>代码影响</strong>：
+- 回测必须实现"涨停板买不到、跌停板卖不出"逻辑（撮合拒单）
+- 一字板（开盘即涨停且无成交）必须特殊处理
+- 涨停封单的撮合不能假设全成交</p>
+<hr>
+<h2 id="4-st">4. ST / 退市风险<a class="headerlink" href="#4-st" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST</td>
+<td>特别处理（连续亏损等）</td>
+<td>涨跌停 ±5%；建议策略剔除</td>
+</tr>
+<tr>
+<td>*ST</td>
+<td>退市风险警示</td>
+<td>涨跌停 ±5%；高风险，建议剔除</td>
+</tr>
+<tr>
+<td>退市整理期</td>
+<td>即将退市</td>
+<td>跌停 ±10%，但流动性极差；必须剔除</td>
+</tr>
+<tr>
+<td>已退市</td>
+<td>不再交易</td>
+<td>数据保留但不可交易</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：默认 <code>exclude_st=True</code>，策略与回测自动过滤。</p>
+<hr>
+<h2 id="5">5. 停牌与复牌<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>临时停牌</td>
+<td>重大事项停牌，可能 1 日到数月</td>
+</tr>
+<tr>
+<td>长期停牌</td>
+<td>重大资产重组等，最长曾达数年（已被规范）</td>
+</tr>
+<tr>
+<td>复牌</td>
+<td>可能补涨/补跌，常见 ±20%-30% 跳空</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：
+- <code>is_trading=0</code> 标记停牌日，OHLC 沿用前一交易日
+- 回测引擎不允许在停牌日开仓/平仓
+- 持仓股票停牌时按"假设可继续持有"处理，但风险评估要计入</p>
+<hr>
+<h2 id="6">6. 复权<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>含义</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不复权</td>
+<td>真实历史价格</td>
+<td>计算市值、市盈率等</td>
+</tr>
+<tr>
+<td>前复权（qfq）</td>
+<td>以最新价为基准向前调整</td>
+<td><strong>技术分析、回测必用</strong></td>
+</tr>
+<tr>
+<td>后复权（hfq）</td>
+<td>以上市首日为基准向后调整</td>
+<td>长期收益分析</td>
+</tr>
+</tbody>
+</table>
+<p><strong>复权调整</strong>：发生分红送转时，前复权会修改全部历史价格。</p>
+<p><strong>代码影响</strong>：
+- 价格类技术指标必须用 <code>qfq</code>
+- 市值类基本面指标必须用 <code>raw</code>
+- 系统同时维护两套价格表（<code>kline_daily_qfq</code> 与 <code>kline_daily_raw</code>）</p>
+<hr>
+<h2 id="7">7. 交易成本<a class="headerlink" href="#7" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>标准</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>印花税</td>
+<td>卖出 0.05%（2023-08 调整）</td>
+<td>仅卖出收取</td>
+</tr>
+<tr>
+<td>过户费</td>
+<td>0.001%（双向）</td>
+<td>沪市深市统一</td>
+</tr>
+<tr>
+<td>券商佣金</td>
+<td>万 1.5 - 万 3.5（双向，最低 5 元）</td>
+<td>看券商；本系统默认万 2.5</td>
+</tr>
+<tr>
+<td>滑点</td>
+<td>经验值买卖各 0.1%-0.3%</td>
+<td>大单更高</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：回测默认参数：<code>fee_rate=0.00025</code>、<code>fee_min=5.0</code>、<code>stamp_duty=0.0005</code>、<code>slippage=0.001</code>。</p>
+<hr>
+<h2 id="8">8. 股本与流通<a class="headerlink" href="#8" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总股本</td>
+<td>全部股本（含限售）</td>
+</tr>
+<tr>
+<td>流通股本</td>
+<td>当前可交易股本</td>
+</tr>
+<tr>
+<td>限售解禁</td>
+<td>定增、IPO 等限售期到期后流通股本增加</td>
+</tr>
+<tr>
+<td>定向增发</td>
+<td>增发后总股本与流通股本可能跳变</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：
+- 市值类因子用"总股本"还是"流通股本"必须明确（<code>FACTOR_BOOK.md</code> 标注）
+- 解禁前后的换手率突变需要识别</p>
+<hr>
+<h2 id="9">9. 龙虎榜规则<a class="headerlink" href="#9" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>上榜情形</th>
+<th>阈值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日涨跌幅偏离值</td>
+<td>±7%（主板）/ ±15%（创业板/科创板）</td>
+</tr>
+<tr>
+<td>日振幅</td>
+<td>15%（主板）/ 30%（其余）</td>
+</tr>
+<tr>
+<td>日换手率</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>连续 3 日累计偏离</td>
+<td>±20%</td>
+</tr>
+</tbody>
+</table>
+<p>每日披露买入/卖出前 5 营业部。</p>
+<p><strong>代码影响</strong>：龙虎榜数据可作为情绪/资金面因子（<code>flow_dragon_*</code>）。</p>
+<hr>
+<h2 id="10">10. 北向资金（沪深股通）<a class="headerlink" href="#10" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标的范围</td>
+<td>沪股通：上证 180/380 等；深股通：深证 100 等；动态调整</td>
+</tr>
+<tr>
+<td>持股披露</td>
+<td>每日盘后披露持股数量</td>
+</tr>
+<tr>
+<td>净流入披露</td>
+<td>每日实时（10:30、14:30 阶段统计）</td>
+</tr>
+<tr>
+<td>假期影响</td>
+<td>港股休市时通道关闭，A股可能照常交易</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：北向数据可能存在"当日通道关闭"的空缺，因子计算需要 <code>fillna</code> 策略。</p>
+<hr>
+<h2 id="11">11. 分红送转<a class="headerlink" href="#11" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现金分红</td>
+<td>除息日股价向下跳，前复权拉平</td>
+</tr>
+<tr>
+<td>送股</td>
+<td>除权日股价按比例下调，股本增加</td>
+</tr>
+<tr>
+<td>转增股</td>
+<td>同送股</td>
+</tr>
+<tr>
+<td>配股</td>
+<td>除权日按比例下调；不参与配股的投资者按市价亏损</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：
+- 前复权数据天然处理
+- 总股本字段在除权日跳变，市值计算需要按历史快照对齐</p>
+<hr>
+<h2 id="12">12. 新股上市<a class="headerlink" href="#12" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上市首日</td>
+<td>主板 ±44%/-36%；创业板/科创板/北交所 不设涨跌停</td>
+</tr>
+<tr>
+<td>上市前 5 日</td>
+<td>创业板/科创板不设涨跌停</td>
+</tr>
+<tr>
+<td>次新股</td>
+<td>通常波动剧烈，建议策略剔除上市不足 60 天</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：默认 <code>exclude_new_listing_days=60</code>。</p>
+<hr>
+<h2 id="13">13. 财务披露<a class="headerlink" href="#13" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>报告</th>
+<th>披露窗口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年报</td>
+<td>次年 1 月 1 日 - 4 月 30 日</td>
+</tr>
+<tr>
+<td>一季报</td>
+<td>4 月 1 日 - 4 月 30 日</td>
+</tr>
+<tr>
+<td>半年报</td>
+<td>7 月 1 日 - 8 月 31 日</td>
+</tr>
+<tr>
+<td>三季报</td>
+<td>10 月 1 日 - 10 月 31 日</td>
+</tr>
+<tr>
+<td>业绩快报 / 预告</td>
+<td>不强制，时点不固定</td>
+</tr>
+</tbody>
+</table>
+<p><strong>代码影响</strong>：使用财务数据必须按 <code>ann_date</code>（实际公告日）对齐，绝不能按 <code>period</code>（报告期最后一天）对齐，否则引入未来函数。</p>
+<hr>
+<h2 id="14">14. 交易费用与盈亏临界<a class="headerlink" href="#14" title="Permanent link">¶</a></h2>
+<p>以单边万 2.5 佣金 + 卖出印花税 0.05% + 滑点 0.1%×2 计算：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>单笔买卖往返成本 ≈ 0.025% + 0.025% + 0.05% + 0.2% ≈ 0.30%
+</code></pre></div></div>
+
+<p><strong>代码影响</strong>：策略最小止盈空间应 &gt; 0.5%（覆盖成本 + 留出利润）；高频交易在 A股几乎无法盈利。</p>
+<hr>
+<h2 id="15">15. 黑天鹅与监管<a class="headerlink" href="#15" title="Permanent link">¶</a></h2>
+<p>A股政策影响显著大于成熟市场。系统设计要预留：</p>
+<ul>
+<li>单只持仓上限（默认 10%）</li>
+<li>单板块持仓上限（默认 30%）</li>
+<li>系统级最大回撤熔断（默认 20%）</li>
+<li>重要会议、政策窗口的人工审核出口</li>
+</ul>
+<hr>
+<h2 id="16">16. 数据获取礼仪<a class="headerlink" href="#16" title="Permanent link">¶</a></h2>
+<p>AKShare 从公开网站抓数据，<strong>频繁请求会被限流甚至封 IP</strong>：</p>
+<ul>
+<li>Fetcher 必须实现令牌桶限速（默认每秒 5 请求）</li>
+<li>失败必须指数退避重试（最多 3 次）</li>
+<li>大批量初始化分批进行（避免一次性几千只股票）</li>
+<li>优先使用 AKShare 提供的"批量接口"（如 <code>stock_zh_a_spot_em</code> 一次拿全市场快照）</li>
+</ul>
+<hr>
+<h2 id="17">17. 已知坑位汇总<a class="headerlink" href="#17" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>坑</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKShare 偶发返回空 DataFrame</td>
+<td>视为"暂无数据"，不视为接口失败</td>
+</tr>
+<tr>
+<td>AKShare 列名变更（如 <code>日期</code> vs <code>date</code>）</td>
+<td>Fetcher 内部统一映射；变更需要更新映射表</td>
+</tr>
+<tr>
+<td>同一股票在不同接口的代码格式不同（<code>600519</code> vs <code>sh.600519</code> vs <code>600519.SH</code>）</td>
+<td>Fetcher 输出统一为 6 位数字</td>
+</tr>
+<tr>
+<td>财务数据"追溯调整"导致历史数据被改</td>
+<td>见 <code>DATA_QUALITY_RULES.md</code> 的修订处理</td>
+</tr>
+<tr>
+<td>股票更名（如 ST 加摘）</td>
+<td>用 <code>code</code> 而非 <code>name</code> 关联，名称变化记录到审计</td>
+</tr>
+<tr>
+<td>行业分类调整（申万分类年度更新）</td>
+<td>同上，记录到审计</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_1">修订<a class="headerlink" href="#_1" title="Permanent link">¶</a></h2>
+<p>发现新坑或规则变化时立即更新本文档。版本变化在末尾追加：</p>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-09</td>
+<td>v1.0</td>
+<td>初版</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#1">1. 交易时间与日历</a></li>
+<li><a href="#2-t1">2. T+1 交易</a></li>
+<li><a href="#3">3. 涨跌停限制</a></li>
+<li><a href="#4-st">4. ST / 退市风险</a></li>
+<li><a href="#5">5. 停牌与复牌</a></li>
+<li><a href="#6">6. 复权</a></li>
+<li><a href="#7">7. 交易成本</a></li>
+<li><a href="#8">8. 股本与流通</a></li>
+<li><a href="#9">9. 龙虎榜规则</a></li>
+<li><a href="#10">10. 北向资金（沪深股通）</a></li>
+<li><a href="#11">11. 分红送转</a></li>
+<li><a href="#12">12. 新股上市</a></li>
+<li><a href="#13">13. 财务披露</a></li>
+<li><a href="#14">14. 交易费用与盈亏临界</a></li>
+<li><a href="#15">15. 黑天鹅与监管</a></li>
+<li><a href="#16">16. 数据获取礼仪</a></li>
+<li><a href="#17">17. 已知坑位汇总</a></li>
+<li><a href="#_1">修订</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

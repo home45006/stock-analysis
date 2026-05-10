@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开发计划 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html" class="active">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 00_overview <span style="color:var(--fg-soft)">›</span> DEVELOPMENT_PLAN.html</div>
+    <div class="meta-row"><span class="badge info">📄 00_overview/DEVELOPMENT_PLAN.md</span><span class="badge">⏱ 约 12 分钟</span><span class="badge">📏 4627 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">**总工时（编码部分）**：约 17–22 个全职工作日。如果按业余晚上 + 周末 2-3 小时算，约 6–8 周完成 Phase 0–5。</p></div>
+    <article class="content">
+<h1 id="_1">开发计划<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>把架构与文档转化为可执行的开发任务。每阶段有清晰的目标、任务、依赖、验收标准、风险与产出。按这份计划走，第 6 周末能跑出端到端 MVP，第 12 周达到 v1.0 发布候选状态。</p>
+</blockquote>
+<hr>
+<h2 id="1">1. 总览<a class="headerlink" href="#1" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>Phase 0 ──► Phase 1 ──► Phase 2 ──► Phase 3 ──► Phase 4 ──► Phase 5 ──► Phase 6
+项目初始化   数据底座     因子计算     策略回测     决策融合     Dashboard     验证上线
+0.5 天      3 天        3 天        5-7 天      2-3 天      3-4 天       1-3 月
+</code></pre></div></div>
+
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>名称</th>
+<th>工时</th>
+<th>输出版本</th>
+<th>关键里程碑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase 0</td>
+<td>项目初始化</td>
+<td>0.5 天</td>
+<td>—</td>
+<td>项目骨架可跑通 hello</td>
+</tr>
+<tr>
+<td>Phase 1</td>
+<td>数据底座</td>
+<td>3 天</td>
+<td>v0.1.0</td>
+<td>能查任意股票任意时段日线</td>
+</tr>
+<tr>
+<td>Phase 2</td>
+<td>因子计算</td>
+<td>3 天</td>
+<td>v0.2.0</td>
+<td>每日产出截面因子宽表</td>
+</tr>
+<tr>
+<td>Phase 3</td>
+<td>策略与回测</td>
+<td>5–7 天</td>
+<td>v0.3.0</td>
+<td>4 个策略完成 5 年回测</td>
+</tr>
+<tr>
+<td>Phase 4</td>
+<td>决策融合与信号</td>
+<td>2–3 天</td>
+<td>v0.4.0</td>
+<td>每日产出 Top 20 关注列表</td>
+</tr>
+<tr>
+<td>Phase 5</td>
+<td>Dashboard + 告警</td>
+<td>3–4 天</td>
+<td>v0.5.0</td>
+<td>端到端自动化跑通</td>
+</tr>
+<tr>
+<td>Phase 6</td>
+<td>验证与上线</td>
+<td>持续 1–3 月</td>
+<td>v1.0.0</td>
+<td>纸面跟单后小资金实盘</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总工时（编码部分）</strong>：约 17–22 个全职工作日。如果按业余晚上 + 周末 2-3 小时算，约 6–8 周完成 Phase 0–5。</p>
+<p><strong>关键约束</strong>：
+- Phase 1 没完成不能开始 Phase 2，依此类推（强依赖）
+- Phase 3 是项目成败关键，时间预算可超不可省
+- Phase 6 不能跳过——任何不经纸面验证的策略都不能上实盘</p>
+<hr>
+<h2 id="phase-0-05">Phase 0 — 项目初始化（0.5 天）<a class="headerlink" href="#phase-0-05" title="Permanent link">¶</a></h2>
+<h3 id="_2">目标<a class="headerlink" href="#_2" title="Permanent link">¶</a></h3>
+<p>把"打开 IDE 就能写代码"的全部脚手架准备好。</p>
+<h3 id="_3">任务清单<a class="headerlink" href="#_3" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td><code>git init</code> + 创建 GitHub 仓库</td>
+<td>远程仓库可推送</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>用 uv 初始化 Python 项目，Python 3.11+</td>
+<td><code>uv run python -V</code> 输出版本</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>添加核心依赖：pandas、numpy、duckdb、akshare、pydantic、pydantic-settings、loguru、typer</td>
+<td><code>uv sync</code> 通过</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>添加开发依赖：ruff、black、mypy、pytest、pytest-cov、pre-commit</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>创建标准目录（参考 <code>PROJECT_STRUCTURE.md</code>）</td>
+<td><code>tree -L 2 src/</code> 输出符合预期</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>配置 <code>pyproject.toml</code>（ruff/black/mypy/pytest 配置）</td>
+<td><code>ruff check .</code> 无 lint 错误</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>配置 <code>.gitignore</code> + <code>.pre-commit-config.yaml</code></td>
+<td><code>pre-commit install</code> 成功</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>实现 <code>src/settings.py</code>（pydantic-settings 加载 yaml + env）</td>
+<td>单元测试覆盖</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>实现 <code>src/exceptions.py</code>（异常基类）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>实现 <code>src/cli.py</code> 骨架（typer，含 <code>stock-cli hello</code>）</td>
+<td><code>stock-cli hello</code> 能跑</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>写第一个 smoke test：<code>tests/unit/test_smoke.py</code></td>
+<td><code>pytest -q</code> 通过</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>第一次 commit：<code>chore(init): 项目骨架初始化</code></td>
+<td>git log 有记录</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">依赖<a class="headerlink" href="#_4" title="Permanent link">¶</a></h3>
+<p>无前置。</p>
+<h3 id="_5">风险<a class="headerlink" href="#_5" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>uv / ta-lib 安装坑</strong>：ta-lib 是 C 扩展，macOS 用 <code>brew install ta-lib</code> 后再装 Python 包；Linux 需要 <code>apt-get install ta-lib</code></li>
+<li><strong>缓解</strong>：先把 ta-lib 装好再 <code>uv add</code></li>
+</ul>
+<h3 id="_6">产出<a class="headerlink" href="#_6" title="Permanent link">¶</a></h3>
+<ul>
+<li>一个能 <code>uv sync &amp;&amp; pytest &amp;&amp; pre-commit run --all-files</code> 全绿的项目骨架</li>
+<li><code>CHANGELOG.md</code> 记录初始化</li>
+</ul>
+<hr>
+<h2 id="phase-1-3">Phase 1 — 数据底座（3 天）<a class="headerlink" href="#phase-1-3" title="Permanent link">¶</a></h2>
+<h3 id="_7">目标<a class="headerlink" href="#_7" title="Permanent link">¶</a></h3>
+<p>建立可靠、可重复、可增量更新的数据管道。"数据可信"是后续一切的基石。</p>
+<h3 id="_8">任务清单<a class="headerlink" href="#_8" title="Permanent link">¶</a></h3>
+<h4 id="day-1fetcher">Day 1：Fetcher<a class="headerlink" href="#day-1fetcher" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1</td>
+<td>实现 <code>Fetcher</code> 接口（抽象基类 + AKShare 实现）</td>
+<td>2h</td>
+<td>接口对外稳定</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>实现限速器（令牌桶，5 req/s 默认）</td>
+<td>1h</td>
+<td>单元测试模拟突发 100 请求验证不超速</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>实现指数退避重试（最多 3 次）</td>
+<td>1h</td>
+<td>mock 失败响应验证重试次数</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>实现 <code>fetch_kline_daily(code, start, end)</code></td>
+<td>1h</td>
+<td>抓贵州茅台 1 年数据成功</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>实现 <code>fetch_stock_basic()</code> 全市场基本信息</td>
+<td>1h</td>
+<td>拿到 5000+ 只股票</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>实现 <code>fetch_calendar()</code> 交易日历</td>
+<td>0.5h</td>
+<td>能区分周末与节假日</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-2validator-storage">Day 2：Validator + Storage<a class="headerlink" href="#day-2validator-storage" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.7</td>
+<td>实现 <code>Validator</code> 框架（HARD/SOFT 双层）</td>
+<td>1h</td>
+<td>基类 + 规则注册机制</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>实现 kline_daily 的 K1-K8 HARD 规则</td>
+<td>2h</td>
+<td>每条规则有正负样本测试</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>实现 financial 的 F1-F5 HARD 规则</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>实现 Parquet 写入工具（schema 强校验、原子写）</td>
+<td>2h</td>
+<td>写入失败时主表不被污染</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>实现 DuckDB 初始化与 Parquet 视图注册</td>
+<td>1h</td>
+<td>DuckDB 能 <code>SELECT FROM 'data/.../kline.parquet'</code></td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>实现 <code>Loader.get_kline / get_universe / get_calendar</code></td>
+<td>2h</td>
+<td>单元测试覆盖</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-3updater-cli">Day 3：Updater + CLI<a class="headerlink" href="#day-3updater-cli" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.13</td>
+<td>实现 <code>Updater</code>（增量 + 断点续传 + 元数据维护）</td>
+<td>3h</td>
+<td>中断重跑能续传</td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>实现 <code>fetch_financial_report</code> + 按 ann_date 入库</td>
+<td>2h</td>
+<td>财务表按公告日对齐</td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>实现 <code>fetch_north_money</code> + <code>fetch_dragon_tiger</code></td>
+<td>2h</td>
+<td>数据落表</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>实现 CLI：<code>stock-cli init --since DATE</code> 与 <code>stock-cli update</code></td>
+<td>1h</td>
+<td>命令可跑</td>
+</tr>
+<tr>
+<td>1.17</td>
+<td>端到端验证：全量初始化最近 3 年 + 每日增量</td>
+<td>—</td>
+<td>数据齐全</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">依赖<a class="headerlink" href="#_9" title="Permanent link">¶</a></h3>
+<p>Phase 0 完成。</p>
+<h3 id="phase-exit-criteria">验收（Phase Exit Criteria）<a class="headerlink" href="#phase-exit-criteria" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] <code>loader.get_kline('600519', '2025-01-01', '2025-12-31')</code> 在 100ms 内返回</li>
+<li>[ ] 全市场单日截面查询（<code>get_universe</code>）在 200ms 内</li>
+<li>[ ] <code>stock-cli update</code> 增量更新能在 5 分钟内跑完一日数据</li>
+<li>[ ] 至少 3 年完整数据落入 <code>data/processed/</code></li>
+<li>[ ] Validator 单元测试覆盖率 &gt; 90%</li>
+<li>[ ] 核心 loader 接口的回归测试快照已生成</li>
+</ul>
+<h3 id="_10">风险<a class="headerlink" href="#_10" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKShare 限流被封</td>
+<td>严格遵守 5 req/s；批量接口优先</td>
+</tr>
+<tr>
+<td>ta-lib 装不上</td>
+<td>走 docker 备用方案；或临时用 pandas-ta</td>
+</tr>
+<tr>
+<td>DuckDB 读 Parquet 偶发慢</td>
+<td>检查文件大小，必要时调整行组与分区</td>
+</tr>
+<tr>
+<td>财务数据格式异常</td>
+<td>Validator 软规则记录，不阻断主流程</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_11">产出<a class="headerlink" href="#_11" title="Permanent link">¶</a></h3>
+<ul>
+<li>v0.1.0 tag</li>
+<li>CHANGELOG 更新</li>
+<li>第一次跑通的 commit message：<code>feat(data): 数据底座 v0.1.0 端到端跑通</code></li>
+</ul>
+<hr>
+<h2 id="phase-2-3">Phase 2 — 因子计算（3 天）<a class="headerlink" href="#phase-2-3" title="Permanent link">¶</a></h2>
+<h3 id="_12">目标<a class="headerlink" href="#_12" title="Permanent link">¶</a></h3>
+<p>把"看什么"标准化。每日产出截面因子宽表 <code>factors_daily.parquet</code>，作为后续策略的统一输入。</p>
+<h3 id="_13">任务清单<a class="headerlink" href="#_13" title="Permanent link">¶</a></h3>
+<h4 id="day-1">Day 1：技术指标 + 风控因子<a class="headerlink" href="#day-1" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1</td>
+<td><code>indicators/technical.py</code>：MA/EMA/MACD/RSI/BOLL/KDJ/ATR</td>
+<td>3h</td>
+<td>每个指标对照人工计算的金标准结果</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>量比、换手率、N 日新高新低</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td><code>indicators/risk.py</code>：波动率、流动性、回撤</td>
+<td>2h</td>
+<td>边界场景（停牌、上市初期）正确</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td><code>indicators/meta.py</code>：行业、市值、上市天数</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-2">Day 2：基本面 + 资金舆情<a class="headerlink" href="#day-2" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.5</td>
+<td><code>fundamentals/valuation.py</code>：PE/PB/PEG</td>
+<td>2h</td>
+<td>财务数据按 ann_date 对齐验证</td>
+</tr>
+<tr>
+<td>2.6</td>
+<td><code>fundamentals/profitability.py</code>：ROE-TTM</td>
+<td>2h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>2.7</td>
+<td><code>fundamentals/growth.py</code>：营收/利润增速</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>2.8</td>
+<td><code>fundamentals/quality.py</code>：现金流质量</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>2.9</td>
+<td><code>sentiment/flow.py</code>：北向 + 主力净流入</td>
+<td>2h</td>
+<td>包含 fillna 策略</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-3">Day 3：因子编排 + 命令行<a class="headerlink" href="#day-3" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.10</td>
+<td>实现因子计算 orchestrator（统一调度所有因子）</td>
+<td>3h</td>
+<td>能并行计算</td>
+</tr>
+<tr>
+<td>2.11</td>
+<td>实现 <code>factors_daily.parquet</code> 写入（截面宽表）</td>
+<td>2h</td>
+<td>schema 校验通过</td>
+</tr>
+<tr>
+<td>2.12</td>
+<td>实现 <code>stock-cli factors recompute --date YYYY-MM-DD --factor NAME</code></td>
+<td>1h</td>
+<td>支持单因子重算</td>
+</tr>
+<tr>
+<td>2.13</td>
+<td>实现因子覆盖率报告（每个因子非空率）</td>
+<td>1h</td>
+<td>报告产出</td>
+</tr>
+<tr>
+<td>2.14</td>
+<td>端到端验证：跑近 30 天的因子，检查覆盖率</td>
+<td>1h</td>
+<td>&gt; 90%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_14">依赖<a class="headerlink" href="#_14" title="Permanent link">¶</a></h3>
+<p>Phase 1 完成。</p>
+<h3 id="_15">验收<a class="headerlink" href="#_15" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] 全市场单日因子重算 &lt; 5 分钟</li>
+<li>[ ] 所有因子已在 <code>FACTOR_BOOK.md</code> 登记，命名符合规范</li>
+<li>[ ] 每个因子的覆盖率 &gt; 90%（停牌/新股除外）</li>
+<li>[ ] <code>factors_daily</code> 表的 schema 与文档一致</li>
+<li>[ ] <strong>关键检查</strong>：抽查 5 个历史日期，对比"当时算的因子"与"用 as_of 重算的因子"完全一致（无未来函数）</li>
+<li>[ ] 单元测试覆盖率 &gt; 85%</li>
+</ul>
+<h3 id="_16">风险<a class="headerlink" href="#_16" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ta-lib 与 pandas 在边界场景结果不一致</td>
+<td>写对照测试</td>
+</tr>
+<tr>
+<td>财务数据缺失导致基本面因子大量 NaN</td>
+<td>业务接受；下游策略容忍 NaN</td>
+</tr>
+<tr>
+<td>行业分类历史变更</td>
+<td>用历史快照对齐</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_17">产出<a class="headerlink" href="#_17" title="Permanent link">¶</a></h3>
+<ul>
+<li>v0.2.0 tag</li>
+<li>一份因子有效性初步报告（<code>data/factor_research/initial_report.md</code>）</li>
+</ul>
+<hr>
+<h2 id="phase-3-57">Phase 3 — 策略与回测（5–7 天，最关键阶段）<a class="headerlink" href="#phase-3-57" title="Permanent link">¶</a></h2>
+<h3 id="_18">目标<a class="headerlink" href="#_18" title="Permanent link">¶</a></h3>
+<p>把"怎么做"可验证化。建好回测引擎后实现 4 个原型策略，每个都通过完整的回测验证清单。</p>
+<blockquote>
+<p><strong>此阶段时间预算可超不可省</strong>。回测错了，后面所有信号都是错的。</p>
+</blockquote>
+<h3 id="_19">任务清单<a class="headerlink" href="#_19" title="Permanent link">¶</a></h3>
+<h4 id="day-12">Day 1–2：回测引擎核心<a class="headerlink" href="#day-12" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.1</td>
+<td>实现 <code>Strategy</code> 基类 + <code>SignalSet</code> / <code>Signal</code> dataclass</td>
+<td>2h</td>
+<td>基类符合 <code>strategy-base-api.md</code></td>
+</tr>
+<tr>
+<td>3.2</td>
+<td>实现 <code>BacktestConfig</code> + 参数校验</td>
+<td>1h</td>
+<td>pydantic 校验完整</td>
+</tr>
+<tr>
+<td>3.3</td>
+<td>实现回测引擎核心（vectorbt 封装）</td>
+<td>4h</td>
+<td>能跑通最简单的"持有不动"基准</td>
+</tr>
+<tr>
+<td>3.4</td>
+<td>实现 A股约束模块：<code>EnforceT1</code></td>
+<td>2h</td>
+<td>单元测试：当日买当日不能卖</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td>实现 <code>EnforcePriceLimit</code>（涨跌停拒单）</td>
+<td>2h</td>
+<td>单元测试：涨停板模拟买入失败</td>
+</tr>
+<tr>
+<td>3.6</td>
+<td>实现 <code>EnforceSuspension</code>（停牌跳过）</td>
+<td>1h</td>
+<td>单元测试覆盖</td>
+</tr>
+<tr>
+<td>3.7</td>
+<td>实现 <code>ExcludeST</code> + <code>ExcludeNewListing</code> 过滤</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>3.8</td>
+<td>实现 <code>EnforceCosts</code>（印花税 + 佣金 + 滑点）</td>
+<td>2h</td>
+<td>与手算账单对比</td>
+</tr>
+<tr>
+<td>3.9</td>
+<td>实现 <code>EnforcePositionLimits</code>（仓位、单只上限）</td>
+<td>1h</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-3_1">Day 3：绩效与验证<a class="headerlink" href="#day-3_1" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.10</td>
+<td>实现 <code>Metrics</code>（年化、夏普、卡玛、回撤等全套指标）</td>
+<td>3h</td>
+<td>每个指标对照已知样本</td>
+</tr>
+<tr>
+<td>3.11</td>
+<td>实现回测验证清单自动检查（HARD 全部，SOFT 警告）</td>
+<td>2h</td>
+<td>任一 HARD 不过抛 <code>BacktestValidationError</code></td>
+</tr>
+<tr>
+<td>3.12</td>
+<td>实现回测结果持久化（<code>data/backtest/runs/{run_id}/</code>）</td>
+<td>1h</td>
+<td>能 <code>load_run(run_id)</code> 重读</td>
+</tr>
+<tr>
+<td>3.13</td>
+<td>实现 <code>BacktestResult</code> 与 Markdown 报告生成</td>
+<td>2h</td>
+<td>报告符合 <code>BACKTEST_REPORT_TEMPLATE.md</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-454">Day 4–5：4 个策略实现<a class="headerlink" href="#day-454" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.14</td>
+<td>实现 <code>trend_ma</code>（含单元测试 + 描述函数）</td>
+<td>3h</td>
+<td>已知输入产生已知信号</td>
+</tr>
+<tr>
+<td>3.15</td>
+<td>跑 trend_ma 5 年回测（沪深300） + 出报告</td>
+<td>1h</td>
+<td>验证清单全过</td>
+</tr>
+<tr>
+<td>3.16</td>
+<td>实现 <code>macd_momentum</code></td>
+<td>2h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3.17</td>
+<td>跑 macd_momentum 5 年回测 + 出报告</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3.18</td>
+<td>实现 <code>oversold_rebound</code></td>
+<td>2h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3.19</td>
+<td>跑 oversold_rebound 5 年回测 + 出报告</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3.20</td>
+<td>实现 <code>industry_rotation</code></td>
+<td>3h</td>
+<td>含周度再平衡逻辑</td>
+</tr>
+<tr>
+<td>3.21</td>
+<td>跑 industry_rotation 5 年回测 + 出报告</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-67">Day 6–7：参数扫描 + 走出样本<a class="headerlink" href="#day-67" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.22</td>
+<td>实现 <code>run_grid</code> 参数扫描接口</td>
+<td>2h</td>
+<td>10×10 网格能跑</td>
+</tr>
+<tr>
+<td>3.23</td>
+<td>对每个策略做参数敏感性分析</td>
+<td>4h</td>
+<td>输出敏感性热力图</td>
+</tr>
+<tr>
+<td>3.24</td>
+<td>走出样本测试（in-sample 70% / oos 30%）</td>
+<td>3h</td>
+<td>差异 &lt; 30% 才进策略池</td>
+</tr>
+<tr>
+<td>3.25</td>
+<td>实现 <code>stock-cli backtest</code> CLI 命令</td>
+<td>1h</td>
+<td>命令可跑</td>
+</tr>
+<tr>
+<td>3.26</td>
+<td>总结：4 份回测报告 + 1 份策略对比</td>
+<td>2h</td>
+<td>进 <code>STRATEGY_BOOK.md</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_20">依赖<a class="headerlink" href="#_20" title="Permanent link">¶</a></h3>
+<p>Phase 2 完成。</p>
+<h3 id="_21">验收<a class="headerlink" href="#_21" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] 4 个策略各完成 5 年回测，验证清单<strong>全部 HARD 项通过</strong></li>
+<li>[ ] 单策略 5 年沪深300 回测 &lt; 10 秒</li>
+<li>[ ] 4 份回测报告符合 <code>BACKTEST_REPORT_TEMPLATE.md</code></li>
+<li>[ ] 4 个策略的走出样本差异 &lt; 30%（过拟合的策略<strong>不进 v1.0</strong>）</li>
+<li>[ ] <code>STRATEGY_BOOK.md</code> 中每个策略的"历史回测概览"已填入真实数据</li>
+<li>[ ] 测试覆盖率 &gt; 90%（回测引擎部分）</li>
+</ul>
+<h3 id="_22">风险<a class="headerlink" href="#_22" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回测结果异常好（虚高）</td>
+<td>立即检查验证清单；让人帮你看一眼</td>
+</tr>
+<tr>
+<td>走出样本差异巨大（过拟合）</td>
+<td>调整参数搜索空间，或暂时下线该策略</td>
+</tr>
+<tr>
+<td>vectorbt 性能不达预期</td>
+<td>优化数据预加载；降低 universe 规模</td>
+</tr>
+<tr>
+<td>A股约束实现 Bug</td>
+<td>写大量边界测试：涨停日、停牌日、ST 摘帽日</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_23">产出<a class="headerlink" href="#_23" title="Permanent link">¶</a></h3>
+<ul>
+<li>v0.3.0 tag</li>
+<li>4 份回测报告（<code>data/backtest/runs/{run_id}/REPORT.md</code>）</li>
+<li>策略对比文档</li>
+<li>ADR 0006：哪些策略进 v1.0、哪些被淘汰、为什么</li>
+</ul>
+<hr>
+<h2 id="phase-4-23">Phase 4 — 决策融合与信号（2–3 天）<a class="headerlink" href="#phase-4-23" title="Permanent link">¶</a></h2>
+<h3 id="_24">目标<a class="headerlink" href="#_24" title="Permanent link">¶</a></h3>
+<p>把多策略信号融合为每日"Top 20 关注列表"，加风控过滤、行业分散，写入 signals 表，准备好供 Dashboard 与告警消费。</p>
+<h3 id="_25">任务清单<a class="headerlink" href="#_25" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>实现 <code>Screener.aggregate(strategies, as_of)</code> 多策略聚合</td>
+<td>3h</td>
+<td>同股多策略加权求和正确</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>实现 <code>Risk.filter(signals)</code> 硬性过滤</td>
+<td>2h</td>
+<td>ST/停牌/新股/流动性全过滤</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>实现 <code>Ranker.rank()</code> + 行业分散逻辑</td>
+<td>2h</td>
+<td>单行业不超过 5 只</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>实现 <code>DailyWatchlist</code> 写入 + 解释生成</td>
+<td>2h</td>
+<td>每只股票有人话解释</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>实现 <code>signals</code> 表持久化</td>
+<td>1h</td>
+<td>主键去重</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>实现 <code>stock-cli signal --date YYYY-MM-DD</code></td>
+<td>1h</td>
+<td>命令可跑</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>端到端验证：跑过去 5 个交易日，对比信号变化</td>
+<td>2h</td>
+<td>信号合理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_26">依赖<a class="headerlink" href="#_26" title="Permanent link">¶</a></h3>
+<p>Phase 3 完成。</p>
+<h3 id="_27">验收<a class="headerlink" href="#_27" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] 收盘后整套流水线（更新数据 → 重算因子 → 生成信号）&lt; 15 分钟</li>
+<li>[ ] 每日 Top 20 关注列表落表 + 人话解释完整</li>
+<li>[ ] 历史回放：取过去 30 个交易日跑一遍，输出可解释、不重复</li>
+<li>[ ] 单元测试覆盖率 &gt; 80%</li>
+</ul>
+<h3 id="_28">风险<a class="headerlink" href="#_28" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多策略冲突（同股票一个 buy 一个 sell）</td>
+<td>显式定义优先级或冲突时投票</td>
+</tr>
+<tr>
+<td>风控过滤太严，无信号产出</td>
+<td>单测每个过滤项的覆盖率</td>
+</tr>
+<tr>
+<td>权重设置不合理</td>
+<td>后期可在 v1.5 引入组合优化器</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_29">产出<a class="headerlink" href="#_29" title="Permanent link">¶</a></h3>
+<ul>
+<li>v0.4.0 tag</li>
+<li>30 天历史信号回放报告</li>
+</ul>
+<hr>
+<h2 id="phase-5-dashboard-34">Phase 5 — Dashboard + 告警（3–4 天）<a class="headerlink" href="#phase-5-dashboard-34" title="Permanent link">¶</a></h2>
+<h3 id="_30">目标<a class="headerlink" href="#_30" title="Permanent link">¶</a></h3>
+<p>让信号能"看得到"和"推得到"。这是用户实际使用系统的入口。</p>
+<h3 id="_31">任务清单<a class="headerlink" href="#_31" title="Permanent link">¶</a></h3>
+<h4 id="day-1dashboard">Day 1：Dashboard 框架 + 市场概览<a class="headerlink" href="#day-1dashboard" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.1</td>
+<td>Streamlit 多页面框架 + 路由 + 主题</td>
+<td>2h</td>
+<td>启动后能切换页面</td>
+</tr>
+<tr>
+<td>5.2</td>
+<td>实现"市场概览"页（指数 + 行业涨跌 + 北向资金）</td>
+<td>4h</td>
+<td>页面可看</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-2_1">Day 2：选股 + 自选<a class="headerlink" href="#day-2_1" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.3</td>
+<td>"选股结果"页：今日 Top 20 + 信号说明 + 一键加自选</td>
+<td>4h</td>
+<td>交互可用</td>
+</tr>
+<tr>
+<td>5.4</td>
+<td>"自选股监控"页：持仓快照 + 异常告警</td>
+<td>3h</td>
+<td>显示成本/浮盈</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-3_2">Day 3：回测 + 告警<a class="headerlink" href="#day-3_2" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.5</td>
+<td>"策略回测"页：选策略 + 参数 + 实时跑回测</td>
+<td>4h</td>
+<td>5 分钟内出结果</td>
+</tr>
+<tr>
+<td>5.6</td>
+<td>实现邮件推送（SMTP）</td>
+<td>2h</td>
+<td>收到测试邮件</td>
+</tr>
+<tr>
+<td>5.7</td>
+<td>实现钉钉 Webhook 推送</td>
+<td>1h</td>
+<td>收到测试消息</td>
+</tr>
+</tbody>
+</table>
+<h4 id="day-4">Day 4：调度 + 集成<a class="headerlink" href="#day-4" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>工时</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.8</td>
+<td>配置 cron / APScheduler 调度（17:00 更新 → 17:30 推送）</td>
+<td>2h</td>
+<td>自动跑通</td>
+</tr>
+<tr>
+<td>5.9</td>
+<td>实现"系统健康"页面（数据更新状态、错误数）</td>
+<td>2h</td>
+<td>一目了然</td>
+</tr>
+<tr>
+<td>5.10</td>
+<td>端到端演练：模拟一个完整工作日</td>
+<td>2h</td>
+<td>全流程顺畅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_32">依赖<a class="headerlink" href="#_32" title="Permanent link">¶</a></h3>
+<p>Phase 4 完成。</p>
+<h3 id="_33">验收<a class="headerlink" href="#_33" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] Dashboard 4 个页面全部可用</li>
+<li>[ ] 邮件 + 钉钉两个渠道都能收到信号推送</li>
+<li>[ ] cron 自动调度，连续运行 3 天无故障</li>
+<li>[ ] 端到端：17:00 触发 → 17:15 收到推送，全程无人工干预</li>
+</ul>
+<h3 id="_34">风险<a class="headerlink" href="#_34" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Streamlit 性能慢</td>
+<td>用 <code>@st.cache_data</code> 缓存重计算</td>
+</tr>
+<tr>
+<td>邮件被反垃圾拦截</td>
+<td>用授权码 + 知名邮箱（QQ/Gmail）</td>
+</tr>
+<tr>
+<td>调度漂移</td>
+<td>用 <code>systemd</code> 而非 <code>cron</code> 增加自愈</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_35">产出<a class="headerlink" href="#_35" title="Permanent link">¶</a></h3>
+<ul>
+<li>v0.5.0 tag</li>
+<li>一份运行手册（<code>docs/07_ops/DEPLOYMENT.md</code> 第一稿，P1 文档）</li>
+</ul>
+<hr>
+<h2 id="phase-6-13">Phase 6 — 验证与上线（持续 1–3 月）<a class="headerlink" href="#phase-6-13" title="Permanent link">¶</a></h2>
+<h3 id="_36">目标<a class="headerlink" href="#_36" title="Permanent link">¶</a></h3>
+<p><strong>不写代码，只验证系统</strong>。系统能跑通不等于策略能赚钱。这一阶段是从"作品"到"工具"的关键。</p>
+<h3 id="_37">阶段任务<a class="headerlink" href="#_37" title="Permanent link">¶</a></h3>
+<h4 id="1_1">第 1 个月：纸面跟单<a class="headerlink" href="#1_1" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>频率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.1</td>
+<td>每天检查推送的关注列表，"假装"按系统建议下单</td>
+<td>每日</td>
+</tr>
+<tr>
+<td>6.2</td>
+<td>记录每笔虚拟交易（日期、价格、数量）</td>
+<td>每日</td>
+</tr>
+<tr>
+<td>6.3</td>
+<td>周末做一次周复盘，按 <code>INVESTMENT_JOURNAL_TEMPLATE.md</code></td>
+<td>每周</td>
+</tr>
+<tr>
+<td>6.4</td>
+<td>记录系统问题（信号噪声、漏机会、Bug）</td>
+<td>持续</td>
+</tr>
+</tbody>
+</table>
+<h4 id="2">第 2 个月：调优与小补丁<a class="headerlink" href="#2" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.5</td>
+<td>修复发现的 Bug（不动核心架构）</td>
+<td>每周一发车</td>
+</tr>
+<tr>
+<td>6.6</td>
+<td>调整融合权重（如 oversold_rebound 表现差就降权重）</td>
+<td>月度复盘后</td>
+</tr>
+<tr>
+<td>6.7</td>
+<td>补 P1 文档（部署、备份恢复、Dashboard 使用指南）</td>
+<td>每周补一份</td>
+</tr>
+<tr>
+<td>6.8</td>
+<td>性能优化（如发现某流程慢）</td>
+<td>按需</td>
+</tr>
+</tbody>
+</table>
+<h4 id="3">第 3 个月：实盘小试<a class="headerlink" href="#3" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>任务</th>
+<th>前提</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6.9</td>
+<td>用最小资金（账户的 5–10%）按系统信号实盘</td>
+<td>纸面跟单收益跑赢沪深300</td>
+</tr>
+<tr>
+<td>6.10</td>
+<td>严格执行风控规则（不加仓、不抗单）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6.11</td>
+<td>月度对比：实盘 vs 纸面跟单 vs 系统理论收益</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6.12</td>
+<td>满足"实盘 3 个月正收益 + 最大回撤 &lt; 系统熔断线"才升级到正式仓位</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v10">验收（v1.0 发布候选）<a class="headerlink" href="#v10" title="Permanent link">¶</a></h3>
+<ul>
+<li>[ ] 至少 1 个月纸面跟单完成，月度复盘 ≥ 4 篇</li>
+<li>[ ] 系统连续运行 30 天无重大故障</li>
+<li>[ ] 4 个策略中至少 2 个表现达到回测预期 80%</li>
+<li>[ ] 关键 P1 文档补齐（部署、备份、CLI/Dashboard 使用指南）</li>
+<li>[ ] CHANGELOG 完整记录所有变更</li>
+<li>[ ] 个人能用自己的话说清"为什么相信这个系统"</li>
+</ul>
+<p>满足后打 <strong>v1.0.0</strong> tag。</p>
+<h3 id="_38">风险<a class="headerlink" href="#_38" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>缓解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纸面跟单成绩好就急着满仓</td>
+<td><strong>严格执行 5–10% 试水规则</strong></td>
+</tr>
+<tr>
+<td>系统亏钱就改策略追逐</td>
+<td>月度才允许调整；不允许日内调参</td>
+</tr>
+<tr>
+<td>心理崩溃（连续止损）</td>
+<td>提前写好"如果回撤 X% 我会怎么做"的应对脚本</td>
+</tr>
+<tr>
+<td>系统跑出过拟合的好成绩</td>
+<td>至少跨 1 个完整季度才相信</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_39">产出<a class="headerlink" href="#_39" title="Permanent link">¶</a></h3>
+<ul>
+<li>v1.0.0 tag</li>
+<li>投资复盘日志库（每周一篇，每月一篇汇总）</li>
+<li>教训库 <code>lessons.md</code> 持续累积</li>
+</ul>
+<hr>
+<h2 id="_40">横切实践（每个阶段都适用）<a class="headerlink" href="#_40" title="Permanent link">¶</a></h2>
+<h3 id="_41">每天的开发节奏<a class="headerlink" href="#_41" title="Permanent link">¶</a></h3>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>15-30 min  早晨快速回顾：昨天提交、今日要做什么
+60-90 min  写代码（番茄钟）+ 单元测试
+15 min     提交代码（小颗粒度，单一意图）
+重复...
+30 min     收工前：CHANGELOG 更新 + 推送
+</code></pre></div></div>
+
+<h3 id="_42">提交频率<a class="headerlink" href="#_42" title="Permanent link">¶</a></h3>
+<ul>
+<li>每完成一个原子任务（如"实现 RSI 指标 + 测试"）就 commit</li>
+<li>每天至少推送一次到远程</li>
+<li>每完成一个 Phase 打 tag + 更新 CHANGELOG</li>
+</ul>
+<h3 id="_43">测试策略<a class="headerlink" href="#_43" title="Permanent link">¶</a></h3>
+<ul>
+<li>写一个公开函数，立刻写至少 3 个单元测试（正常 + 边界 + 异常）</li>
+<li>每个 Phase 末跑全量测试 + 覆盖率检查</li>
+<li>pre-commit 强制 unit test 通过</li>
+</ul>
+<h3 id="_44">文档同步<a class="headerlink" href="#_44" title="Permanent link">¶</a></h3>
+<ul>
+<li>改了接口 → 同 PR 改 <code>02_api/</code></li>
+<li>加了配置 → 同 PR 改 <code>CONFIG_REFERENCE.md</code></li>
+<li>加了因子 → 同 PR 改 <code>FACTOR_BOOK.md</code></li>
+<li>加了策略 → 同 PR 改 <code>STRATEGY_BOOK.md</code></li>
+<li>做了不可逆决定 → 写 ADR</li>
+</ul>
+<hr>
+<h2 id="_45">全局风险<a class="headerlink" href="#_45" title="Permanent link">¶</a></h2>
+<h3 id="_46">进度类<a class="headerlink" href="#_46" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>过度工程</strong>：定时问自己"这个特性 v1.0 真的需要吗？"，能砍则砍</li>
+<li><strong>完美主义</strong>：先求"能跑"，再求"好看"</li>
+<li><strong>业余时间不稳定</strong>：每周保留 1-2 个晚上 + 周末半天最稳</li>
+</ul>
+<h3 id="_47">技术类<a class="headerlink" href="#_47" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>AKShare 接口失效</strong>：随时准备切到 Tushare（已有抽象层）</li>
+<li><strong>vectorbt 升级破坏 API</strong>：锁定版本，升级前充分测试</li>
+<li><strong>数据量增长超预期</strong>：DuckDB 在 32GB 内存内仍可应对</li>
+</ul>
+<h3 id="_48">心理类<a class="headerlink" href="#_48" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>看不到回报</strong>：开发 8 周才能跑端到端，要有耐心</li>
+<li><strong>怀疑自我</strong>：每周写日志的习惯能帮你看清进展</li>
+<li><strong>诱惑跳过验证</strong>：纸面跟单 = 系统的最后一道防线，绝不能跳</li>
+</ul>
+<hr>
+<h2 id="_49">里程碑甘特图（理想节奏）<a class="headerlink" href="#_49" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>Week  1: ──█ Phase 0
+Week  1-2: ─███ Phase 1 (数据底座)
+Week  2-3: ─███ Phase 2 (因子)
+Week  3-5: ──███████ Phase 3 (策略+回测，最关键)
+Week  5: ────███ Phase 4 (融合)
+Week  6: ─────████ Phase 5 (Dashboard+告警)
+Week  7-18: ──────────────████████ Phase 6 (纸面+实盘验证)
+                                                              ↑
+                                                          v1.0.0
+</code></pre></div></div>
+
+<hr>
+<h2 id="phase-0">立即可启动的 Phase 0 任务清单<a class="headerlink" href="#phase-0" title="Permanent link">¶</a></h2>
+<p>如果想现在动手，这是 Phase 0 的细化清单（拷过去就能用）：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># 1. 创建并进入目录</span>
+<span class="nb">cd</span><span class="w"> </span>/Users/zhangdawei/david/cowork/stock-analysis
+
+<span class="c1"># 2. 初始化 git</span>
+git<span class="w"> </span>init
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;chore(init): 初始项目文档与方案&quot;</span>
+
+<span class="c1"># 3. 安装 uv（如未安装）</span>
+curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+
+<span class="c1"># 4. 用 uv 初始化 Python 项目</span>
+uv<span class="w"> </span>init<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.11
+uv<span class="w"> </span>add<span class="w"> </span>pandas<span class="w"> </span>numpy<span class="w"> </span>duckdb<span class="w"> </span>akshare<span class="w"> </span>pydantic<span class="w"> </span>pydantic-settings<span class="w"> </span>loguru<span class="w"> </span>typer<span class="w"> </span>pyarrow
+uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>ruff<span class="w"> </span>black<span class="w"> </span>mypy<span class="w"> </span>pytest<span class="w"> </span>pytest-cov<span class="w"> </span>pre-commit
+
+<span class="c1"># 5. 创建目录结构（参考 PROJECT_STRUCTURE.md）</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>src/<span class="o">{</span>data,indicators,fundamentals,sentiment,strategies,backtest,screener,risk,notify<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>tests/<span class="o">{</span>unit,integration,regression,fixtures<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>config/strategies<span class="w"> </span>apps<span class="w"> </span>notebooks<span class="w"> </span>scripts<span class="w"> </span>logs
+
+<span class="c1"># 6. 配置 ruff/black/mypy（写入 pyproject.toml）</span>
+<span class="c1"># ... 见 CODING_STYLE.md</span>
+
+<span class="c1"># 7. 配置 pre-commit</span>
+pre-commit<span class="w"> </span>install
+
+<span class="c1"># 8. 跑 smoke test</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;def test_smoke(): assert 1 == 1&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>tests/unit/test_smoke.py
+uv<span class="w"> </span>run<span class="w"> </span>pytest
+
+<span class="c1"># 9. 第一个 commit</span>
+git<span class="w"> </span>add<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;chore(init): 项目骨架初始化&quot;</span>
+</code></pre></div></div>
+
+<hr>
+<h2 id="_50">与文档的对应关系<a class="headerlink" href="#_50" title="Permanent link">¶</a></h2>
+<p>本计划严格基于已交付的 P0 文档：</p>
+<table>
+<thead>
+<tr>
+<th>计划阶段</th>
+<th>主要参考文档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase 0</td>
+<td><code>CODING_STYLE.md</code>, <code>GIT_WORKFLOW.md</code>, <code>PROJECT_STRUCTURE.md</code></td>
+</tr>
+<tr>
+<td>Phase 1</td>
+<td><code>MARKET_RULES.md</code>, <code>DATA_DICTIONARY.md</code>, <code>DATA_QUALITY_RULES.md</code>, <code>data-loader-api.md</code></td>
+</tr>
+<tr>
+<td>Phase 2</td>
+<td><code>FACTOR_BOOK.md</code>, <code>DATA_DICTIONARY.md</code></td>
+</tr>
+<tr>
+<td>Phase 3</td>
+<td><code>STRATEGY_BOOK.md</code>, <code>BACKTEST_VALIDATION.md</code>, <code>strategy-base-api.md</code>, <code>backtest-api.md</code>, <code>BACKTEST_REPORT_TEMPLATE.md</code></td>
+</tr>
+<tr>
+<td>Phase 4</td>
+<td><code>signal-schema.md</code>, <code>ARCHITECTURE.md</code> (L5 章节)</td>
+</tr>
+<tr>
+<td>Phase 5</td>
+<td><code>CONFIG_REFERENCE.md</code>, <code>ARCHITECTURE.md</code> (L6 章节)</td>
+</tr>
+<tr>
+<td>Phase 6</td>
+<td><code>INVESTMENT_JOURNAL_TEMPLATE.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>每个阶段开始前，对应文档至少通读一遍。</p>
+<hr>
+<h2 id="_51">修订历史<a class="headerlink" href="#_51" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-09</td>
+<td>v1.0</td>
+<td>初版，基于 P0 文档制定</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#1">1. 总览</a></li>
+<li><a href="#phase-0-05">Phase 0 — 项目初始化（0.5 天）</a><ul>
+<li><a href="#_2">目标</a></li>
+<li><a href="#_3">任务清单</a></li>
+<li><a href="#_4">依赖</a></li>
+<li><a href="#_5">风险</a></li>
+<li><a href="#_6">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-1-3">Phase 1 — 数据底座（3 天）</a><ul>
+<li><a href="#_7">目标</a></li>
+<li><a href="#_8">任务清单</a><ul>
+<li><a href="#day-1fetcher">Day 1：Fetcher</a></li>
+<li><a href="#day-2validator-storage">Day 2：Validator + Storage</a></li>
+<li><a href="#day-3updater-cli">Day 3：Updater + CLI</a></li>
+</ul>
+</li>
+<li><a href="#_9">依赖</a></li>
+<li><a href="#phase-exit-criteria">验收（Phase Exit Criteria）</a></li>
+<li><a href="#_10">风险</a></li>
+<li><a href="#_11">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-2-3">Phase 2 — 因子计算（3 天）</a><ul>
+<li><a href="#_12">目标</a></li>
+<li><a href="#_13">任务清单</a><ul>
+<li><a href="#day-1">Day 1：技术指标 + 风控因子</a></li>
+<li><a href="#day-2">Day 2：基本面 + 资金舆情</a></li>
+<li><a href="#day-3">Day 3：因子编排 + 命令行</a></li>
+</ul>
+</li>
+<li><a href="#_14">依赖</a></li>
+<li><a href="#_15">验收</a></li>
+<li><a href="#_16">风险</a></li>
+<li><a href="#_17">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-3-57">Phase 3 — 策略与回测（5–7 天，最关键阶段）</a><ul>
+<li><a href="#_18">目标</a></li>
+<li><a href="#_19">任务清单</a><ul>
+<li><a href="#day-12">Day 1–2：回测引擎核心</a></li>
+<li><a href="#day-3_1">Day 3：绩效与验证</a></li>
+<li><a href="#day-454">Day 4–5：4 个策略实现</a></li>
+<li><a href="#day-67">Day 6–7：参数扫描 + 走出样本</a></li>
+</ul>
+</li>
+<li><a href="#_20">依赖</a></li>
+<li><a href="#_21">验收</a></li>
+<li><a href="#_22">风险</a></li>
+<li><a href="#_23">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-4-23">Phase 4 — 决策融合与信号（2–3 天）</a><ul>
+<li><a href="#_24">目标</a></li>
+<li><a href="#_25">任务清单</a></li>
+<li><a href="#_26">依赖</a></li>
+<li><a href="#_27">验收</a></li>
+<li><a href="#_28">风险</a></li>
+<li><a href="#_29">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-5-dashboard-34">Phase 5 — Dashboard + 告警（3–4 天）</a><ul>
+<li><a href="#_30">目标</a></li>
+<li><a href="#_31">任务清单</a><ul>
+<li><a href="#day-1dashboard">Day 1：Dashboard 框架 + 市场概览</a></li>
+<li><a href="#day-2_1">Day 2：选股 + 自选</a></li>
+<li><a href="#day-3_2">Day 3：回测 + 告警</a></li>
+<li><a href="#day-4">Day 4：调度 + 集成</a></li>
+</ul>
+</li>
+<li><a href="#_32">依赖</a></li>
+<li><a href="#_33">验收</a></li>
+<li><a href="#_34">风险</a></li>
+<li><a href="#_35">产出</a></li>
+</ul>
+</li>
+<li><a href="#phase-6-13">Phase 6 — 验证与上线（持续 1–3 月）</a><ul>
+<li><a href="#_36">目标</a></li>
+<li><a href="#_37">阶段任务</a><ul>
+<li><a href="#1_1">第 1 个月：纸面跟单</a></li>
+<li><a href="#2">第 2 个月：调优与小补丁</a></li>
+<li><a href="#3">第 3 个月：实盘小试</a></li>
+</ul>
+</li>
+<li><a href="#v10">验收（v1.0 发布候选）</a></li>
+<li><a href="#_38">风险</a></li>
+<li><a href="#_39">产出</a></li>
+</ul>
+</li>
+<li><a href="#_40">横切实践（每个阶段都适用）</a><ul>
+<li><a href="#_41">每天的开发节奏</a></li>
+<li><a href="#_42">提交频率</a></li>
+<li><a href="#_43">测试策略</a></li>
+<li><a href="#_44">文档同步</a></li>
+</ul>
+</li>
+<li><a href="#_45">全局风险</a><ul>
+<li><a href="#_46">进度类</a></li>
+<li><a href="#_47">技术类</a></li>
+<li><a href="#_48">心理类</a></li>
+</ul>
+</li>
+<li><a href="#_49">里程碑甘特图（理想节奏）</a></li>
+<li><a href="#phase-0">立即可启动的 Phase 0 任务清单</a></li>
+<li><a href="#_50">与文档的对应关系</a></li>
+<li><a href="#_51">修订历史</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

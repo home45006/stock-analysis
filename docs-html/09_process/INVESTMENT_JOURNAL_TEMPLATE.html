@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投资复盘日志模板 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html" class="active">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 09_process <span style="color:var(--fg-soft)">›</span> INVESTMENT_JOURNAL_TEMPLATE.html</div>
+    <div class="meta-row"><span class="badge info">📄 09_process/INVESTMENT_JOURNAL_TEMPLATE.md</span><span class="badge">⏱ 约 2 分钟</span><span class="badge">📏 941 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">文件命名：`docs/09_process/journal/YYYY-MM-DD_{type}.md`，type ∈ `{weekly, monthly}`。</p></div>
+    <article class="content">
+<h1 id="_1">投资复盘日志模板<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>系统是参考，决策权在自己。复盘日志是唯一的学习通道。每周写一篇，每月做一次月度总结。</p>
+</blockquote>
+<p>文件命名：<code>docs/09_process/journal/YYYY-MM-DD_{type}.md</code>，type ∈ <code>{weekly, monthly}</code>。</p>
+<hr>
+<h1 YYYY-MM-DD id="_2">{周/月}度投资复盘 —<a class="headerlink" href="#_2" title="Permanent link">¶</a></h1>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复盘周期</td>
+<td end_date>{start_date} ~</td>
+</tr>
+<tr>
+<td>总资金（开始）</td>
+<td></td>
+</tr>
+<tr>
+<td>总资金（结束）</td>
+<td></td>
+</tr>
+<tr>
+<td>期间收益</td>
+<td>{pct}</td>
+</tr>
+<tr>
+<td>基准（沪深300）</td>
+<td>{pct}</td>
+</tr>
+<tr>
+<td>超额收益</td>
+<td>{pct}</td>
+</tr>
+<tr>
+<td>持仓数（开始/结束）</td>
+<td>/</td>
+</tr>
+<tr>
+<td>总交易笔数</td>
+<td></td>
+</tr>
+<tr>
+<td>心情评分（1-10）</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1">1. 系统信号统计<a class="headerlink" href="#1" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>期间触发 buy 信号数</th>
+<th>自己采纳数</th>
+<th>采纳率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trend_ma</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>macd_momentum</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>oversold_rebound</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>industry_rotation</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>整体观察：自己更倾向采纳哪类策略？为什么？</p>
+</blockquote>
+<hr>
+<h2 id="2">2. 已了结交易复盘<a class="headerlink" href="#2" title="Permanent link">¶</a></h2>
+<p>每笔分别记录：</p>
+<h3 id="1_1">交易 #1<a class="headerlink" href="#1_1" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>代码 &amp; 名称</strong>：</li>
+<li><strong>方向</strong>：买入 / 卖出</li>
+<li><strong>入场日期 / 价格</strong>：</li>
+<li><strong>出场日期 / 价格</strong>：</li>
+<li><strong>持仓天数</strong>：</li>
+<li><strong>盈亏</strong>：{金额} / {%}</li>
+<li><strong>入场来源</strong>：系统信号 / 自主 / 其他</li>
+<li><strong>触发系统信号的策略</strong>（如适用）：</li>
+<li><strong>入场时的判断</strong>：</li>
+<li><strong>出场时的判断</strong>：</li>
+<li><strong>事后看做对了什么</strong>：</li>
+<li><strong>事后看做错了什么</strong>：</li>
+<li><strong>可总结的规律</strong>：</li>
+</ul>
+<p>（每笔都填，建议至少前 10 笔，省略次要的）</p>
+<hr>
+<h2 id="3">3. 当前持仓状态<a class="headerlink" href="#3" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>名称</th>
+<th>成本</th>
+<th>现价</th>
+<th>浮盈/亏</th>
+<th>持仓天数</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>每只持仓的判断：
+- <strong>继续持有的理由</strong>：
+- <strong>可能的风险</strong>：
+- <strong>如果跌 N% 怎么办</strong>：
+- <strong>如果涨 N% 怎么办</strong>：</p>
+<hr>
+<h2 id="4">4. 未采纳信号回顾<a class="headerlink" href="#4" title="Permanent link">¶</a></h2>
+<p>系统给了信号但自己没操作的股票，事后表现如何？</p>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>信号日期</th>
+<th>信号类型</th>
+<th>我没操作的原因</th>
+<th>事后 N 日表现</th>
+<th>反思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>整体观察：未采纳的信号事后看是对是错？有没有"系统对我错"的固定模式？</p>
+</blockquote>
+<hr>
+<h2 id="5">5. 系统问题诊断<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
+<p>期间是否发现：</p>
+<ul>
+<li>[ ] 哪些信号事后看是噪声？为什么策略没过滤掉？</li>
+<li>[ ] 哪些机会被系统漏掉？属于哪类盲区？</li>
+<li>[ ] 数据是否有异常？</li>
+<li>[ ] 风控有没有失效场景？</li>
+<li>[ ] Dashboard 有什么用得不顺手的地方？</li>
+</ul>
+<p>每个问题对应一个 GitHub Issue 或 TODO。</p>
+<hr>
+<h2 id="6">6. 心理记录<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
+<ul>
+<li>期间最大的情绪波动是什么？</li>
+<li>有没有违反纪律的操作（如冲动加仓、提前止损、追涨）？</li>
+<li>如果再来一次，决策会不会不同？</li>
+<li>当前的市场让我紧张/兴奋/麻木？</li>
+</ul>
+<blockquote>
+<p>心理记录的目的不是评判自己，是看清自己。</p>
+</blockquote>
+<hr>
+<h2 id="7">7. 市场环境评估<a class="headerlink" href="#7" title="Permanent link">¶</a></h2>
+<ul>
+<li>当前是 牛 / 熊 / 震荡？</li>
+<li>主导板块是什么？</li>
+<li>未来 N 周可能的关键事件（财报、政策、节假日）？</li>
+<li>哪类策略在当前环境更有效？</li>
+</ul>
+<hr>
+<h2 id="8">8. 下期计划<a class="headerlink" href="#8" title="Permanent link">¶</a></h2>
+<ul>
+<li>仓位计划：{保持 / 加仓 / 减仓}</li>
+<li>风格调整：</li>
+<li>关注的事件：</li>
+<li>系统层面的改进：</li>
+<li>个人纪律层面的改进：</li>
+</ul>
+<hr>
+<h2 id="9">9. 教训卡（精炼版）<a class="headerlink" href="#9" title="Permanent link">¶</a></h2>
+<p>把这一期最值得记住的 1–3 条教训写下来，整理到全局教训库 <code>docs/09_process/lessons.md</code>：</p>
+<ul>
+<li><strong>教训 1</strong>：</li>
+<li><strong>教训 2</strong>：</li>
+<li><strong>教训 3</strong>：</li>
+</ul>
+<hr>
+<h2 id="10">10. 下期预告<a class="headerlink" href="#10" title="Permanent link">¶</a></h2>
+<p>下次复盘时间：{YYYY-MM-DD}</p>
+<p>要带着回答的问题：</p>
+<ul>
+<li>上期的"下期计划"执行得怎么样？</li>
+<li>上期的教训有没有再犯？</li>
+</ul>
+<hr>
+<h1 id="_3">月度复盘的额外内容<a class="headerlink" href="#_3" title="Permanent link">¶</a></h1>
+<p>月度复盘除上述外补充：</p>
+<h2 id="a">A. 月度策略表现<a class="headerlink" href="#a" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>信号数</th>
+<th>模拟收益</th>
+<th>实际跟单收益</th>
+<th>与基准差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="b">B. 因子有效性观察<a class="headerlink" href="#b" title="Permanent link">¶</a></h2>
+<p>是否某些因子在本月失效？是否需要调整因子权重？</p>
+<h2 id="c">C. 风险事件<a class="headerlink" href="#c" title="Permanent link">¶</a></h2>
+<p>本月有无被风控规则保护的"虚惊一场"？或者风控没保护住的"事故"？</p>
+<h2 id="d">D. 系统迭代<a class="headerlink" href="#d" title="Permanent link">¶</a></h2>
+<p>本月对系统做了哪些改动？效果如何？</p>
+<h2 id="e">E. 资金曲线（截图或链接）<a class="headerlink" href="#e" title="Permanent link">¶</a></h2>
+<p>放上当月日级净值曲线截图。</p>
+<hr>
+<blockquote>
+<p><strong>写日志比看日志更重要</strong>。哪怕只有 5 分钟，也胜过不写。</p>
+</blockquote>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#1">1. 系统信号统计</a></li>
+<li><a href="#2">2. 已了结交易复盘</a><ul>
+<li><a href="#1_1">交易 #1</a></li>
+</ul>
+</li>
+<li><a href="#3">3. 当前持仓状态</a></li>
+<li><a href="#4">4. 未采纳信号回顾</a></li>
+<li><a href="#5">5. 系统问题诊断</a></li>
+<li><a href="#6">6. 心理记录</a></li>
+<li><a href="#7">7. 市场环境评估</a></li>
+<li><a href="#8">8. 下期计划</a></li>
+<li><a href="#9">9. 教训卡（精炼版）</a></li>
+<li><a href="#10">10. 下期预告</a></li>
+<li><a href="#a">A. 月度策略表现</a></li>
+<li><a href="#b">B. 因子有效性观察</a></li>
+<li><a href="#c">C. 风险事件</a></li>
+<li><a href="#d">D. 系统迭代</a></li>
+<li><a href="#e">E. 资金曲线（截图或链接）</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

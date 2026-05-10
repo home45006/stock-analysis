@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A股投资分析系统 — 系统全景图</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-elev: #131826;
+    --bg-card: #1a2030;
+    --bg-card-hover: #222a3d;
+    --border: #2a3349;
+    --text: #e6edf3;
+    --text-dim: #8b95a8;
+    --text-muted: #5d6783;
+    --accent: #4dabf7;
+    --accent-dim: #1971c2;
+    --success: #51cf66;
+    --warning: #ffd43b;
+    --danger: #ff6b6b;
+    --layer-l1: #74c0fc;
+    --layer-l2: #66d9e8;
+    --layer-l3: #8ce99a;
+    --layer-l4: #ffd43b;
+    --layer-l5: #ffa94d;
+    --layer-l6: #ff8787;
+    --shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* === Header === */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #b197fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  .badges {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .badge.success { border-color: var(--success); color: var(--success); }
+  .badge.warning { border-color: var(--warning); color: var(--warning); }
+
+  /* === Top info cards === */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .info-card h3 {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .info-card .value {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .info-card .desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* === Section title === */
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 32px 0 20px 0;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+
+  /* === Architecture === */
+  .arch {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .layer {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .layer:hover {
+    border-color: var(--accent-dim);
+    box-shadow: var(--shadow);
+  }
+
+  .layer-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .layer-tag {
+    font-weight: 700;
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--bg);
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .l1 .layer-tag { background: var(--layer-l1); }
+  .l2 .layer-tag { background: var(--layer-l2); }
+  .l3 .layer-tag { background: var(--layer-l3); }
+  .l4 .layer-tag { background: var(--layer-l4); }
+  .l5 .layer-tag { background: var(--layer-l5); }
+  .l6 .layer-tag { background: var(--layer-l6); }
+
+  .layer-name {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .layer-desc {
+    color: var(--text-dim);
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .module {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .module:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .module-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .module-tech {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: "SF Mono", Monaco, monospace;
+  }
+
+  /* Arrow between layers */
+  .arrow {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 18px;
+    margin: -4px 0;
+  }
+
+  /* === Cross-cutting concerns === */
+  .cross-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .cross-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .cross-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cross-card .icon {
+    font-size: 20px;
+  }
+
+  .cross-card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .cross-card li {
+    padding: 6px 0;
+    color: var(--text-dim);
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .cross-card li::before {
+    content: "→";
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* === A股约束 === */
+  .constraints {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.08), rgba(255, 169, 77, 0.05));
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 40px;
+  }
+
+  .constraints h2 {
+    color: var(--danger);
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .constraint-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .constraint {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 3px solid var(--danger);
+  }
+
+  .constraint .name {
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .constraint .detail {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* === Data flow timeline === */
+  .timeline {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 40px;
+  }
+
+  .timeline h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .step {
+    flex: 1;
+    min-width: 140px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+  }
+
+  .step-num {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    background: var(--accent);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .step-name {
+    font-weight: 600;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+
+  .step-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: "SF Mono", Monaco, monospace;
+    margin-top: 4px;
+  }
+
+  /* === Modal === */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 28px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-close {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .modal h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+
+  .modal .modal-tech {
+    font-family: "SF Mono", Monaco, monospace;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .modal h3 {
+    font-size: 14px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+
+  .modal p { color: var(--text-dim); font-size: 14px; }
+
+  .modal ul { padding-left: 20px; color: var(--text-dim); font-size: 14px; }
+  .modal li { margin: 4px 0; }
+
+  /* === Footer === */
+  footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  footer a:hover { text-decoration: underline; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    body { padding: 16px 12px; }
+    h1 { font-size: 24px; }
+    .modules { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .layer-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>A股投资分析系统 · 全景图</h1>
+    <div class="subtitle">面向波段/趋势交易者的决策辅助系统 · stock-analysis v1.0</div>
+    <div class="badges">
+      <span class="badge success">设计稿就绪</span>
+      <span class="badge">Python 3.11+</span>
+      <span class="badge">AKShare · DuckDB · vectorbt</span>
+      <span class="badge warning">仅供参考 · 非投资建议</span>
+    </div>
+  </header>
+
+  <!-- 项目元信息 -->
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>架构层数</h3>
+      <div class="value">6 层</div>
+      <div class="desc">数据 → 存储 → 因子 → 策略 → 融合 → 应用</div>
+    </div>
+    <div class="info-card">
+      <h3>P0 文档</h3>
+      <div class="value">22 份 ✓</div>
+      <div class="desc">架构、API、领域、规范、测试、模板全套</div>
+    </div>
+    <div class="info-card">
+      <h3>核心策略</h3>
+      <div class="value">4 个</div>
+      <div class="desc">趋势 + 动量 + 反转 + 轮动</div>
+    </div>
+    <div class="info-card">
+      <h3>目标时段</h3>
+      <div class="value">15 分钟</div>
+      <div class="desc">收盘后端到端流水线完成</div>
+    </div>
+  </div>
+
+  <!-- 架构图 -->
+  <h2 class="section-title">分层架构</h2>
+  <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 20px;">点击任意模块查看职责详情。数据严格自下而上单向流动。</p>
+
+  <div class="arch">
+
+    <!-- L6 -->
+    <div class="layer l6">
+      <div class="layer-header">
+        <div class="layer-tag">L6</div>
+        <div class="layer-name">应用与交互层</div>
+        <div class="layer-desc">Dashboard、CLI、告警推送</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="dashboard">
+          <div class="module-name">Dashboard</div>
+          <div class="module-tech">Streamlit + Plotly</div>
+        </div>
+        <div class="module" data-module="cli">
+          <div class="module-name">CLI 工具</div>
+          <div class="module-tech">typer</div>
+        </div>
+        <div class="module" data-module="notify">
+          <div class="module-name">告警推送</div>
+          <div class="module-tech">SMTP / DingTalk</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">▲</div>
+
+    <!-- L5 -->
+    <div class="layer l5">
+      <div class="layer-header">
+        <div class="layer-tag">L5</div>
+        <div class="layer-name">决策融合层</div>
+        <div class="layer-desc">多策略聚合 → 风控过滤 → 综合排序</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="screener">
+          <div class="module-name">Screener</div>
+          <div class="module-tech">screener/aggregator.py</div>
+        </div>
+        <div class="module" data-module="risk">
+          <div class="module-name">风控过滤</div>
+          <div class="module-tech">risk/filters.py</div>
+        </div>
+        <div class="module" data-module="ranker">
+          <div class="module-name">综合打分</div>
+          <div class="module-tech">screener/ranker.py</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">▲</div>
+
+    <!-- L4 -->
+    <div class="layer l4">
+      <div class="layer-header">
+        <div class="layer-tag">L4</div>
+        <div class="layer-name">策略与回测层</div>
+        <div class="layer-desc">策略库 + 回测引擎 + 绩效评估</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="strategy_trend">
+          <div class="module-name">趋势策略</div>
+          <div class="module-tech">trend_ma</div>
+        </div>
+        <div class="module" data-module="strategy_macd">
+          <div class="module-name">动量策略</div>
+          <div class="module-tech">macd_momentum</div>
+        </div>
+        <div class="module" data-module="strategy_oversold">
+          <div class="module-name">反转策略</div>
+          <div class="module-tech">oversold_rebound</div>
+        </div>
+        <div class="module" data-module="strategy_rotation">
+          <div class="module-name">轮动策略</div>
+          <div class="module-tech">industry_rotation</div>
+        </div>
+        <div class="module" data-module="backtest">
+          <div class="module-name">回测引擎</div>
+          <div class="module-tech">vectorbt</div>
+        </div>
+        <div class="module" data-module="metrics">
+          <div class="module-name">绩效评估</div>
+          <div class="module-tech">backtest/metrics.py</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">▲</div>
+
+    <!-- L3 -->
+    <div class="layer l3">
+      <div class="layer-header">
+        <div class="layer-tag">L3</div>
+        <div class="layer-name">特征计算层</div>
+        <div class="layer-desc">每日产出截面因子宽表 (≈100 列因子)</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="indicators">
+          <div class="module-name">技术指标</div>
+          <div class="module-tech">ta-lib · MA/MACD/RSI/BOLL</div>
+        </div>
+        <div class="module" data-module="fundamentals">
+          <div class="module-name">基本面打分</div>
+          <div class="module-tech">PE/PB/ROE/PEG</div>
+        </div>
+        <div class="module" data-module="sentiment">
+          <div class="module-name">资金/舆情</div>
+          <div class="module-tech">北向 · 龙虎榜 · 新闻</div>
+        </div>
+        <div class="module" data-module="risk_factor">
+          <div class="module-name">风控因子</div>
+          <div class="module-tech">波动率 · 流动性</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">▲</div>
+
+    <!-- L2 -->
+    <div class="layer l2">
+      <div class="layer-header">
+        <div class="layer-tag">L2</div>
+        <div class="layer-name">数据存储层</div>
+        <div class="layer-desc">Parquet 物理存储 + DuckDB 查询层</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="loader">
+          <div class="module-name">统一查询接口</div>
+          <div class="module-tech">data/loader.py</div>
+        </div>
+        <div class="module" data-module="duckdb">
+          <div class="module-name">DuckDB</div>
+          <div class="module-tech">嵌入式 OLAP</div>
+        </div>
+        <div class="module" data-module="parquet">
+          <div class="module-name">Parquet 文件</div>
+          <div class="module-tech">列存 · snappy 压缩</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">▲</div>
+
+    <!-- L1 -->
+    <div class="layer l1">
+      <div class="layer-header">
+        <div class="layer-tag">L1</div>
+        <div class="layer-name">数据采集层</div>
+        <div class="layer-desc">封装 AKShare · 限速重试 · 增量更新 · 校验</div>
+      </div>
+      <div class="modules">
+        <div class="module" data-module="fetcher">
+          <div class="module-name">Fetcher</div>
+          <div class="module-tech">AKShare 封装 + 限速</div>
+        </div>
+        <div class="module" data-module="updater">
+          <div class="module-name">Updater</div>
+          <div class="module-tech">增量调度 + 断点续传</div>
+        </div>
+        <div class="module" data-module="validator">
+          <div class="module-name">Validator</div>
+          <div class="module-tech">HARD/SOFT 校验规则</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- A股约束 -->
+  <div class="constraints">
+    <h2><span>⚠️</span> A股市场必须正面应对的约束</h2>
+    <div class="constraint-grid">
+      <div class="constraint">
+        <div class="name">T+1 交易</div>
+        <div class="detail">当日买入次日才能卖；回测引擎强制实现</div>
+      </div>
+      <div class="constraint">
+        <div class="name">涨跌停</div>
+        <div class="detail">主板 ±10% / 创业板科创板 ±20% / ST ±5%；涨停板买不到、跌停板卖不出</div>
+      </div>
+      <div class="constraint">
+        <div class="name">复权处理</div>
+        <div class="detail">技术分析必须前复权；基本面用不复权；同时维护两套</div>
+      </div>
+      <div class="constraint">
+        <div class="name">交易成本</div>
+        <div class="detail">印花税 0.05% + 佣金万 2.5（最低 5 元）+ 滑点 0.1%×2</div>
+      </div>
+      <div class="constraint">
+        <div class="name">未来函数</div>
+        <div class="detail">财务数据按公告日对齐 · as_of 强制传入</div>
+      </div>
+      <div class="constraint">
+        <div class="name">ST / 停牌 / 新股</div>
+        <div class="detail">默认剔除 ST、停牌、上市不足 60 天</div>
+      </div>
+      <div class="constraint">
+        <div class="name">数据修订</div>
+        <div class="detail">财务追溯调整记录到 audit/ · 回测重建当时快照</div>
+      </div>
+      <div class="constraint">
+        <div class="name">AKShare 限流</div>
+        <div class="detail">令牌桶 5 req/s · 指数退避重试 · 断点续传</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收盘后流水线 -->
+  <div class="timeline">
+    <h2><span>⏱</span> 每日收盘后流水线</h2>
+    <p style="color: var(--text-dim); font-size: 13px; margin-bottom: 20px;">17:00 触发，15 分钟内完成端到端处理</p>
+    <div class="flow-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-name">数据更新</div>
+        <div class="step-time">17:00 · ~3 min</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-name">校验入库</div>
+        <div class="step-time">17:03 · ~1 min</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-name">因子重算</div>
+        <div class="step-time">17:04 · ~5 min</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-name">策略生成信号</div>
+        <div class="step-time">17:09 · ~2 min</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-name">融合排序</div>
+        <div class="step-time">17:11 · ~30 s</div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-name">告警推送</div>
+        <div class="step-time">17:12 · ~5 s</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 横切关注点 -->
+  <h2 class="section-title">设计原则与横切关注点</h2>
+  <div class="cross-grid">
+    <div class="cross-card">
+      <h3><span class="icon">🎯</span>核心原则</h3>
+      <ul>
+        <li>单向数据流：上层不写下层</li>
+        <li>计算与存储分离</li>
+        <li>策略即插即用（Strategy 基类）</li>
+        <li>可解释优于精度</li>
+        <li>幂等与可重放</li>
+      </ul>
+    </div>
+    <div class="cross-card">
+      <h3><span class="icon">🛡️</span>风控与纪律</h3>
+      <ul>
+        <li>单只仓位上限 10%</li>
+        <li>单行业上限 30%</li>
+        <li>系统级最大回撤熔断 20%</li>
+        <li>流动性下限：日均成交额 5000 万</li>
+        <li>纸面跟单 1-3 月才上实盘</li>
+      </ul>
+    </div>
+    <div class="cross-card">
+      <h3><span class="icon">📊</span>可观测性</h3>
+      <ul>
+        <li>loguru 结构化日志</li>
+        <li>每日抓取/失败/信号计数</li>
+        <li>校验失败进 quarantine/</li>
+        <li>财务修订记录到 audit/</li>
+        <li>Dashboard "系统健康" 页</li>
+      </ul>
+    </div>
+    <div class="cross-card">
+      <h3><span class="icon">🔬</span>测试金字塔</h3>
+      <ul>
+        <li>单元测试：每个公开函数 ≥ 3 用例</li>
+        <li>集成测试：跨模块流水线</li>
+        <li>回归测试：金标准数据集 + 快照</li>
+        <li>性能基准：守护不退化</li>
+        <li>覆盖率底线：核心模块 ≥ 80%</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 演进路径 -->
+  <h2 class="section-title">演进路径</h2>
+  <div class="cross-grid">
+    <div class="cross-card">
+      <h3>v1.0 当前设计</h3>
+      <p style="color: var(--text-dim); font-size: 13px;">单机 · 日级 · Streamlit Dashboard · 4 个原型策略 · 纸面跟单</p>
+    </div>
+    <div class="cross-card">
+      <h3>v1.5</h3>
+      <p style="color: var(--text-dim); font-size: 13px;">分钟级数据 · 因子分析报告 (IC/IR) · 组合优化器</p>
+    </div>
+    <div class="cross-card">
+      <h3>v2.0</h3>
+      <p style="color: var(--text-dim); font-size: 13px;">实盘对接（券商 API）· 多账户 · 移动端通知 · 轻量 ML 模型</p>
+    </div>
+    <div class="cross-card">
+      <h3>v3.0 远期</h3>
+      <p style="color: var(--text-dim); font-size: 13px;">事件驱动架构 · 准实时信号 · 可能的多用户 SaaS 化</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>📁 stock-analysis · 系统全景图 v1.0 · 2026-05-09</p>
+    <p style="margin-top: 8px;">⚠️ 本系统所有输出仅供参考，不构成投资建议。投资有风险，决策需独立。</p>
+  </footer>
+</div>
+
+<!-- 模块详情 Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2 id="modal-title"></h2>
+    <div class="modal-tech" id="modal-tech"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  const moduleData = {
+    // L6
+    dashboard: {
+      title: "Streamlit Dashboard",
+      tech: "apps/dashboard.py · Streamlit + Plotly",
+      sections: {
+        "职责": "提供四个核心页面：市场概览、选股结果、自选股监控、策略回测；只读调用 L2-L5 接口，不持有业务逻辑。",
+        "页面构成": ["市场概览：指数、行业涨跌、北向资金、市场情绪", "选股结果：今日候选池 + 信号说明 + 一键加自选", "自选股监控：持仓和关注股的指标快照、异常告警", "策略回测：选策略+股票池，实时跑回测看曲线"],
+        "技术约束": ["不直接读 Parquet，必须通过 loader", "支持 tmux/systemd 常驻运行"]
+      }
+    },
+    cli: {
+      title: "CLI 工具",
+      tech: "src/cli.py · typer",
+      sections: {
+        "核心命令": ["stock-cli init --since 2020-01-01 — 全量初始化", "stock-cli update — 每日增量", "stock-cli signal — 生成今日信号", "stock-cli backtest — 触发回测", "stock-cli factors recompute — 因子重算"],
+        "用途": "用于 cron 定时调度，也可手动运行排查问题。"
+      }
+    },
+    notify: {
+      title: "告警推送",
+      tech: "src/notify/{email,dingtalk}.py",
+      sections: {
+        "渠道": ["邮件（SMTP）", "钉钉机器人 Webhook"],
+        "触发": ["收盘后信号生成完成 → 推 Top N 关注列表", "任何 ERROR 级日志 → 推故障告警", "数据更新失败 → 推告警"]
+      }
+    },
+    // L5
+    screener: {
+      title: "Screener 多策略聚合",
+      tech: "src/screener/aggregator.py",
+      sections: {
+        "职责": "收集所有启用策略当日的 SignalSet，按股票聚合：一只股票被几个策略同时看好、各自打多少分、触发原因是什么。",
+        "聚合方式": "默认加权平均：final_score = Σ(weight_i × score_i)，权重在 config/strategies/weights.yaml 配置"
+      }
+    },
+    risk: {
+      title: "风控过滤",
+      tech: "src/risk/filters.py",
+      sections: {
+        "硬性剔除": ["ST / *ST / 退市风险", "停牌", "上市不足 60 天", "近期重大违规公告", "流动性不足（日均成交额 < 5000 万）", "波动过大（30 日年化波动率 > 80%）"],
+        "软性预警": ["单板块持仓集中度过高", "高 PE 高估值"]
+      }
+    },
+    ranker: {
+      title: "综合打分排序",
+      tech: "src/screener/ranker.py",
+      sections: {
+        "职责": "对风控过滤后的候选股按 final_score 排序，输出 Top N 关注列表",
+        "输出": "DailyWatchlist：含每只股票的综合得分、来源策略、人话解释、风控标签",
+        "可扩展": "未来可替换为均值-方差优化、风险平价等组合优化器"
+      }
+    },
+    // L4
+    strategy_trend: {
+      title: "trend_ma 趋势策略",
+      tech: "src/strategies/trend_ma.py",
+      sections: {
+        "类别": "趋势跟随",
+        "入场": ["短均线（默认 MA5）上穿长均线（默认 MA20）", "5 日量比 > 1.5", "通过流动性与基础风控"],
+        "出场": "短均线下穿长均线 / 止损 8% / 止盈 25% / 持仓 30 日",
+        "适用": "单边上涨或趋势市；震荡市频繁假信号"
+      }
+    },
+    strategy_macd: {
+      title: "macd_momentum 动量策略",
+      tech: "src/strategies/macd_momentum.py",
+      sections: {
+        "类别": "动量",
+        "入场": ["MACD 红柱由负转正", "红柱当日值 > 前日（放大）", "5 日量比 > 1.3"],
+        "出场": "MACD 死叉 / 止损 8% / 止盈 20%",
+        "适用": "温和上涨、风格切换初期"
+      }
+    },
+    strategy_oversold: {
+      title: "oversold_rebound 反转策略",
+      tech: "src/strategies/oversold_rebound.py",
+      sections: {
+        "类别": "反转",
+        "入场": ["RSI6 < 20（极度超卖）", "ROE > 10%（基本面过滤）", "PE 行业分位 < 50%", "价格 > MA120（不在长期下降趋势）"],
+        "出场": "RSI6 > 50 / 止盈 15% / 持仓 10 日 / 跌破入场低点 5%",
+        "适用": "恐慌性下跌后的反弹；不适合熊市主跌段"
+      }
+    },
+    strategy_rotation: {
+      title: "industry_rotation 轮动策略",
+      tech: "src/strategies/industry_rotation.py",
+      sections: {
+        "类别": "行业轮动",
+        "逻辑": ["计算所有申万一级行业 20 日动量", "取 Top 3 行业", "每个行业取 3 大流通市值股", "周一开盘后再平衡"],
+        "出场": "再平衡时不在 Top 3 行业的卖出 / 止损 10%",
+        "适用": "板块轮动明显的结构性行情"
+      }
+    },
+    backtest: {
+      title: "回测引擎",
+      tech: "src/backtest/engine.py · vectorbt",
+      sections: {
+        "硬性约束": ["T+1：当日买进当日不能卖", "涨跌停：涨停板买不到、跌停板卖不出", "停牌：跳过开仓平仓", "ST/新股：默认剔除", "印花税 0.05% + 佣金万 2.5 + 滑点 0.1%×2"],
+        "性能": "单策略 5 年沪深300 < 10 秒；10×10 参数网格 < 5 分钟",
+        "验证清单": "运行前自动检查 BACKTEST_VALIDATION.md 的全部 HARD 项，未通过拒绝运行"
+      }
+    },
+    metrics: {
+      title: "绩效评估",
+      tech: "src/backtest/metrics.py",
+      sections: {
+        "收益类": "累计收益、年化收益、超额收益",
+        "风险类": "最大回撤、最长回撤天数、年化波动率",
+        "风险调整收益": "夏普、索提诺、卡玛、信息比率",
+        "交易类": "胜率、盈亏比、平均持仓天数、换手率"
+      }
+    },
+    // L3
+    indicators: {
+      title: "技术指标",
+      tech: "src/indicators/technical.py · ta-lib",
+      sections: {
+        "覆盖": ["MA / EMA（多窗口）", "MACD（DIF/DEA/HIST）", "RSI（6/12/14）", "BOLL 布林带", "KDJ", "ATR 真实波幅", "量比、换手率、N 日新高新低"],
+        "约束": "所有指标计算只用 t 及之前数据，避免未来函数"
+      }
+    },
+    fundamentals: {
+      title: "基本面打分",
+      tech: "src/fundamentals/",
+      sections: {
+        "估值": "PE-TTM / PB / PEG / 行业分位",
+        "盈利能力": "ROE / ROA / 毛利率",
+        "成长": "营收增速 / 利润增速",
+        "质量": "经营性现金流 / 净利润比",
+        "对齐方式": "按 ann_date（公告日）对齐，绝不按 period（报告期）对齐"
+      }
+    },
+    sentiment: {
+      title: "资金/舆情因子",
+      tech: "src/sentiment/",
+      sections: {
+        "北向资金": "持股变化 N 日累计",
+        "主力净流入": "大单+特大单口径 N 日累计",
+        "龙虎榜": "上榜频率、净买入金额",
+        "新闻情绪": "标题情感打分（可选 LLM）",
+        "研报覆盖": "近 N 日券商研报数量"
+      }
+    },
+    risk_factor: {
+      title: "风控因子",
+      tech: "src/indicators/risk.py",
+      sections: {
+        "波动率": "年化收益率标准差（多窗口）",
+        "流动性": "N 日平均成交额",
+        "回撤": "N 日内最大回撤"
+      }
+    },
+    // L2
+    loader: {
+      title: "统一查询接口",
+      tech: "src/data/loader.py",
+      sections: {
+        "核心方法": ["get_kline(codes, start, end, adjust='qfq')", "get_factors(date, codes, factor_names)", "get_universe(date)", "get_calendar(start, end)", "get_financial(codes, period, as_of)", "query(sql, params) — DuckDB 透传"],
+        "约束": ["所有上层访问数据必须经过 loader", "loader 不提供写入方法（只读）", "不缓存（依赖 DuckDB 性能）"],
+        "性能目标": "单股 1 年日线 < 100ms · 全市场单日截面 < 200ms"
+      }
+    },
+    duckdb: {
+      title: "DuckDB 查询层",
+      tech: "嵌入式 OLAP 数据库",
+      sections: {
+        "为什么选": ["列存 + 向量化执行，OLAP 飞快", "零运维：嵌入进程无单独服务", "原生支持 Parquet 查询，无导入成本", "Python 集成简单"],
+        "配置": "默认内存模式，按需切到文件 main.duckdb"
+      }
+    },
+    parquet: {
+      title: "Parquet 物理存储",
+      tech: "snappy 压缩 · 按 date 分区",
+      sections: {
+        "目录结构": ["raw/ 原始抓取（保留以备追溯）", "processed/ 清洗复权后标准数据", "factors/ 因子表（按日期分区）", "backtest/runs/ 历次回测结果", "audit/ 数据修订记录", "quarantine/ 校验失败的数据"],
+        "约定": "压缩 snappy · 行组 100K · 启用列统计加速谓词下推"
+      }
+    },
+    // L1
+    fetcher: {
+      title: "Fetcher AKShare 封装",
+      tech: "src/data/fetcher.py",
+      sections: {
+        "职责": "封装 AKShare，对上层屏蔽接口细节、限速、失败重试",
+        "限速策略": ["令牌桶：默认 5 req/s", "指数退避重试：最多 3 次", "单请求超时 30s"],
+        "约束": ["业务代码不直接 import akshare", "所有方法返回标准化的 DataFrame", "列名与单位在文档中固定"]
+      }
+    },
+    updater: {
+      title: "Updater 增量更新",
+      tech: "src/data/updater.py",
+      sections: {
+        "职责": "决定每日该抓什么数据、调度抓取、更新元数据",
+        "断点续传": "中途失败下次只补抓未完成部分",
+        "幂等性": "同一日期重跑结果一致",
+        "调度": "通常通过 cron 在 17:00 触发"
+      }
+    },
+    validator: {
+      title: "Validator 数据校验",
+      tech: "src/data/validator/",
+      sections: {
+        "HARD 规则（违反则拒收）": ["OHLCV 字段非空", "价格 > 0 · High ≥ Low", "财务表资产负债平衡（容差 0.5%）"],
+        "SOFT 规则（违反则打标）": ["单日涨跌幅超出板块涨跌停 → 疑似复权错误", "财务数据被事后修订 → 写入 audit/"],
+        "失败处理": "脏数据进 quarantine/ 隔离区，每周人工审阅"
+      }
+    }
+  };
+
+  document.querySelectorAll('.module').forEach(m => {
+    m.addEventListener('click', () => {
+      const key = m.dataset.module;
+      const data = moduleData[key];
+      if (!data) return;
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-tech').textContent = data.tech;
+      const body = document.getElementById('modal-body');
+      body.innerHTML = '';
+      for (const [section, content] of Object.entries(data.sections)) {
+        const h3 = document.createElement('h3');
+        h3.textContent = section;
+        body.appendChild(h3);
+        if (Array.isArray(content)) {
+          const ul = document.createElement('ul');
+          content.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            ul.appendChild(li);
+          });
+          body.appendChild(ul);
+        } else {
+          const p = document.createElement('p');
+          p.textContent = content;
+          body.appendChild(p);
+        }
+      }
+      document.getElementById('modal').classList.add('active');
+    });
+  });
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target.id === 'modal') closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档首页 · stock-analysis 文档</title>
+<link rel="stylesheet" href="_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="index.html" class="active">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="05_dev/CODING_STYLE.html">代码规范</a>
+<a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main dash">
+    <div class="breadcrumb">docs</div>
+    
+    
+    <article class="content">
+
+<div class="hero">
+  <h1>📈 stock-analysis 文档站</h1>
+  <p class="lead">A股个人量化投研系统 · 数据 → 因子 → 策略 → 信号 → 推送</p>
+</div>
+
+<div class="kpi-grid"><div class="kpi "><div class="label">源码行数</div><div class="value">5,327</div><div class="delta">src/</div></div>
+<div class="kpi "><div class="label">测试行数</div><div class="value">2,199</div><div class="delta">tests/</div></div>
+<div class="kpi success"><div class="label">测试用例</div><div class="value">149</div><div class="delta">全部通过</div></div>
+<div class="kpi info"><div class="label">CLI 命令</div><div class="value">10</div><div class="delta">stock-cli</div></div>
+<div class="kpi "><div class="label">文档篇数</div><div class="value">29</div><div class="delta">docs/</div></div>
+<div class="kpi success"><div class="label">Phase 完成度</div><div class="value">5/6</div><div class="delta">0–5 已实现</div></div></div>
+
+<div class="section-title"><h2>🚀 项目入口</h2><span class="hint">点击进入对应文档</span></div>
+<div class="card-grid"><a class="card" href="00_overview/DEVELOPMENT_PLAN.html"><div class="card-icon">📋</div><div class="card-title">开发计划</div><div class="card-desc">6 个 Phase 的目标 / 任务 / 验收 / 风险</div><div class="card-meta">00_overview/DEVELOPMENT_PLAN.html</div></a>
+<a class="card" href="ARCHITECTURE.html"><div class="card-icon">🏛️</div><div class="card-title">系统架构</div><div class="card-desc">六层分层 / 数据流 / 关键约束 / 设计原则</div><div class="card-meta">ARCHITECTURE.html</div></a>
+<a class="card" href="02_api/data-loader-api.html"><div class="card-icon">🔌</div><div class="card-title">API 契约</div><div class="card-desc">Loader / Strategy / Backtest / Signal 四份契约</div><div class="card-meta">02_api/data-loader-api.html</div></a>
+<a class="card" href="04_domain/FACTOR_BOOK.html"><div class="card-icon">📈</div><div class="card-title">因子说明书</div><div class="card-desc">全部因子的公式 / 经济含义 / 适用场景</div><div class="card-meta">04_domain/FACTOR_BOOK.html</div></a>
+<a class="card" href="04_domain/STRATEGY_BOOK.html"><div class="card-icon">🧠</div><div class="card-title">策略说明书</div><div class="card-desc">4 个原型策略的逻辑 / 参数 / 失效情境</div><div class="card-meta">04_domain/STRATEGY_BOOK.html</div></a>
+<a class="card" href="07_ops/CONFIG_REFERENCE.html"><div class="card-icon">⚙️</div><div class="card-title">配置项详表</div><div class="card-desc">settings.yaml 全部字段 / 默认值 / 环境变量</div><div class="card-meta">07_ops/CONFIG_REFERENCE.html</div></a>
+<a class="card" href="06_test/BACKTEST_VALIDATION.html"><div class="card-icon">✅</div><div class="card-title">回测验证清单</div><div class="card-desc">HARD/SOFT 项 / 拒绝运行条件</div><div class="card-meta">06_test/BACKTEST_VALIDATION.html</div></a>
+<a class="card" href="09_process/STRATEGY_COMPARISON_DEMO.html"><div class="card-icon">📊</div><div class="card-title">4 策略对比</div><div class="card-desc">合成数据下 5 年回测对比表</div><div class="card-meta">09_process/STRATEGY_COMPARISON_DEMO.html</div></a>
+<a class="card" href="system_overview.html"><div class="card-icon">🖼️</div><div class="card-title">系统总览图</div><div class="card-desc">手绘的高密度系统总览（独立 HTML）</div><div class="card-meta">system_overview.html</div></a></div>
+
+<div class="section-title"><h2>🔄 数据流</h2><span class="hint">从 AKShare 到 Dashboard 的完整流水线</span></div>
+<pre class="mermaid">flowchart LR
+    A[AKShare<br/>外部数据源] -->|限速+重试| B[Fetcher]
+    B -->|HARD/SOFT 校验| V[Validator]
+    V -->|HARD 失败| Q[(Quarantine)]
+    V -->|通过| S[Storage<br/>原子写 Parquet]
+    S --> D[(DuckDB<br/>读视图)]
+    D --> L[Loader<br/>+ 内存缓存]
+    L --> F[Factor<br/>orchestrator]
+    L --> ST[4 策略]
+    F --> FT[(factors_daily<br/>分区表)]
+    FT --> ST
+    ST -->|SignalSet| SC[Screener<br/>聚合+过滤+排序]
+    SC --> W[(signals 分区表)]
+    W --> N[Notify<br/>邮件/钉钉]
+    W --> UI[Streamlit<br/>Dashboard]
+    L --> BT[Backtest 引擎<br/>9 类 A股约束]
+    BT --> R[(backtest/runs/)]
+    R --> UI
+    style A fill:#fef3c7,stroke:#d97706
+    style Q fill:#fee2e2,stroke:#dc2626
+    style UI fill:#dbeafe,stroke:#2563eb
+</pre>
+
+<div class="section-title"><h2>🧩 模块依赖</h2><span class="hint">入口（CLI / Dashboard / pipeline）→ 业务模块</span></div>
+<pre class="mermaid">flowchart TB
+    cli[src/cli.py] --> data[src/data]
+    cli --> factors[src/factors]
+    cli --> bt[src/backtest]
+    cli --> sc[src/screener]
+    apps[apps/<br/>Streamlit Dashboard] --> data
+    apps --> bt
+    apps --> sc
+    sc --> strat[src/strategies]
+    sc --> risk[src/risk]
+    bt --> strat
+    bt --> data
+    strat --> ind[src/indicators]
+    strat --> data
+    factors --> ind
+    factors --> fund[src/fundamentals]
+    factors --> sent[src/sentiment]
+    pipe[scripts/daily_pipeline.py] --> data
+    pipe --> factors
+    pipe --> sc
+    pipe --> notify[src/notify]
+    style cli fill:#fef3c7
+    style apps fill:#dbeafe
+    style pipe fill:#fef3c7
+</pre>
+
+<div class="section-title"><h2>📅 开发 Phase 时间线</h2><span class="hint">按 docs/00_overview/DEVELOPMENT_PLAN.md</span></div>
+<ul class="timeline"><li class="done"><div class="ts">Phase 0</div><div class="title">项目骨架初始化</div><div class="desc">uv + ruff/black/mypy + 目录结构 + settings + CLI hello</div></li>
+<li class="done"><div class="ts">Phase 1</div><div class="title">数据底座</div><div class="desc">schemas + Fetcher（限速重试）+ Validator（K1-K10/F1-F5）+ Storage 原子写 + Loader</div></li>
+<li class="done"><div class="ts">Phase 2</div><div class="title">因子计算</div><div class="desc">14 个默认因子（技术/风控/基本面/资金面）+ orchestrator + 无未来函数检查</div></li>
+<li class="done"><div class="ts">Phase 3</div><div class="title">策略与回测</div><div class="desc">4 策略（trend_ma/macd_momentum/oversold_rebound/industry_rotation）+ A股 9 类约束 + Metrics + 报告</div></li>
+<li class="done"><div class="ts">Phase 4</div><div class="title">决策融合与信号</div><div class="desc">多策略加权聚合 + 风控过滤 + 行业分散排序 + DailyWatchlist + signals 表</div></li>
+<li class="done"><div class="ts">Phase 5</div><div class="title">Dashboard + 告警</div><div class="desc">Streamlit 6 页可视化 + Plotly 图表 + 邮件/钉钉推送 + scheduler 脚本</div></li>
+<li class="cur"><div class="ts">Phase 6</div><div class="title">纸面跟单 + 实盘验证</div><div class="desc">至少 1 个月纸面跟单复盘后再考虑用最小资金试水（持续 1–3 月）</div></li></ul>
+
+<div class="section-title"><h2>📜 架构决策记录（ADR）</h2><span class="hint">不可逆决定的"为什么"</span></div>
+<div class="card-grid"><a class="card" href="01_architecture/adr/0001-storage-duckdb.html"><div class="card-icon">📜</div><div class="card-title">ADR 0001</div><div class="card-desc">ADR 0001 — 存储层选用 DuckDB + Parquet</div><div class="card-meta">01_architecture/adr/0001-storage-duckdb.html</div></a>
+<a class="card" href="01_architecture/adr/0002-backtest-vectorbt.html"><div class="card-icon">📜</div><div class="card-title">ADR 0002</div><div class="card-desc">ADR 0002 — 回测主框架选用 vectorbt</div><div class="card-meta">01_architecture/adr/0002-backtest-vectorbt.html</div></a>
+<a class="card" href="01_architecture/adr/0003-data-source-akshare.html"><div class="card-icon">📜</div><div class="card-title">ADR 0003</div><div class="card-desc">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</div><div class="card-meta">01_architecture/adr/0003-data-source-akshare.html</div></a>
+<a class="card" href="01_architecture/adr/0004-factor-wide-table.html"><div class="card-icon">📜</div><div class="card-title">ADR 0004</div><div class="card-desc">ADR 0004 — 因子统一沉淀为每日截面宽表</div><div class="card-meta">01_architecture/adr/0004-factor-wide-table.html</div></a>
+<a class="card" href="01_architecture/adr/0005-single-machine-deploy.html"><div class="card-icon">📜</div><div class="card-title">ADR 0005</div><div class="card-desc">ADR 0005 — 采用单机单用户部署，不引入容器编排</div><div class="card-meta">01_architecture/adr/0005-single-machine-deploy.html</div></a></div>
+
+<div class="section-title"><h2>📂 全部文档</h2><span class="hint">按目录分组</span></div>
+<div class="section-title"><h2 style="font-size:1.1em">📑 顶层</h2></div>
+<ul><li><a href="ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a> <code style="font-size:.8em;color:var(--fg-soft)">ARCHITECTURE.html</code></li>
+<li><a href="DOCUMENTATION_PLAN.html">项目文档体系规划</a> <code style="font-size:.8em;color:var(--fg-soft)">DOCUMENTATION_PLAN.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">📋 总览</h2></div>
+<ul><li><a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a> <code style="font-size:.8em;color:var(--fg-soft)">00_overview/DEVELOPMENT_PLAN.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">🏛️ 架构</h2></div>
+<ul><li><a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/0001-storage-duckdb.html</code></li>
+<li><a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/0002-backtest-vectorbt.html</code></li>
+<li><a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/0003-data-source-akshare.html</code></li>
+<li><a href="01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/0004-factor-wide-table.html</code></li>
+<li><a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/0005-single-machine-deploy.html</code></li>
+<li><a href="01_architecture/adr/README.html">架构决策记录（ADR）</a> <code style="font-size:.8em;color:var(--fg-soft)">01_architecture/adr/README.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">🔌 API 契约</h2></div>
+<ul><li><a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a> <code style="font-size:.8em;color:var(--fg-soft)">02_api/backtest-api.html</code></li>
+<li><a href="02_api/data-loader-api.html">Data Loader API 接口契约</a> <code style="font-size:.8em;color:var(--fg-soft)">02_api/data-loader-api.html</code></li>
+<li><a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a> <code style="font-size:.8em;color:var(--fg-soft)">02_api/signal-schema.html</code></li>
+<li><a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a> <code style="font-size:.8em;color:var(--fg-soft)">02_api/strategy-base-api.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">💾 数据规范</h2></div>
+<ul><li><a href="03_data/DATA_DICTIONARY.html">数据字典</a> <code style="font-size:.8em;color:var(--fg-soft)">03_data/DATA_DICTIONARY.html</code></li>
+<li><a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a> <code style="font-size:.8em;color:var(--fg-soft)">03_data/DATA_QUALITY_RULES.html</code></li>
+<li><a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a> <code style="font-size:.8em;color:var(--fg-soft)">03_data/SCHEMAS/README.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">📈 A股领域</h2></div>
+<ul><li><a href="04_domain/FACTOR_BOOK.html">因子说明书</a> <code style="font-size:.8em;color:var(--fg-soft)">04_domain/FACTOR_BOOK.html</code></li>
+<li><a href="04_domain/MARKET_RULES.html">A股市场规则速查</a> <code style="font-size:.8em;color:var(--fg-soft)">04_domain/MARKET_RULES.html</code></li>
+<li><a href="04_domain/STRATEGY_BOOK.html">策略说明书</a> <code style="font-size:.8em;color:var(--fg-soft)">04_domain/STRATEGY_BOOK.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">🛠️ 开发规范</h2></div>
+<ul><li><a href="05_dev/CODING_STYLE.html">代码规范</a> <code style="font-size:.8em;color:var(--fg-soft)">05_dev/CODING_STYLE.html</code></li>
+<li><a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a> <code style="font-size:.8em;color:var(--fg-soft)">05_dev/GIT_WORKFLOW.html</code></li>
+<li><a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a> <code style="font-size:.8em;color:var(--fg-soft)">05_dev/PROJECT_STRUCTURE.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">🧪 测试与回测</h2></div>
+<ul><li><a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a> <code style="font-size:.8em;color:var(--fg-soft)">06_test/BACKTEST_VALIDATION.html</code></li>
+<li><a href="06_test/TEST_STRATEGY.html">测试策略</a> <code style="font-size:.8em;color:var(--fg-soft)">06_test/TEST_STRATEGY.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">⚙️ 运维</h2></div>
+<ul><li><a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a> <code style="font-size:.8em;color:var(--fg-soft)">07_ops/CONFIG_REFERENCE.html</code></li></ul>
+<div class="section-title"><h2 style="font-size:1.1em">📔 流程模板</h2></div>
+<ul><li><a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a> <code style="font-size:.8em;color:var(--fg-soft)">09_process/BACKTEST_REPORT_TEMPLATE.html</code></li>
+<li><a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a> <code style="font-size:.8em;color:var(--fg-soft)">09_process/E2E_DEMO_REPORT.html</code></li>
+<li><a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a> <code style="font-size:.8em;color:var(--fg-soft)">09_process/INVESTMENT_JOURNAL_TEMPLATE.html</code></li>
+<li><a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a> <code style="font-size:.8em;color:var(--fg-soft)">09_process/STRATEGY_COMPARISON_DEMO.html</code></li></ul>
+
+    </article>
+  </main>
+  <aside class="toc-rail"></aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

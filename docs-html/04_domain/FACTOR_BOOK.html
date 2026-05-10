@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>因子说明书 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html" class="active">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 04_domain <span style="color:var(--fg-soft)">›</span> FACTOR_BOOK.html</div>
+    <div class="meta-row"><span class="badge info">📄 04_domain/FACTOR_BOOK.md</span><span class="badge">⏱ 约 4 分钟</span><span class="badge">📏 1797 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">修饰后缀示例：`_pct`（小数百分比）、`_pct_ind`（行业分位）、`_zscore`、`_chg`（变化）。</p></div>
+    <article class="content">
+<h1 id="_1">因子说明书<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>项目所有因子的权威定义。每个因子有唯一定义、唯一实现位置、唯一字段名。新增因子必须先登记本文档。</p>
+</blockquote>
+<hr>
+<h2 id="_2">命名规范<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
+<p><code>{类别前缀}_{指标}_{窗口}_{修饰}</code></p>
+<table>
+<thead>
+<tr>
+<th>前缀</th>
+<th>类别</th>
+<th>实现位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tech_</code></td>
+<td>技术指标</td>
+<td><code>src/indicators/technical.py</code></td>
+</tr>
+<tr>
+<td><code>fund_</code></td>
+<td>基本面</td>
+<td><code>src/fundamentals/scorer.py</code></td>
+</tr>
+<tr>
+<td><code>flow_</code></td>
+<td>资金流</td>
+<td><code>src/sentiment/flow.py</code></td>
+</tr>
+<tr>
+<td><code>sent_</code></td>
+<td>舆情/情绪</td>
+<td><code>src/sentiment/news.py</code></td>
+</tr>
+<tr>
+<td><code>risk_</code></td>
+<td>风控（流动性、波动）</td>
+<td><code>src/indicators/risk.py</code></td>
+</tr>
+<tr>
+<td><code>meta_</code></td>
+<td>元数据（市值、行业分位）</td>
+<td><code>src/indicators/meta.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>修饰后缀示例：<code>_pct</code>（小数百分比）、<code>_pct_ind</code>（行业分位）、<code>_zscore</code>、<code>_chg</code>（变化）。</p>
+<hr>
+<h2 id="_3">因子条目模板<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
+<p>每个因子按下述模板说明：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>### {factor_name}
+
+- **类别**：技术 / 基本面 / 资金 / 舆情 / 风控 / 元数据
+- **公式**：用变量定义说清如何计算
+- **经济含义**：一句话解释为什么有效
+- **适用场景**：趋势/震荡/牛/熊/全市场
+- **失效情境**：什么时候这个因子会骗人
+- **参数与默认值**：列出可调参数
+- **实现位置**：源码路径
+</code></pre></div></div>
+
+<hr>
+<h1 id="tech_">一、技术类（tech_）<a class="headerlink" href="#tech_" title="Permanent link">¶</a></h1>
+<h3 id="tech_man">tech_ma{N}<a class="headerlink" href="#tech_man" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>MA(close, N) = mean(close[t-N+1 : t])</code></li>
+<li><strong>经济含义</strong>：N 日平均成本，反映中期趋势中枢</li>
+<li><strong>常用窗口</strong>：5、10、20、60、120、250</li>
+<li><strong>适用场景</strong>：趋势市</li>
+<li><strong>失效情境</strong>：震荡市频繁穿越，假信号多</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::ma()</code></li>
+</ul>
+<h3 id="tech_eman">tech_ema{N}<a class="headerlink" href="#tech_eman" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>EMA = α × close + (1-α) × EMA[t-1]</code>，α=2/(N+1)</li>
+<li><strong>经济含义</strong>：指数加权均价，对近期价格更敏感</li>
+<li><strong>常用窗口</strong>：12、26</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::ema()</code></li>
+</ul>
+<h3 id="tech_macd-tech_macd_signal-tech_macd_hist">tech_macd / tech_macd_signal / tech_macd_hist<a class="headerlink" href="#tech_macd-tech_macd_signal-tech_macd_hist" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：</li>
+<li><code>DIF = EMA(close, 12) - EMA(close, 26)</code></li>
+<li><code>DEA = EMA(DIF, 9)</code></li>
+<li><code>MACD = (DIF - DEA) × 2</code></li>
+<li><strong>经济含义</strong>：DIF 上穿 DEA = 金叉，下穿 = 死叉；柱状图反映动能强度</li>
+<li><strong>适用场景</strong>：中期趋势启动/反转</li>
+<li><strong>失效情境</strong>：震荡市频繁交叉</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::macd()</code></li>
+</ul>
+<h3 id="tech_rsin">tech_rsi{N}<a class="headerlink" href="#tech_rsin" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>RSI = 100 × (avg_gain / (avg_gain + avg_loss))</code>，窗口 N</li>
+<li><strong>常用 N</strong>：6、12、14</li>
+<li><strong>经济含义</strong>：超买超卖指标。&gt; 70 超买，&lt; 30 超卖</li>
+<li><strong>适用场景</strong>：震荡市</li>
+<li><strong>失效情境</strong>：强趋势中超买可以持续超买</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::rsi()</code></li>
+</ul>
+<h3 id="tech_boll_upper-tech_boll_mid-tech_boll_lower">tech_boll_upper / tech_boll_mid / tech_boll_lower<a class="headerlink" href="#tech_boll_upper-tech_boll_mid-tech_boll_lower" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：</li>
+<li><code>MID = MA(close, 20)</code></li>
+<li><code>UPPER = MID + 2 × std(close, 20)</code></li>
+<li><code>LOWER = MID - 2 × std(close, 20)</code></li>
+<li><strong>经济含义</strong>：股价在通道内运行，触及边缘可能反转</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::bollinger()</code></li>
+</ul>
+<h3 id="tech_kdj_k-tech_kdj_d-tech_kdj_j">tech_kdj_k / tech_kdj_d / tech_kdj_j<a class="headerlink" href="#tech_kdj_k-tech_kdj_d-tech_kdj_j" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：经典 9 日 RSV，K=2/3 prev_K + 1/3 RSV，D=2/3 prev_D + 1/3 K，J=3K-2D</li>
+<li><strong>适用场景</strong>：短中期反转</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::kdj()</code></li>
+</ul>
+<h3 id="tech_atrn">tech_atr{N}<a class="headerlink" href="#tech_atrn" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>TR = max(high-low, |high-prev_close|, |low-prev_close|)</code>，<code>ATR = MA(TR, N)</code></li>
+<li><strong>常用 N</strong>：14</li>
+<li><strong>经济含义</strong>：真实波动幅度，用于动态止损与仓位计算</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::atr()</code></li>
+</ul>
+<h3 id="tech_volume_ratio_nd">tech_volume_ratio_{N}d<a class="headerlink" href="#tech_volume_ratio_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>今日 volume / mean(volume[t-N : t-1])</code></li>
+<li><strong>经济含义</strong>：量能放大倍数；&gt; 1.5 显著放量</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::volume_ratio()</code></li>
+</ul>
+<h3 id="tech_new_high_nd-tech_new_low_nd">tech_new_high_{N}d / tech_new_low_{N}d<a class="headerlink" href="#tech_new_high_nd-tech_new_low_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：当日 close 是否为过去 N 日最高/最低</li>
+<li><strong>经济含义</strong>：突破/破位信号</li>
+<li><strong>实现位置</strong>：<code>indicators/technical.py::new_high_low()</code></li>
+</ul>
+<hr>
+<h1 id="fund_">二、基本面类（fund_）<a class="headerlink" href="#fund_" title="Permanent link">¶</a></h1>
+<h3 id="fund_pe_ttm">fund_pe_ttm<a class="headerlink" href="#fund_pe_ttm" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>market_cap / 滚动 4 季度净利润之和</code></li>
+<li><strong>数据要求</strong>：用不复权市值；净利润按 <code>ann_date</code> 对齐</li>
+<li><strong>失效情境</strong>：净利润为负时无意义；周期股顶部 PE 低、底部 PE 高</li>
+<li><strong>实现位置</strong>：<code>fundamentals/valuation.py::pe_ttm()</code></li>
+</ul>
+<h3 id="fund_pe_pct_ind">fund_pe_pct_ind<a class="headerlink" href="#fund_pe_pct_ind" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：当前 PE 在该股票同行业近 5 年的分位数</li>
+<li><strong>经济含义</strong>：相对估值，剔除行业差异</li>
+<li><strong>实现位置</strong>：<code>fundamentals/valuation.py::pe_industry_percentile()</code></li>
+</ul>
+<h3 id="fund_pb">fund_pb<a class="headerlink" href="#fund_pb" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>market_cap / 净资产</code></li>
+<li><strong>失效情境</strong>：金融股 PB 低不一定便宜；轻资产公司 PB 高不一定贵</li>
+<li><strong>实现位置</strong>：<code>fundamentals/valuation.py::pb()</code></li>
+</ul>
+<h3 id="fund_peg">fund_peg<a class="headerlink" href="#fund_peg" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：<code>PE / 利润增速 × 100</code></li>
+<li><strong>经济含义</strong>：估值与成长匹配度，&lt; 1 为低估</li>
+<li><strong>实现位置</strong>：<code>fundamentals/valuation.py::peg()</code></li>
+</ul>
+<h3 id="fund_roe_ttm">fund_roe_ttm<a class="headerlink" href="#fund_roe_ttm" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：滚动 4 季度净利润 / 平均净资产</li>
+<li><strong>经济含义</strong>：股东回报率，长期 &gt; 15% 为优质企业候选</li>
+<li><strong>实现位置</strong>：<code>fundamentals/profitability.py::roe_ttm()</code></li>
+</ul>
+<h3 id="fund_revenue_yoy-fund_profit_yoy">fund_revenue_yoy / fund_profit_yoy<a class="headerlink" href="#fund_revenue_yoy-fund_profit_yoy" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：营收/利润同比增速</li>
+<li><strong>失效情境</strong>：基数效应（去年同期异常时）</li>
+<li><strong>实现位置</strong>：<code>fundamentals/growth.py</code></li>
+</ul>
+<h3 id="fund_op_cash_flow_quality">fund_op_cash_flow_quality<a class="headerlink" href="#fund_op_cash_flow_quality" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：经营性现金流 / 净利润</li>
+<li><strong>经济含义</strong>：&gt; 1 表示利润有现金流支撑；&lt; 0.5 警惕白条利润</li>
+<li><strong>实现位置</strong>：<code>fundamentals/quality.py</code></li>
+</ul>
+<hr>
+<h1 id="flow_">三、资金流类（flow_）<a class="headerlink" href="#flow_" title="Permanent link">¶</a></h1>
+<h3 id="flow_north_hold_chg_nd">flow_north_hold_chg_{N}d<a class="headerlink" href="#flow_north_hold_chg_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：北向持股数量 N 日变化</li>
+<li><strong>经济含义</strong>：聪明钱的流向；持续增持视为看好</li>
+<li><strong>实现位置</strong>：<code>sentiment/flow.py::north_change()</code></li>
+</ul>
+<h3 id="flow_main_inflow_nd">flow_main_inflow_{N}d<a class="headerlink" href="#flow_main_inflow_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：N 日主力净流入金额（大单+特大单口径）</li>
+<li><strong>数据来源</strong>：AKShare <code>stock_individual_fund_flow</code></li>
+<li><strong>实现位置</strong>：<code>sentiment/flow.py::main_inflow()</code></li>
+</ul>
+<h3 id="flow_dragon_count_nd">flow_dragon_count_{N}d<a class="headerlink" href="#flow_dragon_count_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日上龙虎榜次数</li>
+<li><strong>经济含义</strong>：游资关注度</li>
+<li><strong>实现位置</strong>：<code>sentiment/dragon.py</code></li>
+</ul>
+<hr>
+<h1 id="sent_">四、舆情类（sent_）<a class="headerlink" href="#sent_" title="Permanent link">¶</a></h1>
+<h3 id="sent_news_polarity_nd">sent_news_polarity_{N}d<a class="headerlink" href="#sent_news_polarity_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日新闻标题情感打分平均值（-1 到 1）</li>
+<li><strong>数据来源</strong>：AKShare 新闻接口 + LLM 打分（可选 Haiku）</li>
+<li><strong>失效情境</strong>：财经新闻常含中性表达，情感模型有偏差</li>
+<li><strong>实现位置</strong>：<code>sentiment/news.py::polarity()</code></li>
+</ul>
+<h3 id="sent_research_count_nd">sent_research_count_{N}d<a class="headerlink" href="#sent_research_count_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日券商研报覆盖数量</li>
+<li><strong>实现位置</strong>：<code>sentiment/research.py</code></li>
+</ul>
+<hr>
+<h1 id="risk_">五、风控类（risk_）<a class="headerlink" href="#risk_" title="Permanent link">¶</a></h1>
+<h3 id="risk_volatility_nd">risk_volatility_{N}d<a class="headerlink" href="#risk_volatility_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日收益率标准差 × √252（年化）</li>
+<li><strong>常用 N</strong>：20、60、120</li>
+<li><strong>实现位置</strong>：<code>indicators/risk.py::volatility()</code></li>
+</ul>
+<h3 id="risk_amount_avg_nd">risk_amount_avg_{N}d<a class="headerlink" href="#risk_amount_avg_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日成交额均值</li>
+<li><strong>用途</strong>：流动性过滤；&lt; 5000 万通常剔除</li>
+<li><strong>实现位置</strong>：<code>indicators/risk.py::avg_amount()</code></li>
+</ul>
+<h3 id="risk_drawdown_nd">risk_drawdown_{N}d<a class="headerlink" href="#risk_drawdown_nd" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：过去 N 日内最大回撤</li>
+<li><strong>实现位置</strong>：<code>indicators/risk.py::max_drawdown()</code></li>
+</ul>
+<hr>
+<h1 id="meta_">六、元数据类（meta_）<a class="headerlink" href="#meta_" title="Permanent link">¶</a></h1>
+<h3 id="meta_market_cap_total_yi-meta_market_cap_float_yi">meta_market_cap_total_yi / meta_market_cap_float_yi<a class="headerlink" href="#meta_market_cap_total_yi-meta_market_cap_float_yi" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：总市值 / 流通市值，单位"亿元"</li>
+<li><strong>数据要求</strong>：用不复权价</li>
+<li><strong>实现位置</strong>：<code>indicators/meta.py::market_cap()</code></li>
+</ul>
+<h3 id="meta_industry_l1-meta_industry_l2">meta_industry_l1 / meta_industry_l2<a class="headerlink" href="#meta_industry_l1-meta_industry_l2" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>类型</strong>：分类（申万一级/二级行业）</li>
+<li><strong>实现位置</strong>：<code>indicators/meta.py::industry()</code></li>
+</ul>
+<h3 id="meta_listing_days">meta_listing_days<a class="headerlink" href="#meta_listing_days" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>公式</strong>：当日 - 上市日的自然日数</li>
+<li><strong>用途</strong>：剔除新股</li>
+<li><strong>实现位置</strong>：<code>indicators/meta.py::listing_days()</code></li>
+</ul>
+<hr>
+<h2 id="_4">因子治理流程<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
+<p>新增因子的标准流程：</p>
+<ol>
+<li><strong>提案</strong>：在本文档新增条目（先写文档再写代码）</li>
+<li><strong>实现</strong>：在指定模块按规范实现，签名 <code>(df: pd.DataFrame, **params) -&gt; pd.Series</code></li>
+<li><strong>测试</strong>：单元测试覆盖（含边界：停牌、缺失、上市初期）</li>
+<li><strong>回填</strong>：触发因子重算 <code>stock-cli factors recompute --factor {name}</code></li>
+<li><strong>验证</strong>：在回测中观察对至少一个策略的影响</li>
+<li><strong>登记</strong>：在 <code>DATA_DICTIONARY.md</code> 同步更新</li>
+</ol>
+<p>废弃因子：</p>
+<ol>
+<li>标注 <code>[Deprecated since YYYY-MM-DD]</code></li>
+<li>至少保留两个 minor 版本</li>
+<li>期间产出告警提示使用方迁移</li>
+</ol>
+<hr>
+<h2 id="_5">因子有效性评估<a class="headerlink" href="#_5" title="Permanent link">¶</a></h2>
+<p>每个新因子在投入策略前要做基本评估（结果保存在 <code>data/factor_research/{factor_name}/</code>）：</p>
+<ul>
+<li><strong>覆盖率</strong>：因子值非空的股票比例</li>
+<li><strong>分布</strong>：均值、标准差、分位数</li>
+<li><strong>行业差异</strong>：因子在不同行业的均值差异（避免行业偏差）</li>
+<li><strong>IC</strong>：与未来 N 日收益的截面相关系数（信息系数）</li>
+<li><strong>IR</strong>：IC 的均值/标准差（信息比率）</li>
+<li><strong>分组回测</strong>：按因子分 5 组的等权回测净值差异</li>
+</ul>
+<p>未做评估的因子可以入库但不允许进入生产策略。</p>
+<hr>
+<h2 id="_6">修订历史<a class="headerlink" href="#_6" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-09</td>
+<td>v1.0</td>
+<td>初版，登记 v1.0 计划内的全部因子</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">命名规范</a></li>
+<li><a href="#_3">因子条目模板</a><ul>
+<li><a href="#tech_man">tech_ma{N}</a></li>
+<li><a href="#tech_eman">tech_ema{N}</a></li>
+<li><a href="#tech_macd-tech_macd_signal-tech_macd_hist">tech_macd / tech_macd_signal / tech_macd_hist</a></li>
+<li><a href="#tech_rsin">tech_rsi{N}</a></li>
+<li><a href="#tech_boll_upper-tech_boll_mid-tech_boll_lower">tech_boll_upper / tech_boll_mid / tech_boll_lower</a></li>
+<li><a href="#tech_kdj_k-tech_kdj_d-tech_kdj_j">tech_kdj_k / tech_kdj_d / tech_kdj_j</a></li>
+<li><a href="#tech_atrn">tech_atr{N}</a></li>
+<li><a href="#tech_volume_ratio_nd">tech_volume_ratio_{N}d</a></li>
+<li><a href="#tech_new_high_nd-tech_new_low_nd">tech_new_high_{N}d / tech_new_low_{N}d</a></li>
+<li><a href="#fund_pe_ttm">fund_pe_ttm</a></li>
+<li><a href="#fund_pe_pct_ind">fund_pe_pct_ind</a></li>
+<li><a href="#fund_pb">fund_pb</a></li>
+<li><a href="#fund_peg">fund_peg</a></li>
+<li><a href="#fund_roe_ttm">fund_roe_ttm</a></li>
+<li><a href="#fund_revenue_yoy-fund_profit_yoy">fund_revenue_yoy / fund_profit_yoy</a></li>
+<li><a href="#fund_op_cash_flow_quality">fund_op_cash_flow_quality</a></li>
+<li><a href="#flow_north_hold_chg_nd">flow_north_hold_chg_{N}d</a></li>
+<li><a href="#flow_main_inflow_nd">flow_main_inflow_{N}d</a></li>
+<li><a href="#flow_dragon_count_nd">flow_dragon_count_{N}d</a></li>
+<li><a href="#sent_news_polarity_nd">sent_news_polarity_{N}d</a></li>
+<li><a href="#sent_research_count_nd">sent_research_count_{N}d</a></li>
+<li><a href="#risk_volatility_nd">risk_volatility_{N}d</a></li>
+<li><a href="#risk_amount_avg_nd">risk_amount_avg_{N}d</a></li>
+<li><a href="#risk_drawdown_nd">risk_drawdown_{N}d</a></li>
+<li><a href="#meta_market_cap_total_yi-meta_market_cap_float_yi">meta_market_cap_total_yi / meta_market_cap_float_yi</a></li>
+<li><a href="#meta_industry_l1-meta_industry_l2">meta_industry_l1 / meta_industry_l2</a></li>
+<li><a href="#meta_listing_days">meta_listing_days</a></li>
+</ul>
+</li>
+<li><a href="#_4">因子治理流程</a></li>
+<li><a href="#_5">因子有效性评估</a></li>
+<li><a href="#_6">修订历史</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

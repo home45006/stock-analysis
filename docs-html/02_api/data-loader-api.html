@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Loader API 接口契约 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html" class="active">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 02_api <span style="color:var(--fg-soft)">›</span> data-loader-api.html</div>
+    <div class="meta-row"><span class="badge info">📄 02_api/data-loader-api.md</span><span class="badge">⏱ 约 2 分钟</span><span class="badge">📏 904 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">1. **唯一入口**：所有数据访问走这里，方便切换底层存储 2. **只读**：loader 不提供任何写入方法（写入由 `updater.py` 负责） 3. **类型安全**：所有方法签名带 type hint，配合 mypy 检查 4. **失败显式**：找不到数据返回空 DataFrame 而不是 None；致命错误抛 `DataLoaderErr…</p></div>
+    <article class="content">
+<h1 id="data-loader-api">Data Loader API 接口契约<a class="headerlink" href="#data-loader-api" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>L2 数据存储层对上层模块暴露的统一访问接口。任何上层模块（指标、策略、回测、Dashboard）禁止直接读取 Parquet 文件，必须通过本模块。</p>
+</blockquote>
+<p>模块路径：<code>src/data/loader.py</code></p>
+<hr>
+<h2 id="_1">设计原则<a class="headerlink" href="#_1" title="Permanent link">¶</a></h2>
+<ol>
+<li><strong>唯一入口</strong>：所有数据访问走这里，方便切换底层存储</li>
+<li><strong>只读</strong>：loader 不提供任何写入方法（写入由 <code>updater.py</code> 负责）</li>
+<li><strong>类型安全</strong>：所有方法签名带 type hint，配合 mypy 检查</li>
+<li><strong>失败显式</strong>：找不到数据返回空 DataFrame 而不是 None；致命错误抛 <code>DataLoaderError</code></li>
+<li><strong>不缓存</strong>：依赖 DuckDB 自身的查询性能；上层如需缓存自行处理（避免双重缓存导致的数据陈旧）</li>
+</ol>
+<hr>
+<h2 id="_2">公开接口<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
+<h3 id="get_klinecodes-start-end-adjustqfq-fieldsnone-pddataframe"><code>get_kline(codes, start, end, adjust='qfq', fields=None) -&gt; pd.DataFrame</code><a class="headerlink" href="#get_klinecodes-start-end-adjustqfq-fieldsnone-pddataframe" title="Permanent link">¶</a></h3>
+<p>获取日线行情。</p>
+<p><strong>参数</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>必填</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>codes</td>
+<td><code>str \| list[str]</code></td>
+<td>是</td>
+<td>—</td>
+<td>单只股票代码或代码列表，如 <code>'600519'</code> 或 <code>['600519', '000001']</code></td>
+</tr>
+<tr>
+<td>start</td>
+<td><code>str \| date</code></td>
+<td>是</td>
+<td>—</td>
+<td>起始日期，如 <code>'2025-01-01'</code></td>
+</tr>
+<tr>
+<td>end</td>
+<td><code>str \| date</code></td>
+<td>是</td>
+<td>—</td>
+<td>结束日期（含），如 <code>'2025-12-31'</code></td>
+</tr>
+<tr>
+<td>adjust</td>
+<td><code>Literal['qfq','hfq','none']</code></td>
+<td>否</td>
+<td><code>'qfq'</code></td>
+<td>复权类型：前复权/后复权/不复权</td>
+</tr>
+<tr>
+<td>fields</td>
+<td><code>list[str] \| None</code></td>
+<td>否</td>
+<td><code>None</code></td>
+<td>指定字段子集，None 表示全部</td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回</strong>：DataFrame，列固定为 <code>[date, code, open, high, low, close, volume, amount, turnover, is_trading]</code>，按 <code>(date, code)</code> 排序。</p>
+<p><strong>示例</strong>：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">loader</span><span class="o">.</span><span class="n">get_kline</span><span class="p">(</span>
+    <span class="n">codes</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;600519&#39;</span><span class="p">,</span> <span class="s1">&#39;000001&#39;</span><span class="p">],</span>
+    <span class="n">start</span><span class="o">=</span><span class="s1">&#39;2025-01-01&#39;</span><span class="p">,</span>
+    <span class="n">end</span><span class="o">=</span><span class="s1">&#39;2025-12-31&#39;</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p><strong>错误</strong>：
+- <code>codes</code> 中存在未知股票 → 该股票不出现在结果中，warning 日志
+- <code>start &gt; end</code> → 抛 <code>ValueError</code>
+- 数据完全缺失 → 返回空 DataFrame（不抛错）</p>
+<hr>
+<h3 id="get_factorsdate-codesnone-factor_namesnone-pddataframe"><code>get_factors(date, codes=None, factor_names=None) -&gt; pd.DataFrame</code><a class="headerlink" href="#get_factorsdate-codesnone-factor_namesnone-pddataframe" title="Permanent link">¶</a></h3>
+<p>获取截面因子。</p>
+<p><strong>参数</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>必填</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date</td>
+<td><code>str \| date</code></td>
+<td>是</td>
+<td>—</td>
+<td>截面日期</td>
+</tr>
+<tr>
+<td>codes</td>
+<td><code>list[str] \| None</code></td>
+<td>否</td>
+<td><code>None</code></td>
+<td>股票范围，None 表示全市场</td>
+</tr>
+<tr>
+<td>factor_names</td>
+<td><code>list[str] \| None</code></td>
+<td>否</td>
+<td><code>None</code></td>
+<td>因子子集，None 表示全部</td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回</strong>：DataFrame，索引为 <code>code</code>，列为各因子名（如 <code>tech_ma5</code>, <code>fund_pe_pct_ind</code>）。</p>
+<p><strong>示例</strong>：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">loader</span><span class="o">.</span><span class="n">get_factors</span><span class="p">(</span>
+    <span class="n">date</span><span class="o">=</span><span class="s1">&#39;2026-05-09&#39;</span><span class="p">,</span>
+    <span class="n">factor_names</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;tech_rsi14&#39;</span><span class="p">,</span> <span class="s1">&#39;tech_ma5_ma20_ratio&#39;</span><span class="p">],</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<hr>
+<h3 id="get_factors_panelstart-end-codesnone-factor_namesnone-pddataframe"><code>get_factors_panel(start, end, codes=None, factor_names=None) -&gt; pd.DataFrame</code><a class="headerlink" href="#get_factors_panelstart-end-codesnone-factor_namesnone-pddataframe" title="Permanent link">¶</a></h3>
+<p>获取因子时序面板（多日 × 多股票 × 多因子）。</p>
+<p><strong>返回</strong>：长表 DataFrame，列为 <code>[date, code, factor_name, value]</code>；调用方用 pivot 重塑。</p>
+<hr>
+<h3 id="get_universedate-only_tradabletrue-liststr"><code>get_universe(date, only_tradable=True) -&gt; list[str]</code><a class="headerlink" href="#get_universedate-only_tradabletrue-liststr" title="Permanent link">¶</a></h3>
+<p>获取指定日期的可交易股票池。</p>
+<p><strong>参数</strong>：
+- <code>only_tradable=True</code>：剔除停牌、ST、新上市不足 60 天</p>
+<p><strong>返回</strong>：股票代码列表。</p>
+<hr>
+<h3 id="get_calendarstart-end-listdate"><code>get_calendar(start, end) -&gt; list[date]</code><a class="headerlink" href="#get_calendarstart-end-listdate" title="Permanent link">¶</a></h3>
+<p>获取指定区间的交易日列表（已剔除周末与节假日）。</p>
+<hr>
+<h3 id="get_financialcodes-periodnone-as_ofnone-pddataframe"><code>get_financial(codes, period=None, as_of=None) -&gt; pd.DataFrame</code><a class="headerlink" href="#get_financialcodes-periodnone-as_ofnone-pddataframe" title="Permanent link">¶</a></h3>
+<p>获取财务报表数据。</p>
+<p><strong>参数</strong>：
+- <code>period</code>：报告期，如 <code>'2025Q3'</code>，None 表示所有报告期
+- <code>as_of</code>：截止披露日期，用于回测时避免未来函数。例如 <code>as_of='2025-10-15'</code> 只返回该日期之前已披露的数据</p>
+<p><strong>返回</strong>：DataFrame，含财务三表关键字段，详见 <code>DATA_DICTIONARY.md</code>。</p>
+<hr>
+<h3 id="querysql-paramsnone-pddataframe"><code>query(sql, params=None) -&gt; pd.DataFrame</code><a class="headerlink" href="#querysql-paramsnone-pddataframe" title="Permanent link">¶</a></h3>
+<p>透传到 DuckDB 的 SQL 查询接口，作为复杂查询的逃生舱。</p>
+<p><strong>约束</strong>：
+- 仅支持 <code>SELECT</code>，禁止 <code>INSERT/UPDATE/DELETE</code>
+- SQL 注入防护：参数化通过 <code>params</code> 字典传入，不允许字符串拼接</p>
+<p><strong>示例</strong>：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">loader</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
+    <span class="s2">&quot;SELECT code, close FROM kline_daily_qfq WHERE date = ? ORDER BY close DESC LIMIT 10&quot;</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;date&#39;</span><span class="p">:</span> <span class="s1">&#39;2026-05-09&#39;</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<hr>
+<h2 id="_3">异常类型<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataLoaderError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;数据加载基类异常&quot;&quot;&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DataNotFoundError</span><span class="p">(</span><span class="n">DataLoaderError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;数据完全缺失（罕见，通常返回空 DataFrame 而非抛异常）&quot;&quot;&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DataIntegrityError</span><span class="p">(</span><span class="n">DataLoaderError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;数据完整性问题（如 schema 不匹配）&quot;&quot;&quot;</span>
+</code></pre></div></div>
+
+<hr>
+<h2 id="_4">性能指标<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>目标延迟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单只股票 1 年日线</td>
+<td>&lt; 100 ms</td>
+</tr>
+<tr>
+<td>全市场单日截面</td>
+<td>&lt; 200 ms</td>
+</tr>
+<tr>
+<td>全市场 1 年因子面板（10 列）</td>
+<td>&lt; 2 s</td>
+</tr>
+<tr>
+<td>复杂自定义 SQL</td>
+<td>看具体查询</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_5">版本兼容<a class="headerlink" href="#_5" title="Permanent link">¶</a></h2>
+<p>接口签名变更需要 minor 版本升级；任何字段含义变更需要 major 版本升级。删除字段必须经过 <code>Deprecated</code> → <code>Removed</code> 两个版本。</p>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_1">设计原则</a></li>
+<li><a href="#_2">公开接口</a><ul>
+<li><a href="#get_klinecodes-start-end-adjustqfq-fieldsnone-pddataframe">get_kline(codes, start, end, adjust='qfq', fields=None) -&gt; pd.DataFrame</a></li>
+<li><a href="#get_factorsdate-codesnone-factor_namesnone-pddataframe">get_factors(date, codes=None, factor_names=None) -&gt; pd.DataFrame</a></li>
+<li><a href="#get_factors_panelstart-end-codesnone-factor_namesnone-pddataframe">get_factors_panel(start, end, codes=None, factor_names=None) -&gt; pd.DataFrame</a></li>
+<li><a href="#get_universedate-only_tradabletrue-liststr">get_universe(date, only_tradable=True) -&gt; list[str]</a></li>
+<li><a href="#get_calendarstart-end-listdate">get_calendar(start, end) -&gt; list[date]</a></li>
+<li><a href="#get_financialcodes-periodnone-as_ofnone-pddataframe">get_financial(codes, period=None, as_of=None) -&gt; pd.DataFrame</a></li>
+<li><a href="#querysql-paramsnone-pddataframe">query(sql, params=None) -&gt; pd.DataFrame</a></li>
+</ul>
+</li>
+<li><a href="#_3">异常类型</a></li>
+<li><a href="#_4">性能指标</a></li>
+<li><a href="#_5">版本兼容</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>

@@ -7,7 +7,6 @@ from datetime import date, timedelta
 import pandas as pd
 from pydantic import BaseModel, Field
 
-from src.indicators import technical as t
 from src.strategies.base import Signal, SignalSet, Strategy
 
 
@@ -38,20 +37,23 @@ class TrendMA(Strategy):
         panel = self.loader.get_kline(codes, lookback_start, as_of)
         if panel.empty:
             return self._empty_set(as_of)
-        # pandas datetime/date columns: ensure date type
-        panel["date"] = pd.to_datetime(panel["date"]).dt.date
 
         for code, group in panel.groupby("code", sort=False):
-            sub = group.sort_values("date")
-            if len(sub) < self.params.long_window:
+            if len(group) < self.params.long_window:
                 continue
-            close = sub["close"].astype(float).reset_index(drop=True)
-            volume = sub["volume"].astype(float).reset_index(drop=True)
-            ma_short = t.ma(close, self.params.short_window).iloc[-1]
-            ma_long = t.ma(close, self.params.long_window).iloc[-1]
-            ma_short_prev = t.ma(close, self.params.short_window).iloc[-2]
-            ma_long_prev = t.ma(close, self.params.long_window).iloc[-2]
-            vr = t.volume_ratio(volume, self.params.short_window).iloc[-1]
+            close = group["close"].to_numpy(dtype=float)
+            volume = group["volume"].to_numpy(dtype=float)
+            sw = self.params.short_window
+            lw = self.params.long_window
+            # 只算最近两天就够了；避免完整 rolling 全序列
+            if len(close) < lw + 1:
+                continue
+            ma_short = float(close[-sw:].mean())
+            ma_long = float(close[-lw:].mean())
+            ma_short_prev = float(close[-sw - 1 : -1].mean())
+            ma_long_prev = float(close[-lw - 1 : -1].mean())
+            avg_vol = float(volume[-sw - 1 : -1].mean())
+            vr = float(volume[-1] / avg_vol) if avg_vol > 0 else float("nan")
             if pd.isna(ma_short) or pd.isna(ma_long) or pd.isna(vr):
                 continue
 

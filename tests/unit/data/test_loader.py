@@ -115,6 +115,29 @@ def test_get_universe_only_tradable(loader: Loader) -> None:
     assert "000003" not in universe
 
 
+def test_get_kline_uses_cache_on_repeated_call(loader: Loader) -> None:
+    """同一 codes 反复调 get_kline 时，第二次不应再走 DuckDB。"""
+    _seed_kline(loader)
+    # 第一次：填充缓存
+    df1 = loader.get_kline(["600519"], "2025-05-01", "2025-05-31")
+    assert len(df1) == 2
+    # 缓存存在
+    cache_key = (frozenset(["600519"]), "qfq")
+    assert cache_key in loader._kline_full_cache
+    # 第二次：用不同窗口，结果仍然正确
+    df2 = loader.get_kline(["600519"], "2025-05-09", "2025-05-09")
+    assert len(df2) == 1
+    assert df2["date"].iloc[0] == pd.Timestamp(date(2025, 5, 9))
+
+
+def test_clear_cache(loader: Loader) -> None:
+    _seed_kline(loader)
+    loader.get_kline(["600519"], "2025-05-01", "2025-05-31")
+    assert loader._kline_full_cache
+    loader.clear_cache()
+    assert loader._kline_full_cache == {}
+
+
 def test_get_calendar(loader: Loader) -> None:
     df = pd.DataFrame(
         [

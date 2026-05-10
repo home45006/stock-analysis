@@ -152,7 +152,12 @@ def run_backtest(config: BacktestConfig, *, loader: Any | None = None) -> Backte
         with contextlib.suppress(Exception):
             strategy.params = strategy.params.model_copy(update={"universe": universe})
 
-    panel_by_date = panel.groupby("date")
+    panel_by_date = dict(tuple(panel.groupby("date")))
+    # 预计算每日 close 字典，避免主循环里全表扫描
+    close_by_date: dict[date, dict[str, float]] = {
+        d: dict(zip(g["code"], g["close"], strict=False))
+        for d, g in panel_by_date.items()
+    }
 
     for i, today in enumerate(trading_days):
         prev_day = trading_days[i - 1] if i > 0 else today
@@ -179,11 +184,10 @@ def run_backtest(config: BacktestConfig, *, loader: Any | None = None) -> Backte
             sigset = None
 
         # 2. 当日开盘价 / 前一日收盘价
-        try:
-            today_df = panel_by_date.get_group(today)
-        except KeyError:
+        today_df = panel_by_date.get(today)
+        if today_df is None:
             continue
-        prev_close_map = _prev_close_map(panel, today, prev_day)
+        prev_close_map = close_by_date.get(prev_day, close_by_date.get(today, {}))
 
         # 3. 卖出（先卖再买）
         if config.stop_loss or config.take_profit:
@@ -231,7 +235,8 @@ def run_backtest(config: BacktestConfig, *, loader: Any | None = None) -> Backte
                 for s in buy_signals:
                     if s.code in holdings:
                         continue
-                    notional_target = weights[s.code] * (cash + _portfolio_value(holdings, today_df))
+                    today_close = close_by_date.get(today, {})
+                    notional_target = weights[s.code] * (cash + _portfolio_value_fast(holdings, today_close))
                     cash_delta, buy_trade, new_holding = _execute_buy(
                         s.code,
                         notional_target,
@@ -247,7 +252,8 @@ def run_backtest(config: BacktestConfig, *, loader: Any | None = None) -> Backte
                         trades_records.append(buy_trade)
 
         # 4. mark-to-market
-        portfolio_value = cash + _portfolio_value(holdings, today_df)
+        today_close = close_by_date.get(today, {})
+        portfolio_value = cash + _portfolio_value_fast(holdings, today_close)
         equity_records.append((today, portfolio_value))
 
         # 5. 持仓快照
@@ -259,7 +265,7 @@ def run_backtest(config: BacktestConfig, *, loader: Any | None = None) -> Backte
                         "code": code,
                         "shares": h["shares"],
                         "avg_cost": h["avg_cost"],
-                        "market_value": h["shares"] * _last_price(today_df, code, h["avg_cost"]),
+                        "market_value": h["shares"] * float(today_close.get(code, h["avg_cost"])),
                     }
                 )
 
@@ -515,9 +521,19 @@ def _execute_sell(
 
 
 def _portfolio_value(holdings: dict[str, dict[str, Any]], today_df: pd.DataFrame) -> float:
+    """旧 API：保留以兼容外部调用。新代码请用 _portfolio_value_fast。"""
     total = 0.0
     for code, h in holdings.items():
         total += h["shares"] * _last_price(today_df, code, h["avg_cost"])
+    return total
+
+
+def _portfolio_value_fast(
+    holdings: dict[str, dict[str, Any]], today_close: dict[str, float]
+) -> float:
+    total = 0.0
+    for code, h in holdings.items():
+        total += h["shares"] * float(today_close.get(code, h["avg_cost"]))
     return total
 
 

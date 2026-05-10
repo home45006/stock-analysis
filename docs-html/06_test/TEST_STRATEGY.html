@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试策略 · stock-analysis 文档</title>
+<link rel="stylesheet" href="../_assets/style.css">
+
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group"><div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group"><div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html" class="active">测试策略</a>
+</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 06_test <span style="color:var(--fg-soft)">›</span> TEST_STRATEGY.html</div>
+    <div class="meta-row"><span class="badge info">📄 06_test/TEST_STRATEGY.md</span><span class="badge">⏱ 约 4 分钟</span><span class="badge">📏 1457 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- 测试文件 1:1 对应源文件：`src/X/Y.py` ↔ `tests/unit/X/test_Y.py` - 每个公开函数至少 3 个测试：正常、边界、异常 - 使用 `pytest.fixture` 复用测试数据 - 使用 `pytest.mark.parametrize` 覆盖多组输入</p></div>
+    <article class="content">
+<h1 id="_1">测试策略<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
+<blockquote>
+<p>量化系统比一般业务系统更怕"沉默错误"——代码跑通但结果是错的。本文档定义"必测什么、怎么测、覆盖率底线"。</p>
+</blockquote>
+<hr>
+<h2 id="_2">测试金字塔<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>                  ┌──────────────┐
+                  │ 回归 (E2E)    │  ← 少量，金标准数据集
+                  ├──────────────┤
+                  │ 集成测试      │  ← 适量，端到端流水线
+                  ├──────────────┤
+                  │ 单元测试      │  ← 大量，模块内
+                  └──────────────┘
+</code></pre></div></div>
+
+<hr>
+<h2 id="1-testsunit">1. 单元测试 <code>tests/unit/</code><a class="headerlink" href="#1-testsunit" title="Permanent link">¶</a></h2>
+<p><strong>覆盖目标</strong>：每个模块的公开函数与类的核心路径。</p>
+<p><strong>必测清单</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>必测内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/fetcher.py</code></td>
+<td>mock akshare，验证限速、重试、错误转换</td>
+</tr>
+<tr>
+<td><code>data/validator/</code></td>
+<td>所有 HARD/SOFT 规则的正负样本</td>
+</tr>
+<tr>
+<td><code>data/loader.py</code></td>
+<td>各 get_* 方法的参数校验、空数据处理</td>
+</tr>
+<tr>
+<td><code>indicators/technical.py</code></td>
+<td>每个指标对照人工计算的金标准结果</td>
+</tr>
+<tr>
+<td><code>fundamentals/*</code></td>
+<td>每个打分函数对照已知样本</td>
+</tr>
+<tr>
+<td><code>strategies/base.py</code></td>
+<td>基类约束（参数校验、签名一致性）</td>
+</tr>
+<tr>
+<td><code>strategies/{name}.py</code></td>
+<td>每个策略的入场/出场触发与不触发场景</td>
+</tr>
+<tr>
+<td><code>backtest/engine.py</code></td>
+<td>T+1、涨跌停、印花税、滑点的执行正确性</td>
+</tr>
+<tr>
+<td><code>backtest/metrics.py</code></td>
+<td>每个指标对照已知样本</td>
+</tr>
+<tr>
+<td><code>screener/*</code></td>
+<td>多策略聚合的边界（无信号、单策略、冲突）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>约定</strong>：</p>
+<ul>
+<li>测试文件 1:1 对应源文件：<code>src/X/Y.py</code> ↔ <code>tests/unit/X/test_Y.py</code></li>
+<li>每个公开函数至少 3 个测试：正常、边界、异常</li>
+<li>使用 <code>pytest.fixture</code> 复用测试数据</li>
+<li>使用 <code>pytest.mark.parametrize</code> 覆盖多组输入</li>
+</ul>
+<p><strong>示例</strong>：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.indicators.technical</span><span class="w"> </span><span class="kn">import</span> <span class="n">rsi</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TestRSI</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_basic_calculation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_kline</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;对照人工计算的 RSI 值&quot;&quot;&quot;</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">rsi</span><span class="p">(</span><span class="n">sample_kline</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">],</span> <span class="n">window</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="o">...</span><span class="p">,</span> <span class="mf">67.32</span><span class="p">,</span> <span class="mf">71.84</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_series_equal</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">expected</span><span class="o">.</span><span class="n">tail</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+
+    <span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">&quot;window&quot;</span><span class="p">,</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">24</span><span class="p">])</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_window_variants</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_kline</span><span class="p">,</span> <span class="n">window</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">rsi</span><span class="p">(</span><span class="n">sample_kline</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">],</span> <span class="n">window</span><span class="o">=</span><span class="n">window</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_all_same_price</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;全部价格相同时 RSI 应为 50（约定值）&quot;&quot;&quot;</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">10.0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">30</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">rsi</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">pytest</span><span class="o">.</span><span class="n">approx</span><span class="p">(</span><span class="mf">50.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_insufficient_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;数据少于窗口时返回 NaN&quot;&quot;&quot;</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">,</span> <span class="mf">10.5</span><span class="p">])</span>
+        <span class="k">assert</span> <span class="n">rsi</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</code></pre></div></div>
+
+<hr>
+<h2 id="2-testsintegration">2. 集成测试 <code>tests/integration/</code><a class="headerlink" href="#2-testsintegration" title="Permanent link">¶</a></h2>
+<p><strong>覆盖目标</strong>：跨模块流水线的端到端正确性。</p>
+<p><strong>必测场景</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>验证点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据更新流水线</td>
+<td>mock akshare → fetcher → validator → loader 写入 → loader 读取一致</td>
+</tr>
+<tr>
+<td>因子计算流水线</td>
+<td>已知日线 → 因子表 → 因子值符合预期</td>
+</tr>
+<tr>
+<td>单策略端到端</td>
+<td>loader → 策略 → SignalSet → 持久化 → 重读一致</td>
+</tr>
+<tr>
+<td>回测端到端</td>
+<td>策略 + 配置 → backtest → 结果包含所有必填字段，metrics 数值在合理区间</td>
+</tr>
+<tr>
+<td>信号生成流水线</td>
+<td>多策略 → 聚合 → 风控过滤 → watchlist 输出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>约定</strong>：</p>
+<ul>
+<li>使用专门的 <code>data/test_fixtures/</code> 微型数据集（5–10 只股票，1 年数据）</li>
+<li>测试运行时不污染主存储（用 tmp_path）</li>
+<li>慢测试用 <code>@pytest.mark.slow</code> 标记，CI 中可选跳过</li>
+</ul>
+<hr>
+<h2 id="3-testsregression">3. 回归测试 <code>tests/regression/</code><a class="headerlink" href="#3-testsregression" title="Permanent link">¶</a></h2>
+<p><strong>覆盖目标</strong>：守护"已知正确的结果"不被新代码破坏。</p>
+<p><strong>金标准数据集</strong>：</p>
+<ul>
+<li>5 只代表性股票（如 600519 茅台、000001 平安、300750 宁德、688981 中芯、000300 沪深300）</li>
+<li>时间窗口：2020-01-01 到 2024-12-31</li>
+<li>数据已离线缓存到 <code>tests/fixtures/golden/</code>，不依赖网络</li>
+</ul>
+<p><strong>必跑回归</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>因子值快照</td>
+<td>每只股票每月底的因子值与历史快照一致</td>
+</tr>
+<tr>
+<td>策略信号快照</td>
+<td>每个策略在金标准窗口的信号列表与快照一致</td>
+</tr>
+<tr>
+<td>回测结果快照</td>
+<td>每个策略的关键指标（年化、夏普、最大回撤）与快照一致（容差 0.01%）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>快照管理</strong>：</p>
+<ul>
+<li>首次跑测试生成快照到 <code>tests/regression/snapshots/</code></li>
+<li>任何故意的逻辑变更需要明确刷新快照（<code>pytest --snapshot-update</code>），且必须在 PR 描述说明原因</li>
+<li>未明示的快照变化视为回归失败</li>
+</ul>
+<hr>
+<h2 id="4">4. 性能测试<a class="headerlink" href="#4" title="Permanent link">¶</a></h2>
+<p><strong>目标</strong>：守护系统不在迭代中变慢。</p>
+<p><strong>基准测试</strong>（<code>tests/performance/</code>，用 pytest-benchmark）：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>基准目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loader.get_kline(1只, 1年)</code></td>
+<td>&lt; 100ms</td>
+</tr>
+<tr>
+<td><code>loader.get_factors(全市场, 1日)</code></td>
+<td>&lt; 500ms</td>
+</tr>
+<tr>
+<td>因子重算（全市场, 1日）</td>
+<td>&lt; 5 min</td>
+</tr>
+<tr>
+<td>单策略 5 年沪深300 回测</td>
+<td>&lt; 10s</td>
+</tr>
+</tbody>
+</table>
+<p>超过基准 50% 视为性能退化，需要排查或更新基准。</p>
+<hr>
+<h2 id="5">5. 数据质量测试<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
+<p><strong>目标</strong>：守护数据底座的完整性。</p>
+<p><strong>每日自动跑</strong>（在数据更新后）：</p>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全市场覆盖率</td>
+<td>当日交易股票数应 &gt; 4500（A股约 5000+ 只）</td>
+</tr>
+<tr>
+<td>因子覆盖率</td>
+<td>每个因子的非空率应 &gt; 90%</td>
+</tr>
+<tr>
+<td>最近 5 日数据连续性</td>
+<td>无空缺日</td>
+</tr>
+<tr>
+<td>财务数据更新及时性</td>
+<td>报告期窗口内有新增数据</td>
+</tr>
+</tbody>
+</table>
+<p>失败触发告警。</p>
+<hr>
+<h2 id="6">6. 覆盖率要求<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>单元测试覆盖率底线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/data/loader.py</code></td>
+<td>90%</td>
+</tr>
+<tr>
+<td><code>src/data/validator/</code></td>
+<td>90%</td>
+</tr>
+<tr>
+<td><code>src/indicators/</code>, <code>src/fundamentals/</code>, <code>src/sentiment/</code></td>
+<td>85%</td>
+</tr>
+<tr>
+<td><code>src/strategies/</code></td>
+<td>85%（每个策略含完整入场/出场场景）</td>
+</tr>
+<tr>
+<td><code>src/backtest/</code></td>
+<td>90%（含 A股约束的所有分支）</td>
+</tr>
+<tr>
+<td><code>src/screener/</code>, <code>src/risk/</code></td>
+<td>80%</td>
+</tr>
+<tr>
+<td><code>src/notify/</code>, <code>apps/</code></td>
+<td>60%（UI 与外发更靠手测）</td>
+</tr>
+<tr>
+<td>项目整体</td>
+<td>≥ 80%</td>
+</tr>
+</tbody>
+</table>
+<p>用 <code>pytest --cov=src --cov-report=html</code> 生成报告。</p>
+<hr>
+<h2 id="7">7. 测试运行约定<a class="headerlink" href="#7" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pytest tests/unit -q</code></td>
+<td>快速反馈，开发时必跑</td>
+</tr>
+<tr>
+<td><code>pytest tests/integration</code></td>
+<td>提交前跑</td>
+</tr>
+<tr>
+<td><code>pytest tests/regression</code></td>
+<td>提交前必跑</td>
+</tr>
+<tr>
+<td><code>pytest tests/performance --benchmark-only</code></td>
+<td>周末批量跑</td>
+</tr>
+<tr>
+<td><code>pytest -m "not slow"</code></td>
+<td>排除慢测试</td>
+</tr>
+</tbody>
+</table>
+<p><code>pre-commit</code> 强制跑 <code>pytest tests/unit -q</code>。</p>
+<hr>
+<h2 id="8">8. 测试数据治理<a class="headerlink" href="#8" title="Permanent link">¶</a></h2>
+<p><strong>fixtures 目录结构</strong>：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>tests/fixtures/
+├── golden/                     # 金标准（保持稳定）
+│   ├── kline/
+│   ├── factors/
+│   └── snapshots/
+├── samples/                    # 单元测试用小样本（手工构造）
+└── mock/                       # mock akshare 响应
+</code></pre></div></div>
+
+<p><strong>金标准更新流程</strong>：</p>
+<ol>
+<li>必要时（如发现历史数据有错）才更新</li>
+<li>更新通过 <code>scripts/refresh_golden.py</code> 重新拉取</li>
+<li>更新 PR 必须包含变更原因</li>
+<li>所有依赖金标准的快照同步刷新</li>
+</ol>
+<hr>
+<h2 id="9-ci">9. CI 集成（可选）<a class="headerlink" href="#9-ci" title="Permanent link">¶</a></h2>
+<p>单人项目可选在 GitHub Actions 配置：</p>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># .github/workflows/test.yml</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">astral-sh/setup-uv@v2</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv sync</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run pytest tests/unit tests/integration tests/regression --cov=src</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run mypy src/</span>
+</code></pre></div></div>
+
+<hr>
+<h2 id="10">10. 测试反模式（避免）<a class="headerlink" href="#10" title="Permanent link">¶</a></h2>
+<ul>
+<li>❌ 单元测试依赖外部网络（mock 之）</li>
+<li>❌ 测试间共享可变状态（用 fixture 隔离）</li>
+<li>❌ 一个测试断言 10 件事（拆细）</li>
+<li>❌ "时间旅行"测试（依赖 <code>datetime.now()</code>）→ 用 freezegun 固定</li>
+<li>❌ 复制生产代码到测试里再断言"两边一致"（无效）</li>
+<li>❌ 只测正例不测负例</li>
+</ul>
+    </article>
+  </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">测试金字塔</a></li>
+<li><a href="#1-testsunit">1. 单元测试 tests/unit/</a></li>
+<li><a href="#2-testsintegration">2. 集成测试 tests/integration/</a></li>
+<li><a href="#3-testsregression">3. 回归测试 tests/regression/</a></li>
+<li><a href="#4">4. 性能测试</a></li>
+<li><a href="#5">5. 数据质量测试</a></li>
+<li><a href="#6">6. 覆盖率要求</a></li>
+<li><a href="#7">7. 测试运行约定</a></li>
+<li><a href="#8">8. 测试数据治理</a></li>
+<li><a href="#9-ci">9. CI 集成（可选）</a></li>
+<li><a href="#10">10. 测试反模式（避免）</a></li>
+</ul>
+</div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+</body>
+</html>
