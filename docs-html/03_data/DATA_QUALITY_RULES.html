@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>数据校验规则 · stock-analysis docs</title>
+<title>数据校验规则 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,57 +27,52 @@
 <a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../03_data/DATA_QUALITY_RULES.html" class="active">数据校验规则</a>
 <a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="../06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../03_data/index.html">03_data</a> / DATA_QUALITY_RULES.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 03_data <span style="color:var(--fg-soft)">›</span> DATA_QUALITY_RULES.html</div>
+    <div class="meta-row"><span class="badge info">📄 03_data/DATA_QUALITY_RULES.md</span><span class="badge">⏱ 约 2 分钟</span><span class="badge">📏 952 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- **HARD（硬规则）**：违反则**拒绝写入**主表，进隔离区，告警 - **SOFT（软规则）**：违反则**写入但打标**，记录到 `data/audit/`，告警 - **INFO（提示）**：仅记录到日志，不告警</p></div>
     <article class="content">
-<h1 id="_1">数据校验规则<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">数据校验规则<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>Validator 模块的执行依据。所有从 Fetcher 抓取的数据必须通过本文档定义的校验后才能写入主存储。校验失败的数据进入 <code>data/quarantine/</code> 隔离区并触发告警。</p>
 </blockquote>
 <hr>
-<h2 id="_2">校验层次<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<h2 id="_2">校验层次<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
 <p>按严重程度分三档：</p>
 <ul>
 <li><strong>HARD（硬规则）</strong>：违反则<strong>拒绝写入</strong>主表，进隔离区，告警</li>
@@ -87,8 +80,8 @@
 <li><strong>INFO（提示）</strong>：仅记录到日志，不告警</li>
 </ul>
 <hr>
-<h2 id="kline_daily_qfq">kline_daily_qfq 校验<a class="headerlink" href="#kline_daily_qfq" title="Permanent link">#</a></h2>
-<h3 id="hard">HARD<a class="headerlink" href="#hard" title="Permanent link">#</a></h3>
+<h2 id="kline_daily_qfq">kline_daily_qfq 校验<a class="headerlink" href="#kline_daily_qfq" title="Permanent link">¶</a></h2>
+<h3 id="hard">HARD<a class="headerlink" href="#hard" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -131,7 +124,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="soft">SOFT<a class="headerlink" href="#soft" title="Permanent link">#</a></h3>
+<h3 id="soft">SOFT<a class="headerlink" href="#soft" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -163,7 +156,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="info">INFO<a class="headerlink" href="#info" title="Permanent link">#</a></h3>
+<h3 id="info">INFO<a class="headerlink" href="#info" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -179,8 +172,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="financial_report">financial_report 校验<a class="headerlink" href="#financial_report" title="Permanent link">#</a></h2>
-<h3 id="hard_1">HARD<a class="headerlink" href="#hard_1" title="Permanent link">#</a></h3>
+<h2 id="financial_report">financial_report 校验<a class="headerlink" href="#financial_report" title="Permanent link">¶</a></h2>
+<h3 id="hard_1">HARD<a class="headerlink" href="#hard_1" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -211,7 +204,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="soft_1">SOFT<a class="headerlink" href="#soft_1" title="Permanent link">#</a></h3>
+<h3 id="soft_1">SOFT<a class="headerlink" href="#soft_1" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -239,8 +232,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="stock_basic">stock_basic 校验<a class="headerlink" href="#stock_basic" title="Permanent link">#</a></h2>
-<h3 id="hard_2">HARD<a class="headerlink" href="#hard_2" title="Permanent link">#</a></h3>
+<h2 id="stock_basic">stock_basic 校验<a class="headerlink" href="#stock_basic" title="Permanent link">¶</a></h2>
+<h3 id="hard_2">HARD<a class="headerlink" href="#hard_2" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -263,7 +256,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="soft_2">SOFT<a class="headerlink" href="#soft_2" title="Permanent link">#</a></h3>
+<h3 id="soft_2">SOFT<a class="headerlink" href="#soft_2" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -283,8 +276,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="north_money">north_money 校验<a class="headerlink" href="#north_money" title="Permanent link">#</a></h2>
-<h3 id="hard_3">HARD<a class="headerlink" href="#hard_3" title="Permanent link">#</a></h3>
+<h2 id="north_money">north_money 校验<a class="headerlink" href="#north_money" title="Permanent link">¶</a></h2>
+<h3 id="hard_3">HARD<a class="headerlink" href="#hard_3" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -304,8 +297,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="_3">跨日一致性<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
-<h3 id="soft_3">SOFT<a class="headerlink" href="#soft_3" title="Permanent link">#</a></h3>
+<h2 id="_3">跨日一致性<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
+<h3 id="soft_3">SOFT<a class="headerlink" href="#soft_3" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -325,7 +318,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="_4">数据修订处理<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<h2 id="_4">数据修订处理<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
 <p>A股财务、行业分类、股本等存在事后修订。处理原则：</p>
 <ol>
 <li>主表始终持有"最新版本"</li>
@@ -334,14 +327,14 @@
 <li>回测代码使用 <code>as_of</code> 参数从 <code>audit/</code> 重建"当时可知"快照（避免未来函数）</li>
 </ol>
 <hr>
-<h2 id="_5">隔离区管理<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<h2 id="_5">隔离区管理<a class="headerlink" href="#_5" title="Permanent link">¶</a></h2>
 <p><code>data/quarantine/</code> 结构：</p>
-<div class="highlight"><pre><span></span><code>quarantine/
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>quarantine/
 ├── kline_daily_qfq/
 │   └── {抓取日期}_{原因}.parquet
 └── financial/
     └── ...
-</code></pre></div>
+</code></pre></div></div>
 
 <p>每周人工审阅一次（dashboard 提供"待审清单"页）。决定：</p>
 <ul>
@@ -350,8 +343,8 @@
 <li>误报：调整规则</li>
 </ul>
 <hr>
-<h2 id="_6">校验执行接口<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">src.data.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate</span><span class="p">,</span> <span class="n">ValidationResult</span>
+<h2 id="_6">校验执行接口<a class="headerlink" href="#_6" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">src.data.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate</span><span class="p">,</span> <span class="n">ValidationResult</span>
 
 <span class="n">result</span><span class="p">:</span> <span class="n">ValidationResult</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span>
     <span class="n">df</span><span class="o">=</span><span class="n">raw_df</span><span class="p">,</span>
@@ -362,10 +355,10 @@
 <span class="c1"># result.soft_violations: list[ViolationReport]</span>
 <span class="c1"># result.clean_df: pd.DataFrame  # 通过校验的数据</span>
 <span class="c1"># result.quarantine_df: pd.DataFrame  # 进隔离区的数据</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="_7">规则维护<a class="headerlink" href="#_7" title="Permanent link">#</a></h2>
+<h2 id="_7">规则维护<a class="headerlink" href="#_7" title="Permanent link">¶</a></h2>
 <p>新增规则需要：</p>
 <ol>
 <li>在本文档登记（编号顺延）</li>
@@ -380,6 +373,78 @@
 </ol>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">校验层次</a></li>
+<li><a href="#kline_daily_qfq">kline_daily_qfq 校验</a><ul>
+<li><a href="#hard">HARD</a></li>
+<li><a href="#soft">SOFT</a></li>
+<li><a href="#info">INFO</a></li>
+</ul>
+</li>
+<li><a href="#financial_report">financial_report 校验</a><ul>
+<li><a href="#hard_1">HARD</a></li>
+<li><a href="#soft_1">SOFT</a></li>
+</ul>
+</li>
+<li><a href="#stock_basic">stock_basic 校验</a><ul>
+<li><a href="#hard_2">HARD</a></li>
+<li><a href="#soft_2">SOFT</a></li>
+</ul>
+</li>
+<li><a href="#north_money">north_money 校验</a><ul>
+<li><a href="#hard_3">HARD</a></li>
+</ul>
+</li>
+<li><a href="#_3">跨日一致性</a><ul>
+<li><a href="#soft_3">SOFT</a></li>
+</ul>
+</li>
+<li><a href="#_4">数据修订处理</a></li>
+<li><a href="#_5">隔离区管理</a></li>
+<li><a href="#_6">校验执行接口</a></li>
+<li><a href="#_7">规则维护</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

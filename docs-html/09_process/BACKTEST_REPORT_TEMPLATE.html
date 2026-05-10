@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>回测报告模板 · stock-analysis docs</title>
+<title>回测报告模板 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,52 +27,47 @@
 <a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="../06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../09_process/BACKTEST_REPORT_TEMPLATE.html" class="active">回测报告模板</a>
 <a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../09_process/index.html">09_process</a> / BACKTEST_REPORT_TEMPLATE.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 09_process <span style="color:var(--fg-soft)">›</span> BACKTEST_REPORT_TEMPLATE.html</div>
+    <div class="meta-row"><span class="badge info">📄 09_process/BACKTEST_REPORT_TEMPLATE.md</span><span class="badge">⏱ 约 2 分钟</span><span class="badge">📏 952 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">报告生成方式： - 自动生成：`stock-cli backtest report &lt;run_id&gt;` 输出 `data/backtest/runs/&lt;run_id&gt;/REPORT.md` - Dashboard 一键导出 PDF - 模板基于本文件</p></div>
     <article class="content">
-<h1 id="_1">回测报告模板<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">回测报告模板<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>每次回测产出统一格式的报告。便于横向对比、事后审阅、给自己提个醒。</p>
 </blockquote>
@@ -83,7 +76,7 @@
 - Dashboard 一键导出 PDF
 - 模板基于本文件</p>
 <hr>
-<h1 id="strategy_name-vversion">回测报告 — {strategy_name} v{version}<a class="headerlink" href="#strategy_name-vversion" title="Permanent link">#</a></h1>
+<h1 id="strategy_name-vversion">回测报告 — {strategy_name} v{version}<a class="headerlink" href="#strategy_name-vversion" title="Permanent link">¶</a></h1>
 <table>
 <thead>
 <tr>
@@ -131,7 +124,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="1">1. 验证清单状态<a class="headerlink" href="#1" title="Permanent link">#</a></h2>
+<h2 id="1">1. 验证清单状态<a class="headerlink" href="#1" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -217,7 +210,7 @@
 <p>❌ 任何 HARD 项失败的回测<strong>结果不可信</strong>，需要修复后重跑。</p>
 </blockquote>
 <hr>
-<h2 id="2">2. 关键指标<a class="headerlink" href="#2" title="Permanent link">#</a></h2>
+<h2 id="2">2. 关键指标<a class="headerlink" href="#2" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -327,15 +320,15 @@
 </tbody>
 </table>
 <hr>
-<h2 id="3">3. 净值曲线<a class="headerlink" href="#3" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>[此处插入策略净值 vs 基准净值的曲线图]
-</code></pre></div>
+<h2 id="3">3. 净值曲线<a class="headerlink" href="#3" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>[此处插入策略净值 vs 基准净值的曲线图]
+</code></pre></div></div>
 
 <p>数据：<code>{run_dir}/equity.parquet</code></p>
 <hr>
-<h2 id="4">4. 回撤分析<a class="headerlink" href="#4" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>[此处插入回撤曲线]
-</code></pre></div>
+<h2 id="4">4. 回撤分析<a class="headerlink" href="#4" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>[此处插入回撤曲线]
+</code></pre></div></div>
 
 <table>
 <thead>
@@ -376,9 +369,9 @@
 </tbody>
 </table>
 <hr>
-<h2 id="5">5. 月度收益热力图<a class="headerlink" href="#5" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>[此处插入月度收益热力图]
-</code></pre></div>
+<h2 id="5">5. 月度收益热力图<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>[此处插入月度收益热力图]
+</code></pre></div></div>
 
 <table>
 <thead>
@@ -419,8 +412,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="6">6. 风险敞口<a class="headerlink" href="#6" title="Permanent link">#</a></h2>
-<h3 id="61">6.1 行业分布（持仓加权平均）<a class="headerlink" href="#61" title="Permanent link">#</a></h3>
+<h2 id="6">6. 风险敞口<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
+<h3 id="61">6.1 行业分布（持仓加权平均）<a class="headerlink" href="#61" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -437,7 +430,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="62">6.2 市值分布<a class="headerlink" href="#62" title="Permanent link">#</a></h3>
+<h3 id="62">6.2 市值分布<a class="headerlink" href="#62" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -460,7 +453,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="63">6.3 集中度敏感性<a class="headerlink" href="#63" title="Permanent link">#</a></h3>
+<h3 id="63">6.3 集中度敏感性<a class="headerlink" href="#63" title="Permanent link">¶</a></h3>
 <p>删除最赚钱的 N 只股票后整体表现变化：</p>
 <table>
 <thead>
@@ -499,7 +492,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="7">7. 走出样本对比<a class="headerlink" href="#7" title="Permanent link">#</a></h2>
+<h2 id="7">7. 走出样本对比<a class="headerlink" href="#7" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -540,7 +533,7 @@
 <p>差异 &gt; 30% 视为可能过拟合，谨慎使用。</p>
 </blockquote>
 <hr>
-<h2 id="8">8. 参数敏感性<a class="headerlink" href="#8" title="Permanent link">#</a></h2>
+<h2 id="8">8. 参数敏感性<a class="headerlink" href="#8" title="Permanent link">¶</a></h2>
 <p>关键参数 ±20% 后的指标变化：</p>
 <table>
 <thead>
@@ -564,7 +557,7 @@
 </table>
 <p>热力图：<code>{run_dir}/sensitivity.png</code></p>
 <hr>
-<h2 id="9">9. 交易明细统计<a class="headerlink" href="#9" title="Permanent link">#</a></h2>
+<h2 id="9">9. 交易明细统计<a class="headerlink" href="#9" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -611,7 +604,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="10">最赚的 10 笔<a class="headerlink" href="#10" title="Permanent link">#</a></h3>
+<h3 id="10">最赚的 10 笔<a class="headerlink" href="#10" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -632,7 +625,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="10_1">最亏的 10 笔<a class="headerlink" href="#10_1" title="Permanent link">#</a></h3>
+<h3 id="10_1">最亏的 10 笔<a class="headerlink" href="#10_1" title="Permanent link">¶</a></h3>
 <table>
 <thead>
 <tr>
@@ -654,7 +647,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="10_2">10. 极端时段表现<a class="headerlink" href="#10_2" title="Permanent link">#</a></h2>
+<h2 id="10_2">10. 极端时段表现<a class="headerlink" href="#10_2" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -692,8 +685,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="11">11. 配置快照<a class="headerlink" href="#11" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># 实际使用的配置（含默认与覆盖）</span>
+<h2 id="11">11. 配置快照<a class="headerlink" href="#11" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># 实际使用的配置（含默认与覆盖）</span>
 <span class="nt">strategy_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="nt">strategy_params</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
@@ -702,17 +695,17 @@
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="nt">risk</span><span class="p">:</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="12">12. 警告（来自引擎）<a class="headerlink" href="#12" title="Permanent link">#</a></h2>
+<h2 id="12">12. 警告（来自引擎）<a class="headerlink" href="#12" title="Permanent link">¶</a></h2>
 <p>回测过程中产生的告警：</p>
 <ul>
 <li>⚠️ ...</li>
 <li>⚠️ ...</li>
 </ul>
 <hr>
-<h2 id="13">13. 结论与下一步<a class="headerlink" href="#13" title="Permanent link">#</a></h2>
+<h2 id="13">13. 结论与下一步<a class="headerlink" href="#13" title="Permanent link">¶</a></h2>
 <p><strong>回测结论</strong>（人工填写）：</p>
 <ul>
 <li>这次回测说明了什么？</li>
@@ -728,7 +721,7 @@
 <li>[ ] 是否发现新问题需要修复？</li>
 </ul>
 <hr>
-<h2 id="14">14. 附件<a class="headerlink" href="#14" title="Permanent link">#</a></h2>
+<h2 id="14">14. 附件<a class="headerlink" href="#14" title="Permanent link">¶</a></h2>
 <ul>
 <li><code>{run_dir}/config.json</code> — 完整配置</li>
 <li><code>{run_dir}/metrics.json</code> — 完整指标</li>
@@ -743,6 +736,72 @@
 </blockquote>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#1">1. 验证清单状态</a></li>
+<li><a href="#2">2. 关键指标</a></li>
+<li><a href="#3">3. 净值曲线</a></li>
+<li><a href="#4">4. 回撤分析</a></li>
+<li><a href="#5">5. 月度收益热力图</a></li>
+<li><a href="#6">6. 风险敞口</a><ul>
+<li><a href="#61">6.1 行业分布（持仓加权平均）</a></li>
+<li><a href="#62">6.2 市值分布</a></li>
+<li><a href="#63">6.3 集中度敏感性</a></li>
+</ul>
+</li>
+<li><a href="#7">7. 走出样本对比</a></li>
+<li><a href="#8">8. 参数敏感性</a></li>
+<li><a href="#9">9. 交易明细统计</a><ul>
+<li><a href="#10">最赚的 10 笔</a></li>
+<li><a href="#10_1">最亏的 10 笔</a></li>
+</ul>
+</li>
+<li><a href="#10_2">10. 极端时段表现</a></li>
+<li><a href="#11">11. 配置快照</a></li>
+<li><a href="#12">12. 警告（来自引擎）</a></li>
+<li><a href="#13">13. 结论与下一步</a></li>
+<li><a href="#14">14. 附件</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

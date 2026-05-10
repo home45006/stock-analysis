@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配置项详表 · stock-analysis docs</title>
+<title>配置项详表 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,65 +27,60 @@
 <a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="../06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../07_ops/CONFIG_REFERENCE.html" class="active">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../07_ops/index.html">07_ops</a> / CONFIG_REFERENCE.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 07_ops <span style="color:var(--fg-soft)">›</span> CONFIG_REFERENCE.html</div>
+    <div class="meta-row"><span class="badge info">📄 07_ops/CONFIG_REFERENCE.md</span><span class="badge">⏱ 约 3 分钟</span><span class="badge">📏 1080 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">所有配置由 `src/settings.py` 用 pydantic-settings 加载，遵循优先级：</p></div>
     <article class="content">
-<h1 id="_1">配置项详表<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">配置项详表<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>所有 yaml 配置项的字典：路径、类型、默认值、取值范围、说明、示例。无歧义、可复制。</p>
 </blockquote>
 <hr>
-<h2 id="_2">配置加载<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<h2 id="_2">配置加载<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
 <p>所有配置由 <code>src/settings.py</code> 用 pydantic-settings 加载，遵循优先级：</p>
-<div class="highlight"><pre><span></span><code>环境变量（最高） &gt; config/secrets.yaml &gt; config/settings.yaml &gt; 代码默认值
-</code></pre></div>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>环境变量（最高） &gt; config/secrets.yaml &gt; config/settings.yaml &gt; 代码默认值
+</code></pre></div></div>
 
 <p>环境变量命名：<code>STOCK_&lt;嵌套路径大写&gt;</code>，如 <code>STOCK_DATA__ROOT_PATH=/data/stock</code>。</p>
 <hr>
-<h2 id="configsettingsyaml">config/settings.yaml — 全局配置<a class="headerlink" href="#configsettingsyaml" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># === 路径配置 ===</span>
+<h2 id="configsettingsyaml">config/settings.yaml — 全局配置<a class="headerlink" href="#configsettingsyaml" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># === 路径配置 ===</span>
 <span class="nt">data</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">root_path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;./data&quot;</span><span class="w">               </span><span class="c1"># 数据根目录</span>
 <span class="w">  </span><span class="nt">raw_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;raw&quot;</span>
@@ -155,12 +148,12 @@
 <span class="w">  </span><span class="nt">enforce_suspension</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">exclude_st</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">exclude_new_listing_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="configsecretsyaml-git">config/secrets.yaml — 凭证（不入 git）<a class="headerlink" href="#configsecretsyaml-git" title="Permanent link">#</a></h2>
+<h2 id="configsecretsyaml-git">config/secrets.yaml — 凭证（不入 git）<a class="headerlink" href="#configsecretsyaml-git" title="Permanent link">¶</a></h2>
 <p>模板文件 <code>config/secrets.example.yaml</code>：</p>
-<div class="highlight"><pre><span></span><code><span class="nt">notify</span><span class="p">:</span>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="nt">notify</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">email</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">smtp_host</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;smtp.qq.com&quot;</span>
 <span class="w">    </span><span class="nt">smtp_port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">465</span>
@@ -175,24 +168,24 @@
 <span class="c1"># 备用数据源</span>
 <span class="nt">tushare</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">token</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;...&quot;</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="configstrategiesnameyaml">config/strategies/{name}.yaml — 策略配置<a class="headerlink" href="#configstrategiesnameyaml" title="Permanent link">#</a></h2>
+<h2 id="configstrategiesnameyaml">config/strategies/{name}.yaml — 策略配置<a class="headerlink" href="#configstrategiesnameyaml" title="Permanent link">¶</a></h2>
 <p>每个策略一份。结构与策略类的 <code>config_schema()</code> 严格对应。</p>
 <p><code>trend_ma.yaml</code> 示例：</p>
-<div class="highlight"><pre><span></span><code><span class="nt">short_window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="nt">short_window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 <span class="nt">long_window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
 <span class="nt">vol_filter</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
 <span class="nt">stop_loss</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.08</span>
 <span class="nt">take_profit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
 <span class="nt">max_holding_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
 <span class="nt">universe</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="w">                   </span><span class="c1"># all / csi300 / csi500 / 自定义代码列表</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="configstrategiesweightsyaml">config/strategies/weights.yaml — 融合权重<a class="headerlink" href="#configstrategiesweightsyaml" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nt">strategies</span><span class="p">:</span>
+<h2 id="configstrategiesweightsyaml">config/strategies/weights.yaml — 融合权重<a class="headerlink" href="#configstrategiesweightsyaml" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="nt">strategies</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">trend_ma</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.30</span>
 <span class="w">  </span><span class="nt">macd_momentum</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
 <span class="w">  </span><span class="nt">oversold_rebound</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.20</span>
@@ -202,11 +195,11 @@
 <span class="nt">top_n</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span><span class="w">                         </span><span class="c1"># 输出前 N</span>
 <span class="nt">min_strategies_voted</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">           </span><span class="c1"># 至少 N 个策略看好才入选</span>
 <span class="nt">industry_max_picks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">             </span><span class="c1"># 同行业最多保留几只</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="configwatchlistyaml">config/watchlist.yaml — 自选股<a class="headerlink" href="#configwatchlistyaml" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nt">holdings</span><span class="p">:</span>
+<h2 id="configwatchlistyaml">config/watchlist.yaml — 自选股<a class="headerlink" href="#configwatchlistyaml" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="nt">holdings</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;600519&quot;</span>
 <span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1680.00</span>
 <span class="w">    </span><span class="nt">shares</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
@@ -221,10 +214,10 @@
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;000001&quot;</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;601318&quot;</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;688981&quot;</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="_3">配置项详表（汇总）<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<h2 id="_3">配置项详表（汇总）<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -436,7 +429,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="_4">配置变更流程<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<h2 id="_4">配置变更流程<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
 <p>新增配置项：</p>
 <ol>
 <li>在本表新增一行</li>
@@ -451,8 +444,8 @@
 <li>至少一个 minor 版本后才删除</li>
 </ol>
 <hr>
-<h2 id="_5">环境变量覆盖示例<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># 临时切换到生产数据目录</span>
+<h2 id="_5">环境变量覆盖示例<a class="headerlink" href="#_5" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># 临时切换到生产数据目录</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_DATA__ROOT_PATH</span><span class="o">=</span>/data/stock
 
 <span class="c1"># 临时调高 DuckDB 内存</span>
@@ -460,9 +453,61 @@
 
 <span class="c1"># 临时关闭通知（用于测试）</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_NOTIFY__ENABLED</span><span class="o">=</span><span class="nb">false</span>
-</code></pre></div>
+</code></pre></div></div>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">配置加载</a></li>
+<li><a href="#configsettingsyaml">config/settings.yaml — 全局配置</a></li>
+<li><a href="#configsecretsyaml-git">config/secrets.yaml — 凭证（不入 git）</a></li>
+<li><a href="#configstrategiesnameyaml">config/strategies/{name}.yaml — 策略配置</a></li>
+<li><a href="#configstrategiesweightsyaml">config/strategies/weights.yaml — 融合权重</a></li>
+<li><a href="#configwatchlistyaml">config/watchlist.yaml — 自选股</a></li>
+<li><a href="#_3">配置项详表（汇总）</a></li>
+<li><a href="#_4">配置变更流程</a></li>
+<li><a href="#_5">环境变量覆盖示例</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

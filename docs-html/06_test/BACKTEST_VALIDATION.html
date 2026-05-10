@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>回测验证清单 · stock-analysis docs</title>
+<title>回测验证清单 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,57 +27,52 @@
 <a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../06_test/BACKTEST_VALIDATION.html" class="active">回测验证清单</a>
 <a href="../06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../06_test/index.html">06_test</a> / BACKTEST_VALIDATION.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 06_test <span style="color:var(--fg-soft)">›</span> BACKTEST_VALIDATION.html</div>
+    <div class="meta-row"><span class="badge info">📄 06_test/BACKTEST_VALIDATION.md</span><span class="badge">⏱ 约 3 分钟</span><span class="badge">📏 1328 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- 用了未来才知道的数据（未来函数） - 没考虑 T+1（当日买进当日卖出） - 涨停可买、跌停可卖（实际买不到/卖不出） - 没扣印花税与滑点（每笔白赚 0.3%） - 在停牌日开仓（实际不可能） - 用了 ST/退市股（流动性极差）</p></div>
     <article class="content">
-<h1 id="_1">回测验证清单<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">回测验证清单<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>A股回测最容易"虚高"。本文档定义回测必须通过的硬性检查项与软性检查项。每次回测引擎运行时自动检查 HARD 项，未通过则拒绝输出结果。</p>
 </blockquote>
 <hr>
-<h2 id="_2">为什么需要这份清单<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<h2 id="_2">为什么需要这份清单<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
 <p>A股回测虚高的常见原因：</p>
 <ul>
 <li>用了未来才知道的数据（未来函数）</li>
@@ -91,8 +84,8 @@
 </ul>
 <p>任何一条遗漏，5 年回测结果可能从 -10% 看成 +50%。</p>
 <hr>
-<h2 id="hard">HARD 检查项（必通过）<a class="headerlink" href="#hard" title="Permanent link">#</a></h2>
-<h3 id="1">1. 数据完整性<a class="headerlink" href="#1" title="Permanent link">#</a></h3>
+<h2 id="hard">HARD 检查项（必通过）<a class="headerlink" href="#hard" title="Permanent link">¶</a></h2>
+<h3 id="1">1. 数据完整性<a class="headerlink" href="#1" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 价格使用<strong>前复权</strong>口径（<code>adjust='qfq'</code>）</li>
 <li>[ ] 时间序列按交易日历对齐（无周末/节假日）</li>
@@ -100,7 +93,7 @@
 </ul>
 <p><strong>违反处理</strong>：抛 <code>BacktestValidationError</code>，回测拒绝运行。</p>
 <hr>
-<h3 id="2">2. 无未来函数<a class="headerlink" href="#2" title="Permanent link">#</a></h3>
+<h3 id="2">2. 无未来函数<a class="headerlink" href="#2" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] <code>as_of</code> 日的信号只用了 <code>as_of</code> 当日及之前的数据</li>
 <li>[ ] 所有滚动窗口完全在 <code>as_of</code> 之前（如 <code>MA(close[-N : -0])</code>，不含未来）</li>
@@ -112,14 +105,14 @@
 <li>引擎会随机抽 N 个历史日期 D，对比"当时计算的因子"与"使用 as_of=D 重算的因子"，要求完全一致</li>
 </ul>
 <hr>
-<h3 id="3-t1">3. T+1 约束<a class="headerlink" href="#3-t1" title="Permanent link">#</a></h3>
+<h3 id="3-t1">3. T+1 约束<a class="headerlink" href="#3-t1" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 当日买入的股票在当日不可卖出</li>
 <li>[ ] 卖出后资金 T+1 才可用于新开仓</li>
 </ul>
 <p><strong>违反处理</strong>：默认 <code>enforce_t_plus_1=True</code>，引擎层强制实现。手动关闭需要在配置中显式 <code>enforce_t_plus_1=False</code> 并在回测报告中显著标注。</p>
 <hr>
-<h3 id="4">4. 涨跌停约束<a class="headerlink" href="#4" title="Permanent link">#</a></h3>
+<h3 id="4">4. 涨跌停约束<a class="headerlink" href="#4" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 当日收盘涨停（涨停价附近且涨幅达到上限）→ 买入拒单</li>
 <li>[ ] 当日收盘跌停 → 卖出拒单</li>
@@ -128,21 +121,21 @@
 </ul>
 <p><strong>违反处理</strong>：默认 <code>enforce_price_limit=True</code>。</p>
 <hr>
-<h3 id="5">5. 停牌约束<a class="headerlink" href="#5" title="Permanent link">#</a></h3>
+<h3 id="5">5. 停牌约束<a class="headerlink" href="#5" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 停牌日不允许开仓与平仓</li>
 <li>[ ] 持仓股票停牌时按"持有不动"处理，但当期收益记 0</li>
 </ul>
 <p><strong>违反处理</strong>：默认 <code>enforce_suspension=True</code>。</p>
 <hr>
-<h3 id="6-st">6. ST / 新股过滤<a class="headerlink" href="#6-st" title="Permanent link">#</a></h3>
+<h3 id="6-st">6. ST / 新股过滤<a class="headerlink" href="#6-st" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 默认剔除 ST/*ST/退市整理期股票</li>
 <li>[ ] 默认剔除上市不足 60 天的新股</li>
 </ul>
 <p><strong>违反处理</strong>：默认 <code>exclude_st=True</code>、<code>exclude_new_listing_days=60</code>。手动放开需要在配置中显式说明并在报告中标注。</p>
 <hr>
-<h3 id="7">7. 交易成本<a class="headerlink" href="#7" title="Permanent link">#</a></h3>
+<h3 id="7">7. 交易成本<a class="headerlink" href="#7" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 印花税（卖出 0.05%）已计入</li>
 <li>[ ] 佣金（默认万 2.5，最低 5 元/笔）已计入</li>
@@ -150,7 +143,7 @@
 </ul>
 <p><strong>违反处理</strong>：默认参数已开启。任何参数小于默认（如 <code>slippage=0</code>）需要在报告显著标注。</p>
 <hr>
-<h3 id="8">8. 持仓约束<a class="headerlink" href="#8" title="Permanent link">#</a></h3>
+<h3 id="8">8. 持仓约束<a class="headerlink" href="#8" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 现金充足才能开仓（不允许透支）</li>
 <li>[ ] 单笔买入数量按 100 股整数倍取整（A股最小交易单位）</li>
@@ -159,46 +152,46 @@
 </ul>
 <p><strong>违反处理</strong>：引擎层强制实现。</p>
 <hr>
-<h2 id="soft">SOFT 检查项（强烈建议通过）<a class="headerlink" href="#soft" title="Permanent link">#</a></h2>
-<h3 id="9">9. 走出样本测试<a class="headerlink" href="#9" title="Permanent link">#</a></h3>
+<h2 id="soft">SOFT 检查项（强烈建议通过）<a class="headerlink" href="#soft" title="Permanent link">¶</a></h2>
+<h3 id="9">9. 走出样本测试<a class="headerlink" href="#9" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 用前 70% 时间窗口调参，后 30% 时间窗口验证</li>
 <li>[ ] in-sample 与 out-of-sample 关键指标差异 &lt; 30%（夏普、年化）</li>
 </ul>
 <p><strong>违反处理</strong>：报告中显著标注"未通过样本外验证"。</p>
 <hr>
-<h3 id="10">10. 参数敏感性<a class="headerlink" href="#10" title="Permanent link">#</a></h3>
+<h3 id="10">10. 参数敏感性<a class="headerlink" href="#10" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 关键参数小幅扰动（±20%）后，年化收益变化 &lt; 30%</li>
 <li>[ ] 不存在"参数甜蜜点"（参数稍变就崩）</li>
 </ul>
 <p><strong>违反处理</strong>：报告中标注"参数敏感"并展示敏感性热力图。</p>
 <hr>
-<h3 id="11">11. 与基准对比<a class="headerlink" href="#11" title="Permanent link">#</a></h3>
+<h3 id="11">11. 与基准对比<a class="headerlink" href="#11" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 回测结果与基准（默认沪深300）对比展示</li>
 <li>[ ] 计算超额收益、信息比率、α、β</li>
 </ul>
 <hr>
-<h3 id="12">12. 极端时段表现<a class="headerlink" href="#12" title="Permanent link">#</a></h3>
+<h3 id="12">12. 极端时段表现<a class="headerlink" href="#12" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 检查 2015 股灾、2018 熊市、2020 疫情、2024 等极端时段的表现</li>
 <li>[ ] 最大回撤是否可接受（建议 &lt; 30%）</li>
 </ul>
 <hr>
-<h3 id="13">13. 交易频率合理性<a class="headerlink" href="#13" title="Permanent link">#</a></h3>
+<h3 id="13">13. 交易频率合理性<a class="headerlink" href="#13" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 换手率不应过高（年化 &gt; 10 倍提示成本侵蚀严重）</li>
 <li>[ ] 平均持仓天数符合策略预期（趋势策略 &gt; 5 天）</li>
 </ul>
 <hr>
-<h3 id="14">14. 集中度<a class="headerlink" href="#14" title="Permanent link">#</a></h3>
+<h3 id="14">14. 集中度<a class="headerlink" href="#14" title="Permanent link">¶</a></h3>
 <ul>
 <li>[ ] 收益是否集中于少数几只"幸运股"（删除最赚的 5 只后整体表现是否塌方）</li>
 <li>[ ] 行业分布是否过度集中（单行业 &gt; 50% 风险高）</li>
 </ul>
 <hr>
-<h2 id="_3">报告中必须包含的字段<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<h2 id="_3">报告中必须包含的字段<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
 <p>回测报告（参见 <code>BACKTEST_REPORT_TEMPLATE.md</code>）必须显示：</p>
 <table>
 <thead>
@@ -231,8 +224,8 @@
 </tbody>
 </table>
 <hr>
-<h2 id="_4">引擎实现要求<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># src/backtest/engine.py</span>
+<h2 id="_4">引擎实现要求<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># src/backtest/engine.py</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">run_backtest</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">BacktestConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BacktestResult</span><span class="p">:</span>
     <span class="c1"># 1. 配置预检</span>
     <span class="n">_validate_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>            <span class="c1"># HARD 1, 7</span>
@@ -264,10 +257,10 @@
     <span class="n">warnings</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_check_concentration</span><span class="p">(</span><span class="n">portfolio</span><span class="p">))</span>           <span class="c1"># SOFT 14</span>
 
     <span class="k">return</span> <span class="n">BacktestResult</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">warnings</span><span class="o">=</span><span class="n">warnings</span><span class="p">)</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="_5">自查口诀<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<h2 id="_5">自查口诀<a class="headerlink" href="#_5" title="Permanent link">¶</a></h2>
 <p>跑回测前默念：</p>
 <blockquote>
 <p>复权对了吗？T+1 守了吗？涨停拒了吗？印花税扣了吗？停牌跳了吗？ST 滤了吗？未来函数有吗？走出样本验了吗？</p>
@@ -275,6 +268,73 @@
 <p>任一答 "不知道"，结果就不可信。</p>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">为什么需要这份清单</a></li>
+<li><a href="#hard">HARD 检查项（必通过）</a><ul>
+<li><a href="#1">1. 数据完整性</a></li>
+<li><a href="#2">2. 无未来函数</a></li>
+<li><a href="#3-t1">3. T+1 约束</a></li>
+<li><a href="#4">4. 涨跌停约束</a></li>
+<li><a href="#5">5. 停牌约束</a></li>
+<li><a href="#6-st">6. ST / 新股过滤</a></li>
+<li><a href="#7">7. 交易成本</a></li>
+<li><a href="#8">8. 持仓约束</a></li>
+</ul>
+</li>
+<li><a href="#soft">SOFT 检查项（强烈建议通过）</a><ul>
+<li><a href="#9">9. 走出样本测试</a></li>
+<li><a href="#10">10. 参数敏感性</a></li>
+<li><a href="#11">11. 与基准对比</a></li>
+<li><a href="#12">12. 极端时段表现</a></li>
+<li><a href="#13">13. 交易频率合理性</a></li>
+<li><a href="#14">14. 集中度</a></li>
+</ul>
+</li>
+<li><a href="#_3">报告中必须包含的字段</a></li>
+<li><a href="#_4">引擎实现要求</a></li>
+<li><a href="#_5">自查口诀</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

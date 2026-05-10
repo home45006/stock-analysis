@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>测试策略 · stock-analysis docs</title>
+<title>测试策略 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,68 +27,63 @@
 <a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="../06_test/TEST_STRATEGY.html" class="active">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../06_test/index.html">06_test</a> / TEST_STRATEGY.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 06_test <span style="color:var(--fg-soft)">›</span> TEST_STRATEGY.html</div>
+    <div class="meta-row"><span class="badge info">📄 06_test/TEST_STRATEGY.md</span><span class="badge">⏱ 约 4 分钟</span><span class="badge">📏 1457 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- 测试文件 1:1 对应源文件：`src/X/Y.py` ↔ `tests/unit/X/test_Y.py` - 每个公开函数至少 3 个测试：正常、边界、异常 - 使用 `pytest.fixture` 复用测试数据 - 使用 `pytest.mark.parametrize` 覆盖多组输入</p></div>
     <article class="content">
-<h1 id="_1">测试策略<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">测试策略<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>量化系统比一般业务系统更怕"沉默错误"——代码跑通但结果是错的。本文档定义"必测什么、怎么测、覆盖率底线"。</p>
 </blockquote>
 <hr>
-<h2 id="_2">测试金字塔<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
-<div class="highlight"><pre><span></span><code>                  ┌──────────────┐
+<h2 id="_2">测试金字塔<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>                  ┌──────────────┐
                   │ 回归 (E2E)    │  ← 少量，金标准数据集
                   ├──────────────┤
                   │ 集成测试      │  ← 适量，端到端流水线
                   ├──────────────┤
                   │ 单元测试      │  ← 大量，模块内
                   └──────────────┘
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="1-testsunit">1. 单元测试 <code>tests/unit/</code><a class="headerlink" href="#1-testsunit" title="Permanent link">#</a></h2>
+<h2 id="1-testsunit">1. 单元测试 <code>tests/unit/</code><a class="headerlink" href="#1-testsunit" title="Permanent link">¶</a></h2>
 <p><strong>覆盖目标</strong>：每个模块的公开函数与类的核心路径。</p>
 <p><strong>必测清单</strong>：</p>
 <table>
@@ -151,7 +144,7 @@
 <li>使用 <code>pytest.mark.parametrize</code> 覆盖多组输入</li>
 </ul>
 <p><strong>示例</strong>：</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">src.indicators.technical</span><span class="w"> </span><span class="kn">import</span> <span class="n">rsi</span>
 
@@ -176,10 +169,10 @@
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;数据少于窗口时返回 NaN&quot;&quot;&quot;</span>
         <span class="n">s</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">,</span> <span class="mf">10.5</span><span class="p">])</span>
         <span class="k">assert</span> <span class="n">rsi</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="2-testsintegration">2. 集成测试 <code>tests/integration/</code><a class="headerlink" href="#2-testsintegration" title="Permanent link">#</a></h2>
+<h2 id="2-testsintegration">2. 集成测试 <code>tests/integration/</code><a class="headerlink" href="#2-testsintegration" title="Permanent link">¶</a></h2>
 <p><strong>覆盖目标</strong>：跨模块流水线的端到端正确性。</p>
 <p><strong>必测场景</strong>：</p>
 <table>
@@ -219,7 +212,7 @@
 <li>慢测试用 <code>@pytest.mark.slow</code> 标记，CI 中可选跳过</li>
 </ul>
 <hr>
-<h2 id="3-testsregression">3. 回归测试 <code>tests/regression/</code><a class="headerlink" href="#3-testsregression" title="Permanent link">#</a></h2>
+<h2 id="3-testsregression">3. 回归测试 <code>tests/regression/</code><a class="headerlink" href="#3-testsregression" title="Permanent link">¶</a></h2>
 <p><strong>覆盖目标</strong>：守护"已知正确的结果"不被新代码破坏。</p>
 <p><strong>金标准数据集</strong>：</p>
 <ul>
@@ -257,7 +250,7 @@
 <li>未明示的快照变化视为回归失败</li>
 </ul>
 <hr>
-<h2 id="4">4. 性能测试<a class="headerlink" href="#4" title="Permanent link">#</a></h2>
+<h2 id="4">4. 性能测试<a class="headerlink" href="#4" title="Permanent link">¶</a></h2>
 <p><strong>目标</strong>：守护系统不在迭代中变慢。</p>
 <p><strong>基准测试</strong>（<code>tests/performance/</code>，用 pytest-benchmark）：</p>
 <table>
@@ -288,7 +281,7 @@
 </table>
 <p>超过基准 50% 视为性能退化，需要排查或更新基准。</p>
 <hr>
-<h2 id="5">5. 数据质量测试<a class="headerlink" href="#5" title="Permanent link">#</a></h2>
+<h2 id="5">5. 数据质量测试<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
 <p><strong>目标</strong>：守护数据底座的完整性。</p>
 <p><strong>每日自动跑</strong>（在数据更新后）：</p>
 <table>
@@ -319,7 +312,7 @@
 </table>
 <p>失败触发告警。</p>
 <hr>
-<h2 id="6">6. 覆盖率要求<a class="headerlink" href="#6" title="Permanent link">#</a></h2>
+<h2 id="6">6. 覆盖率要求<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -364,7 +357,7 @@
 </table>
 <p>用 <code>pytest --cov=src --cov-report=html</code> 生成报告。</p>
 <hr>
-<h2 id="7">7. 测试运行约定<a class="headerlink" href="#7" title="Permanent link">#</a></h2>
+<h2 id="7">7. 测试运行约定<a class="headerlink" href="#7" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -397,16 +390,16 @@
 </table>
 <p><code>pre-commit</code> 强制跑 <code>pytest tests/unit -q</code>。</p>
 <hr>
-<h2 id="8">8. 测试数据治理<a class="headerlink" href="#8" title="Permanent link">#</a></h2>
+<h2 id="8">8. 测试数据治理<a class="headerlink" href="#8" title="Permanent link">¶</a></h2>
 <p><strong>fixtures 目录结构</strong>：</p>
-<div class="highlight"><pre><span></span><code>tests/fixtures/
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>tests/fixtures/
 ├── golden/                     # 金标准（保持稳定）
 │   ├── kline/
 │   ├── factors/
 │   └── snapshots/
 ├── samples/                    # 单元测试用小样本（手工构造）
 └── mock/                       # mock akshare 响应
-</code></pre></div>
+</code></pre></div></div>
 
 <p><strong>金标准更新流程</strong>：</p>
 <ol>
@@ -416,9 +409,9 @@
 <li>所有依赖金标准的快照同步刷新</li>
 </ol>
 <hr>
-<h2 id="9-ci">9. CI 集成（可选）<a class="headerlink" href="#9-ci" title="Permanent link">#</a></h2>
+<h2 id="9-ci">9. CI 集成（可选）<a class="headerlink" href="#9-ci" title="Permanent link">¶</a></h2>
 <p>单人项目可选在 GitHub Actions 配置：</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># .github/workflows/test.yml</span>
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code><span class="c1"># .github/workflows/test.yml</span>
 <span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
 <span class="nt">jobs</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">test</span><span class="p">:</span>
@@ -429,10 +422,10 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv sync</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run pytest tests/unit tests/integration tests/regression --cov=src</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run mypy src/</span>
-</code></pre></div>
+</code></pre></div></div>
 
 <hr>
-<h2 id="10">10. 测试反模式（避免）<a class="headerlink" href="#10" title="Permanent link">#</a></h2>
+<h2 id="10">10. 测试反模式（避免）<a class="headerlink" href="#10" title="Permanent link">¶</a></h2>
 <ul>
 <li>❌ 单元测试依赖外部网络（mock 之）</li>
 <li>❌ 测试间共享可变状态（用 fixture 隔离）</li>
@@ -443,6 +436,60 @@
 </ul>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_2">测试金字塔</a></li>
+<li><a href="#1-testsunit">1. 单元测试 tests/unit/</a></li>
+<li><a href="#2-testsintegration">2. 集成测试 tests/integration/</a></li>
+<li><a href="#3-testsregression">3. 回归测试 tests/regression/</a></li>
+<li><a href="#4">4. 性能测试</a></li>
+<li><a href="#5">5. 数据质量测试</a></li>
+<li><a href="#6">6. 覆盖率要求</a></li>
+<li><a href="#7">7. 测试运行约定</a></li>
+<li><a href="#8">8. 测试数据治理</a></li>
+<li><a href="#9-ci">9. CI 集成（可选）</a></li>
+<li><a href="#10">10. 测试反模式（避免）</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

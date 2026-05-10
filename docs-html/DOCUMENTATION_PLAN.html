@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>项目文档体系规划 · stock-analysis docs</title>
+<title>项目文档体系规划 · stock-analysis 文档</title>
 <link rel="stylesheet" href="_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="DOCUMENTATION_PLAN.html" class="active">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,57 +27,52 @@
 <a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="05_dev/CODING_STYLE.html">代码规范</a>
 <a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="index.html">docs</a> / DOCUMENTATION_PLAN.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="index.html">docs</a> <span style="color:var(--fg-soft)">›</span> DOCUMENTATION_PLAN.html</div>
+    <div class="meta-row"><span class="badge info">📄 DOCUMENTATION_PLAN.md</span><span class="badge">⏱ 约 9 分钟</span><span class="badge">📏 3445 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- **P0 必须有**：开发开始前或开始时就要落地，缺了它一定会出问题 - **P1 应该有**：保证质量与长期可维护性，v1.0 发布前补齐 - **P2 可选**：规模扩大、多人协作、对外开放时再做</p></div>
     <article class="content">
-<h1 id="_1">项目文档体系规划<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<h1 id="_1">项目文档体系规划<a class="headerlink" href="#_1" title="Permanent link">¶</a></h1>
 <blockquote>
 <p>本文档定义 stock-analysis 项目所需的全部文档、优先级、内容大纲与产出顺序。目的是让"什么时候该写什么文档"有据可循，避免"代码堆出来才发现没人看得懂"。</p>
 </blockquote>
 <hr>
-<h2 id="0">0. 文档分级原则<a class="headerlink" href="#0" title="Permanent link">#</a></h2>
+<h2 id="0">0. 文档分级原则<a class="headerlink" href="#0" title="Permanent link">¶</a></h2>
 <p>按"不写它项目就跑不动"的紧迫程度分三档：</p>
 <ul>
 <li><strong>P0 必须有</strong>：开发开始前或开始时就要落地，缺了它一定会出问题</li>
@@ -88,11 +81,11 @@
 </ul>
 <p>每份文档都标明：<strong>目的、目标读者、关键内容、产出时机、所在路径</strong>。</p>
 <hr>
-<h2 id="1">1. 文档全景图<a class="headerlink" href="#1" title="Permanent link">#</a></h2>
+<h2 id="1">1. 文档全景图<a class="headerlink" href="#1" title="Permanent link">¶</a></h2>
 <blockquote>
 <p>状态：✅ 已完成 · 🔄 进行中 · ⬜ 待补</p>
 </blockquote>
-<div class="highlight"><pre><span></span><code>stock-analysis/
+<div class="highlight"><div class="codeblock"><button class="copy-btn" data-copy="1" type="button">复制</button><pre><span></span><code>stock-analysis/
 ├── README.md                     # ✅ 项目首页（P0）
 ├── CHANGELOG.md                  # ✅ 变更日志（P0）
 ├── PROJECT_PLAN.md               # ✅ 项目方案
@@ -153,13 +146,13 @@
         ├── journal/                        # ⬜ 周/月度复盘日志（持续产出）
         ├── lessons.md                      # ⬜ 教训库（持续）
         └── POST_MORTEM_TEMPLATE.md         # ⬜ P2
-</code></pre></div>
+</code></pre></div></div>
 
 <p><strong>P0 完成度</strong>：✅ 全部 14 大类约 22 份文档已落位（v1.0 设计稿）。后续随代码实现细化。</p>
 <p>⭐ 标注的是 A股投资场景特有的关键文档，单纯通用项目模板里没有。</p>
 <hr>
-<h2 id="2-p0">2. 必须有（P0）— 开发开始前/开始时<a class="headerlink" href="#2-p0" title="Permanent link">#</a></h2>
-<h3 id="21-adrdocs01_architectureadr">2.1 ADR（架构决策记录）<code>docs/01_architecture/adr/</code><a class="headerlink" href="#21-adrdocs01_architectureadr" title="Permanent link">#</a></h3>
+<h2 id="2-p0">2. 必须有（P0）— 开发开始前/开始时<a class="headerlink" href="#2-p0" title="Permanent link">¶</a></h2>
+<h3 id="21-adrdocs01_architectureadr">2.1 ADR（架构决策记录）<code>docs/01_architecture/adr/</code><a class="headerlink" href="#21-adrdocs01_architectureadr" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：固化关键设计决策的"为什么"，避免半年后自己问"当初我为啥选这个"。</p>
 <p><strong>模板（4 段式）</strong>：
 - <strong>背景</strong>：当时面临什么问题、约束是什么
@@ -174,7 +167,7 @@
 - 0005 单机部署、不引入容器编排</p>
 <p><strong>产出时机</strong>：每做一个不可轻易回退的技术决策时，立刻写一条。</p>
 <hr>
-<h3 id="22-docs03_datadata_dictionarymd">2.2 数据字典 <code>docs/03_data/DATA_DICTIONARY.md</code> ⭐<a class="headerlink" href="#22-docs03_datadata_dictionarymd" title="Permanent link">#</a></h3>
+<h3 id="22-docs03_datadata_dictionarymd">2.2 数据字典 <code>docs/03_data/DATA_DICTIONARY.md</code> ⭐<a class="headerlink" href="#22-docs03_datadata_dictionarymd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：消除"这个字段到底是什么意思"的歧义。A股数据来源杂、口径不一，没有数据字典就是定时炸弹。</p>
 <p><strong>关键内容</strong>：每个字段一行，列出：
 - 字段名、数据类型、单位
@@ -185,14 +178,14 @@
 - 示例值</p>
 <p><strong>A股专用的关键字段必须有定义</strong>：复权类型、是否 ST、是否停牌、流通股本 vs 总股本、TTM vs 静态 vs 动态市盈率。</p>
 <hr>
-<h3 id="23-docs03_datadata_quality_rulesmd">2.3 数据校验规则 <code>docs/03_data/DATA_QUALITY_RULES.md</code><a class="headerlink" href="#23-docs03_datadata_quality_rulesmd" title="Permanent link">#</a></h3>
+<h3 id="23-docs03_datadata_quality_rulesmd">2.3 数据校验规则 <code>docs/03_data/DATA_QUALITY_RULES.md</code><a class="headerlink" href="#23-docs03_datadata_quality_rulesmd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：定义"什么样的数据是脏数据"，让 Validator 模块有依据。</p>
 <p><strong>关键内容</strong>：
 - 硬规则（违反则拒收）：OHLCV 非空、价格 &gt; 0、High≥Low、Volume≥0
 - 软规则（违反则告警）：日涨跌幅 &gt; 11%（疑似复权错误）、成交量为 0 但有价格变动、财务数据日环比变化 &gt; 50%
 - 跨日一致性：今日开盘价应等于昨日收盘价 ± 正常区间</p>
 <hr>
-<h3 id="24-a-docs04_domainmarket_rulesmd">2.4 A股市场规则速查 <code>docs/04_domain/MARKET_RULES.md</code> ⭐<a class="headerlink" href="#24-a-docs04_domainmarket_rulesmd" title="Permanent link">#</a></h3>
+<h3 id="24-a-docs04_domainmarket_rulesmd">2.4 A股市场规则速查 <code>docs/04_domain/MARKET_RULES.md</code> ⭐<a class="headerlink" href="#24-a-docs04_domainmarket_rulesmd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：把所有"代码必须正面应对的 A股特殊规则"集中一处，作为开发时的检查清单。</p>
 <p><strong>关键内容</strong>：
 - 交易时间、交易日历、节假日
@@ -206,7 +199,7 @@
 - 北向资金披露规则
 - 停板封单、一字板的撮合特性</p>
 <hr>
-<h3 id="25-docs04_domainfactor_bookmd">2.5 因子说明书 <code>docs/04_domain/FACTOR_BOOK.md</code> ⭐<a class="headerlink" href="#25-docs04_domainfactor_bookmd" title="Permanent link">#</a></h3>
+<h3 id="25-docs04_domainfactor_bookmd">2.5 因子说明书 <code>docs/04_domain/FACTOR_BOOK.md</code> ⭐<a class="headerlink" href="#25-docs04_domainfactor_bookmd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：每个因子是什么、怎么算、为什么有效、怎么解读。这是策略可解释性的基石。</p>
 <p><strong>每个因子一节，模板</strong>：
 - 名称（与代码字段名一致）、类别（技术/基本面/资金/舆情）
@@ -217,7 +210,7 @@
 - 参数默认值与可调范围
 - 实现位置（指向源码）</p>
 <hr>
-<h3 id="26-docs04_domainstrategy_bookmd">2.6 策略说明书 <code>docs/04_domain/STRATEGY_BOOK.md</code> ⭐<a class="headerlink" href="#26-docs04_domainstrategy_bookmd" title="Permanent link">#</a></h3>
+<h3 id="26-docs04_domainstrategy_bookmd">2.6 策略说明书 <code>docs/04_domain/STRATEGY_BOOK.md</code> ⭐<a class="headerlink" href="#26-docs04_domainstrategy_bookmd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：每个策略是什么、什么场景用、历史表现如何。开盘前自己心里有底，事后复盘有依据。</p>
 <p><strong>每个策略一节，模板</strong>：
 - 策略名称、类型（趋势/反转/动量/轮动）
@@ -229,7 +222,7 @@
 - 已知失效场景（如 2015 股灾期间策略表现）
 - 风险提示</p>
 <hr>
-<h3 id="27-docs02_api">2.7 接口契约文档 <code>docs/02_api/</code><a class="headerlink" href="#27-docs02_api" title="Permanent link">#</a></h3>
+<h3 id="27-docs02_api">2.7 接口契约文档 <code>docs/02_api/</code><a class="headerlink" href="#27-docs02_api" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：模块边界即合约。改实现不改接口的前提是接口先定义清楚。</p>
 <p><strong>最关键的四份</strong>：
 - <code>data-loader-api.md</code>：L2 对外暴露的 <code>loader.get_kline / get_factors / query</code> 等方法签名、参数、返回 schema
@@ -237,14 +230,14 @@
 - <code>backtest-api.md</code>：<code>run_backtest</code> 的入参、出参、<code>BacktestResult</code> 结构
 - <code>signal-schema.md</code>：<code>SignalSet</code> 的字段定义与示例 JSON</p>
 <hr>
-<h3 id="28-docs05_dev">2.8 代码与目录规范 <code>docs/05_dev/</code><a class="headerlink" href="#28-docs05_dev" title="Permanent link">#</a></h3>
+<h3 id="28-docs05_dev">2.8 代码与目录规范 <code>docs/05_dev/</code><a class="headerlink" href="#28-docs05_dev" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：单人项目也要规范。否则三个月后回来看自己的代码会怀疑人生。</p>
 <p><strong>必备三份</strong>：
 - <code>CODING_STYLE.md</code>：用 ruff + black + mypy 统一风格；命名约定（私有函数下划线开头、常量大写）；docstring 用 Google 风格；禁止 print 改用 loguru
 - <code>GIT_WORKFLOW.md</code>：分支策略（main / dev / feature/*）、commit message 用 Conventional Commits、tag 规范
 - <code>PROJECT_STRUCTURE.md</code>：每种文件该放在哪个目录、新增模块的命名与放置规则</p>
 <hr>
-<h3 id="29-docs06_testtest_strategymd">2.9 测试策略 <code>docs/06_test/TEST_STRATEGY.md</code><a class="headerlink" href="#29-docs06_testtest_strategymd" title="Permanent link">#</a></h3>
+<h3 id="29-docs06_testtest_strategymd">2.9 测试策略 <code>docs/06_test/TEST_STRATEGY.md</code><a class="headerlink" href="#29-docs06_testtest_strategymd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：定义"什么必须测、怎么测、覆盖率底线"。</p>
 <p><strong>关键内容</strong>：
 - 单元测试覆盖：所有指标计算、所有因子计算、loader 接口、策略基类
@@ -253,7 +246,7 @@
 - 覆盖率底线：核心模块 ≥ 80%
 - 性能基准测试：回测耗时、查询延迟，超出阈值告警</p>
 <hr>
-<h3 id="210-docs06_testbacktest_validationmd">2.10 回测验证清单 <code>docs/06_test/BACKTEST_VALIDATION.md</code> ⭐<a class="headerlink" href="#210-docs06_testbacktest_validationmd" title="Permanent link">#</a></h3>
+<h3 id="210-docs06_testbacktest_validationmd">2.10 回测验证清单 <code>docs/06_test/BACKTEST_VALIDATION.md</code> ⭐<a class="headerlink" href="#210-docs06_testbacktest_validationmd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：A股回测最容易"虚高"，需要一份硬性检查清单确保结果可信。</p>
 <p><strong>必查项</strong>：
 - ☐ 是否使用前复权数据
@@ -267,15 +260,15 @@
 - ☐ 是否做了参数敏感性分析（小幅调参后表现是否稳定）
 - ☐ 是否与基准（沪深300）对比</p>
 <hr>
-<h3 id="211-docs07_opsconfig_referencemd">2.11 配置项详表 <code>docs/07_ops/CONFIG_REFERENCE.md</code><a class="headerlink" href="#211-docs07_opsconfig_referencemd" title="Permanent link">#</a></h3>
+<h3 id="211-docs07_opsconfig_referencemd">2.11 配置项详表 <code>docs/07_ops/CONFIG_REFERENCE.md</code><a class="headerlink" href="#211-docs07_opsconfig_referencemd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：所有 yaml 配置项的字典。无歧义、可复制。</p>
 <p><strong>结构</strong>：每个配置项一行：路径（如 <code>strategies.trend_ma.short_window</code>）、类型、默认值、取值范围、说明、示例。</p>
 <hr>
-<h3 id="212-readme-changelog-docs08_userreadmemd-docs09_processchangelogmd">2.12 README + CHANGELOG <code>docs/08_user/README.md</code> + <code>docs/09_process/CHANGELOG.md</code><a class="headerlink" href="#212-readme-changelog-docs08_userreadmemd-docs09_processchangelogmd" title="Permanent link">#</a></h3>
+<h3 id="212-readme-changelog-docs08_userreadmemd-docs09_processchangelogmd">2.12 README + CHANGELOG <code>docs/08_user/README.md</code> + <code>docs/09_process/CHANGELOG.md</code><a class="headerlink" href="#212-readme-changelog-docs08_userreadmemd-docs09_processchangelogmd" title="Permanent link">¶</a></h3>
 <p><strong>README 必备</strong>：项目一句话介绍、核心功能、技术栈、快速开始、文档地图、声明（"非投资建议"）。</p>
 <p><strong>CHANGELOG</strong>：用 Keep a Changelog 格式，记录 Added/Changed/Deprecated/Removed/Fixed/Security。每次发布更新。</p>
 <hr>
-<h3 id="213-docs09_processbacktest_report_templatemd">2.13 回测报告模板 <code>docs/09_process/BACKTEST_REPORT_TEMPLATE.md</code> ⭐<a class="headerlink" href="#213-docs09_processbacktest_report_templatemd" title="Permanent link">#</a></h3>
+<h3 id="213-docs09_processbacktest_report_templatemd">2.13 回测报告模板 <code>docs/09_process/BACKTEST_REPORT_TEMPLATE.md</code> ⭐<a class="headerlink" href="#213-docs09_processbacktest_report_templatemd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：每次跑完回测都按统一模板出报告，便于横向对比。</p>
 <p><strong>模板内容</strong>：
 - 元信息（策略、参数、股票池、时间窗口、回测日期）
@@ -289,7 +282,7 @@
 - 验证清单勾选结果（参考 BACKTEST_VALIDATION）
 - 结论与下一步</p>
 <hr>
-<h3 id="214-docs09_processinvestment_journal_templatemd">2.14 投资复盘模板 <code>docs/09_process/INVESTMENT_JOURNAL_TEMPLATE.md</code> ⭐<a class="headerlink" href="#214-docs09_processinvestment_journal_templatemd" title="Permanent link">#</a></h3>
+<h3 id="214-docs09_processinvestment_journal_templatemd">2.14 投资复盘模板 <code>docs/09_process/INVESTMENT_JOURNAL_TEMPLATE.md</code> ⭐<a class="headerlink" href="#214-docs09_processinvestment_journal_templatemd" title="Permanent link">¶</a></h3>
 <p><strong>目的</strong>：系统是参考，决策权在自己。复盘日志是从经验中学习的唯一通道。</p>
 <p><strong>每周/每月一篇，模板</strong>：
 - 本期信号统计：触发了多少次、自己采纳了多少次
@@ -298,30 +291,30 @@
 - 系统问题：哪些信号事后看是噪声、哪些是真信号被过滤
 - 改进项：策略调整、风控调整、心理调整</p>
 <hr>
-<h2 id="3-p1-v10">3. 应该有（P1）— v1.0 发布前补齐<a class="headerlink" href="#3-p1-v10" title="Permanent link">#</a></h2>
-<h3 id="31-docs01_architecturemodule-design">3.1 模块详细设计 <code>docs/01_architecture/module-design/</code><a class="headerlink" href="#31-docs01_architecturemodule-design" title="Permanent link">#</a></h3>
+<h2 id="3-p1-v10">3. 应该有（P1）— v1.0 发布前补齐<a class="headerlink" href="#3-p1-v10" title="Permanent link">¶</a></h2>
+<h3 id="31-docs01_architecturemodule-design">3.1 模块详细设计 <code>docs/01_architecture/module-design/</code><a class="headerlink" href="#31-docs01_architecturemodule-design" title="Permanent link">¶</a></h3>
 <p>每个核心模块（data-layer、indicators、strategies、backtest、screener、risk）一份。包括内部结构、关键算法、依赖关系、扩展点。当模块复杂到一份接口文档说不清时就需要。</p>
-<h3 id="32-docs03_datadata_lineagemd">3.2 数据血缘 <code>docs/03_data/DATA_LINEAGE.md</code><a class="headerlink" href="#32-docs03_datadata_lineagemd" title="Permanent link">#</a></h3>
+<h3 id="32-docs03_datadata_lineagemd">3.2 数据血缘 <code>docs/03_data/DATA_LINEAGE.md</code><a class="headerlink" href="#32-docs03_datadata_lineagemd" title="Permanent link">¶</a></h3>
 <p>画出"AKShare → raw → processed → factors → signals"的完整数据流图。任意字段往上追溯能回答"这个数据从哪儿来、经过了什么处理"。</p>
-<h3 id="33-docs00_overviewroadmapmd">3.3 路线图 <code>docs/00_overview/ROADMAP.md</code><a class="headerlink" href="#33-docs00_overviewroadmapmd" title="Permanent link">#</a></h3>
+<h3 id="33-docs00_overviewroadmapmd">3.3 路线图 <code>docs/00_overview/ROADMAP.md</code><a class="headerlink" href="#33-docs00_overviewroadmapmd" title="Permanent link">¶</a></h3>
 <p>v1.0 / v1.5 / v2.0 各自的功能范围、预计时间、依赖。给自己设节奏，避免无止境优化。</p>
-<h3 id="34-docs07_opsdeploymentmd">3.4 部署手册 <code>docs/07_ops/DEPLOYMENT.md</code><a class="headerlink" href="#34-docs07_opsdeploymentmd" title="Permanent link">#</a></h3>
+<h3 id="34-docs07_opsdeploymentmd">3.4 部署手册 <code>docs/07_ops/DEPLOYMENT.md</code><a class="headerlink" href="#34-docs07_opsdeploymentmd" title="Permanent link">¶</a></h3>
 <p>环境要求、安装步骤、初始化流程、cron 配置示例、Dashboard 常驻方法。新机器照着做能在 30 分钟内跑起来。</p>
-<h3 id="35-docs07_opstroubleshootingmd">3.5 故障排查手册 <code>docs/07_ops/TROUBLESHOOTING.md</code><a class="headerlink" href="#35-docs07_opstroubleshootingmd" title="Permanent link">#</a></h3>
+<h3 id="35-docs07_opstroubleshootingmd">3.5 故障排查手册 <code>docs/07_ops/TROUBLESHOOTING.md</code><a class="headerlink" href="#35-docs07_opstroubleshootingmd" title="Permanent link">¶</a></h3>
 <p>常见错误的症状、原因、修复步骤。例如"AKShare 抓取超时怎么办"、"因子重算结果异常怎么定位"。出现一次记录一次，是用经验喂出来的。</p>
-<h3 id="36-docs07_opsbackup_recoverymd">3.6 备份与恢复 <code>docs/07_ops/BACKUP_RECOVERY.md</code><a class="headerlink" href="#36-docs07_opsbackup_recoverymd" title="Permanent link">#</a></h3>
+<h3 id="36-docs07_opsbackup_recoverymd">3.6 备份与恢复 <code>docs/07_ops/BACKUP_RECOVERY.md</code><a class="headerlink" href="#36-docs07_opsbackup_recoverymd" title="Permanent link">¶</a></h3>
 <p>哪些数据需要备份、备份频率、恢复流程演练。建议每月做一次"假装数据全丢了"的恢复演练。</p>
-<h3 id="37-cli-dashboard">3.7 CLI / Dashboard 使用指南<a class="headerlink" href="#37-cli-dashboard" title="Permanent link">#</a></h3>
+<h3 id="37-cli-dashboard">3.7 CLI / Dashboard 使用指南<a class="headerlink" href="#37-cli-dashboard" title="Permanent link">¶</a></h3>
 <p>CLI 每个命令的语法、参数、示例输出。Dashboard 每个页面能做什么、操作流程、典型用法。</p>
-<h3 id="38-fixtures-docs06_testtest_data_fixturesmd">3.8 测试数据 fixtures <code>docs/06_test/TEST_DATA_FIXTURES.md</code><a class="headerlink" href="#38-fixtures-docs06_testtest_data_fixturesmd" title="Permanent link">#</a></h3>
+<h3 id="38-fixtures-docs06_testtest_data_fixturesmd">3.8 测试数据 fixtures <code>docs/06_test/TEST_DATA_FIXTURES.md</code><a class="headerlink" href="#38-fixtures-docs06_testtest_data_fixturesmd" title="Permanent link">¶</a></h3>
 <p>测试用的"金标准数据集"是怎么准备的（如选了 5 只代表性股票 + 1 年数据）、放在哪、怎么更新。</p>
-<h3 id="39">3.9 类型注解与依赖政策<a class="headerlink" href="#39" title="Permanent link">#</a></h3>
+<h3 id="39">3.9 类型注解与依赖政策<a class="headerlink" href="#39" title="Permanent link">¶</a></h3>
 <p><code>TYPE_HINT_POLICY.md</code>：哪些函数必须有类型注解（公开 API 必须，内部辅助可选）、mypy 严格度设置。</p>
 <p><code>DEPENDENCY_POLICY.md</code>：新增依赖前的检查清单（活跃度、license、安全记录），禁用清单。</p>
-<h3 id="310-docs04_domainglossarymd">3.10 术语表 <code>docs/04_domain/GLOSSARY.md</code><a class="headerlink" href="#310-docs04_domainglossarymd" title="Permanent link">#</a></h3>
+<h3 id="310-docs04_domainglossarymd">3.10 术语表 <code>docs/04_domain/GLOSSARY.md</code><a class="headerlink" href="#310-docs04_domainglossarymd" title="Permanent link">¶</a></h3>
 <p>A股 + 量化领域所有缩写与术语的统一定义。新人（或半年后的自己）查一下就懂。</p>
 <hr>
-<h2 id="4-p2">4. 可选（P2）— 规模或场景需要时再做<a class="headerlink" href="#4-p2" title="Permanent link">#</a></h2>
+<h2 id="4-p2">4. 可选（P2）— 规模或场景需要时再做<a class="headerlink" href="#4-p2" title="Permanent link">¶</a></h2>
 <table>
 <thead>
 <tr>
@@ -357,7 +350,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="5">5. 文档产出顺序建议<a class="headerlink" href="#5" title="Permanent link">#</a></h2>
+<h2 id="5">5. 文档产出顺序建议<a class="headerlink" href="#5" title="Permanent link">¶</a></h2>
 <p>按"先解锁开发→再支撑质量→最后服务运行"的顺序：</p>
 <p><strong>第一批（动手前 1 天）</strong>：项目结构 + Git 工作流 + 代码规范 + 第一批 ADR + README 骨架</p>
 <p><strong>第二批（数据底座阶段同步产出）</strong>：数据字典 + 数据校验规则 + A股市场规则速查 + 配置项详表</p>
@@ -365,7 +358,7 @@
 <p><strong>第四批（v1.0 发布前补齐）</strong>：模块详细设计 + 部署手册 + 备份恢复 + CLI/Dashboard 指南 + 路线图</p>
 <p><strong>持续更新</strong>：CHANGELOG、ADR、TROUBLESHOOTING、INVESTMENT_JOURNAL（投资复盘）</p>
 <hr>
-<h2 id="6">6. 文档维护原则<a class="headerlink" href="#6" title="Permanent link">#</a></h2>
+<h2 id="6">6. 文档维护原则<a class="headerlink" href="#6" title="Permanent link">¶</a></h2>
 <p><strong>就近原则</strong>：代码改了，配套文档同一个 PR 改完。不允许"文档稍后补"。</p>
 <p><strong>单一信息源</strong>：同一个事实只在一个地方记录，其他地方引用。例如复权规则只在 <code>MARKET_RULES.md</code> 里写一次，其他文档引用。</p>
 <p><strong>可执行优于描述</strong>：能用代码示例的不用纯文字、能用配置示例的不用规则描述。读者最快能复制粘贴跑起来。</p>
@@ -377,6 +370,84 @@
 </blockquote>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#0">0. 文档分级原则</a></li>
+<li><a href="#1">1. 文档全景图</a></li>
+<li><a href="#2-p0">2. 必须有（P0）— 开发开始前/开始时</a><ul>
+<li><a href="#21-adrdocs01_architectureadr">2.1 ADR（架构决策记录）docs/01_architecture/adr/</a></li>
+<li><a href="#22-docs03_datadata_dictionarymd">2.2 数据字典 docs/03_data/DATA_DICTIONARY.md ⭐</a></li>
+<li><a href="#23-docs03_datadata_quality_rulesmd">2.3 数据校验规则 docs/03_data/DATA_QUALITY_RULES.md</a></li>
+<li><a href="#24-a-docs04_domainmarket_rulesmd">2.4 A股市场规则速查 docs/04_domain/MARKET_RULES.md ⭐</a></li>
+<li><a href="#25-docs04_domainfactor_bookmd">2.5 因子说明书 docs/04_domain/FACTOR_BOOK.md ⭐</a></li>
+<li><a href="#26-docs04_domainstrategy_bookmd">2.6 策略说明书 docs/04_domain/STRATEGY_BOOK.md ⭐</a></li>
+<li><a href="#27-docs02_api">2.7 接口契约文档 docs/02_api/</a></li>
+<li><a href="#28-docs05_dev">2.8 代码与目录规范 docs/05_dev/</a></li>
+<li><a href="#29-docs06_testtest_strategymd">2.9 测试策略 docs/06_test/TEST_STRATEGY.md</a></li>
+<li><a href="#210-docs06_testbacktest_validationmd">2.10 回测验证清单 docs/06_test/BACKTEST_VALIDATION.md ⭐</a></li>
+<li><a href="#211-docs07_opsconfig_referencemd">2.11 配置项详表 docs/07_ops/CONFIG_REFERENCE.md</a></li>
+<li><a href="#212-readme-changelog-docs08_userreadmemd-docs09_processchangelogmd">2.12 README + CHANGELOG docs/08_user/README.md + docs/09_process/CHANGELOG.md</a></li>
+<li><a href="#213-docs09_processbacktest_report_templatemd">2.13 回测报告模板 docs/09_process/BACKTEST_REPORT_TEMPLATE.md ⭐</a></li>
+<li><a href="#214-docs09_processinvestment_journal_templatemd">2.14 投资复盘模板 docs/09_process/INVESTMENT_JOURNAL_TEMPLATE.md ⭐</a></li>
+</ul>
+</li>
+<li><a href="#3-p1-v10">3. 应该有（P1）— v1.0 发布前补齐</a><ul>
+<li><a href="#31-docs01_architecturemodule-design">3.1 模块详细设计 docs/01_architecture/module-design/</a></li>
+<li><a href="#32-docs03_datadata_lineagemd">3.2 数据血缘 docs/03_data/DATA_LINEAGE.md</a></li>
+<li><a href="#33-docs00_overviewroadmapmd">3.3 路线图 docs/00_overview/ROADMAP.md</a></li>
+<li><a href="#34-docs07_opsdeploymentmd">3.4 部署手册 docs/07_ops/DEPLOYMENT.md</a></li>
+<li><a href="#35-docs07_opstroubleshootingmd">3.5 故障排查手册 docs/07_ops/TROUBLESHOOTING.md</a></li>
+<li><a href="#36-docs07_opsbackup_recoverymd">3.6 备份与恢复 docs/07_ops/BACKUP_RECOVERY.md</a></li>
+<li><a href="#37-cli-dashboard">3.7 CLI / Dashboard 使用指南</a></li>
+<li><a href="#38-fixtures-docs06_testtest_data_fixturesmd">3.8 测试数据 fixtures docs/06_test/TEST_DATA_FIXTURES.md</a></li>
+<li><a href="#39">3.9 类型注解与依赖政策</a></li>
+<li><a href="#310-docs04_domainglossarymd">3.10 术语表 docs/04_domain/GLOSSARY.md</a></li>
+</ul>
+</li>
+<li><a href="#4-p2">4. 可选（P2）— 规模或场景需要时再做</a></li>
+<li><a href="#5">5. 文档产出顺序建议</a></li>
+<li><a href="#6">6. 文档维护原则</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>

@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADR 0004 — 因子统一沉淀为每日截面宽表 · stock-analysis docs</title>
+<title>ADR 0004 — 因子统一沉淀为每日截面宽表 · stock-analysis 文档</title>
 <link rel="stylesheet" href="../../_assets/style.css">
+
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>📚 stock-analysis</h2>
     <a href="../../index.html">🏠 首页</a>
-    <div class="group">
-<div class="group-name">📑 顶层</div>
+    <div class="group"><div class="group-name">📑 顶层</div>
 <a href="../../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
 <a href="../../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
 </div>
-<div class="group">
-<div class="group-name">📋 总览</div>
+<div class="group"><div class="group-name">📋 总览</div>
 <a href="../../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
 </div>
-<div class="group">
-<div class="group-name">🏛️ 架构</div>
+<div class="group"><div class="group-name">🏛️ 架构</div>
 <a href="../../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
 <a href="../../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
 <a href="../../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
@@ -29,64 +27,59 @@
 <a href="../../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
 <a href="../../01_architecture/adr/README.html">架构决策记录（ADR）</a>
 </div>
-<div class="group">
-<div class="group-name">🔌 API 契约</div>
+<div class="group"><div class="group-name">🔌 API 契约</div>
 <a href="../../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
 <a href="../../02_api/data-loader-api.html">Data Loader API 接口契约</a>
 <a href="../../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
 <a href="../../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
 </div>
-<div class="group">
-<div class="group-name">💾 数据规范</div>
+<div class="group"><div class="group-name">💾 数据规范</div>
 <a href="../../03_data/DATA_DICTIONARY.html">数据字典</a>
 <a href="../../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
 <a href="../../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
 </div>
-<div class="group">
-<div class="group-name">📈 A股领域</div>
+<div class="group"><div class="group-name">📈 A股领域</div>
 <a href="../../04_domain/FACTOR_BOOK.html">因子说明书</a>
 <a href="../../04_domain/MARKET_RULES.html">A股市场规则速查</a>
 <a href="../../04_domain/STRATEGY_BOOK.html">策略说明书</a>
 </div>
-<div class="group">
-<div class="group-name">🛠️ 开发规范</div>
+<div class="group"><div class="group-name">🛠️ 开发规范</div>
 <a href="../../05_dev/CODING_STYLE.html">代码规范</a>
 <a href="../../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
 <a href="../../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
 </div>
-<div class="group">
-<div class="group-name">🧪 测试与回测</div>
+<div class="group"><div class="group-name">🧪 测试与回测</div>
 <a href="../../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
 <a href="../../06_test/TEST_STRATEGY.html">测试策略</a>
 </div>
-<div class="group">
-<div class="group-name">⚙️ 运维</div>
+<div class="group"><div class="group-name">⚙️ 运维</div>
 <a href="../../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
 </div>
-<div class="group">
-<div class="group-name">📔 流程模板</div>
+<div class="group"><div class="group-name">📔 流程模板</div>
 <a href="../../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
 <a href="../../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
 <a href="../../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
 <a href="../../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
 </div>
   </aside>
-  <main class="main">
-    <div class="breadcrumb"><a href="../../index.html">docs</a> / <a href="../../01_architecture/index.html">01_architecture</a> / <a href="../../01_architecture/adr/index.html">adr</a> / 0004-factor-wide-table.html</div>
+  <main class="main ">
+    <div class="breadcrumb"><a href="../../index.html">docs</a> <span style="color:var(--fg-soft)">›</span> 01_architecture <span style="color:var(--fg-soft)">›</span> adr <span style="color:var(--fg-soft)">›</span> 0004-factor-wide-table.html</div>
+    <div class="meta-row"><span class="badge info">📄 01_architecture/adr/0004-factor-wide-table.md</span><span class="badge">⏱ 约 2 分钟</span><span class="badge">📏 683 字</span></div>
+    <div class="tldr"><div class="tldr-label">TL;DR</div><p class="tldr-text">- **状态**：Accepted - **日期**：2026-05-09 - **决策者**：项目作者</p></div>
     <article class="content">
-<h1 id="adr-0004">ADR 0004 — 因子统一沉淀为每日截面宽表<a class="headerlink" href="#adr-0004" title="Permanent link">#</a></h1>
+<h1 id="adr-0004">ADR 0004 — 因子统一沉淀为每日截面宽表<a class="headerlink" href="#adr-0004" title="Permanent link">¶</a></h1>
 <ul>
 <li><strong>状态</strong>：Accepted</li>
 <li><strong>日期</strong>：2026-05-09</li>
 <li><strong>决策者</strong>：项目作者</li>
 </ul>
-<h2 id="_1">背景<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<h2 id="_1">背景<a class="headerlink" href="#_1" title="Permanent link">¶</a></h2>
 <p>策略消费的是"因子"（指标特征）。因子可以两种组织方式：<strong>按需计算</strong>（策略运行时即时计算所需因子）或 <strong>预先沉淀</strong>（收盘后批量计算所有因子，落表，策略只读不算）。两种方式对架构、性能、可解释性、回测一致性影响重大。</p>
-<h2 id="_2">选项<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<h2 id="_2">选项<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
 <p><strong>选项 A — 按需计算</strong>：策略代码内嵌因子计算逻辑，每次运行都现算。优点是灵活；缺点是同一因子在多策略中重复计算、回测速度慢、不同策略的因子定义可能漂移、难以横向对比。</p>
 <p><strong>选项 B — 预先沉淀截面宽表</strong>：每日收盘后批量计算所有因子，落到 <code>factors_daily.parquet</code>，每行一只股票一天，每列一个因子。策略只读不算。</p>
 <p><strong>选项 C — 长表（窄表）</strong>：每行 <code>(date, code, factor_name, value)</code> 三元组。</p>
-<h2 id="_3">决定<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<h2 id="_3">决定<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
 <p>选 <strong>B：每日截面宽表</strong>。</p>
 <p>理由：
 - 策略调用接口统一为"读今日截面 + 历史 N 日切片"，简化策略代码
@@ -95,7 +88,7 @@
 - 回测时全量加载因子表后向量化运算，性能远超按需计算
 - 宽表的列存格式与 DuckDB/Parquet 完美匹配</p>
 <p>不选 C 的理由：长表查询时还要 pivot，性能损耗与编程便利性都不如宽表。</p>
-<h2 id="_4">后果<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<h2 id="_4">后果<a class="headerlink" href="#_4" title="Permanent link">¶</a></h2>
 <p><strong>好处</strong>：
 - 策略代码大幅简化（只关心"用哪些因子触发什么动作"）
 - 回测时可以"一次加载、多策略复用"
@@ -116,6 +109,53 @@
 - 需要支持用户自定义因子的实时计算（场景变化）</p>
     </article>
   </main>
+  <aside class="toc-rail"><h3>📑 本页目录</h3><div class="toc">
+<ul>
+<li><a href="#_1">背景</a></li>
+<li><a href="#_2">选项</a></li>
+<li><a href="#_3">决定</a></li>
+<li><a href="#_4">后果</a></li>
+</ul>
 </div>
+</aside>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'default', securityLevel: 'loose' });
+</script>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const block = btn.parentElement.querySelector('pre');
+    if (!block) return;
+    const text = block.innerText.replace(/¶$/m, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1200);
+    });
+  });
+});
+// 浮动 TOC 跟随滚动高亮
+const tocLinks = document.querySelectorAll('.toc-rail a[href^="#"]');
+const tocTargets = Array.from(tocLinks).map(a => document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));
+function onScroll() {
+  let active = -1;
+  for (let i = 0; i < tocTargets.length; i++) {
+    const t = tocTargets[i];
+    if (!t) continue;
+    const r = t.getBoundingClientRect();
+    if (r.top <= 100) active = i;
+  }
+  tocLinks.forEach((a, i) => a.style.fontWeight = (i === active) ? '600' : '400');
+  tocLinks.forEach((a, i) => a.style.color = (i === active) ? 'var(--link)' : '');
+}
+document.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
 </body>
 </html>
