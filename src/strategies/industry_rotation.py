@@ -48,14 +48,13 @@ class IndustryRotation(Strategy):
 
         # 计算每只股票的动量
         rows: list[dict[str, object]] = []
+        mw = self.params.momentum_window
         for code, group in panel.groupby("code", sort=False):
-            sub = group.sort_values("date")
-            if len(sub) < self.params.momentum_window + 1:
+            if len(group) < mw + 1:
                 continue
-            momentum = (
-                sub["close"].iloc[-1] / sub["close"].iloc[-self.params.momentum_window - 1] - 1
-            )
-            rows.append({"code": code, "momentum": float(momentum)})
+            close = group["close"].to_numpy()
+            momentum = float(close[-1] / close[-mw - 1] - 1)
+            rows.append({"code": code, "momentum": momentum})
 
         if not rows:
             return self._empty(as_of)
@@ -100,19 +99,24 @@ class IndustryRotation(Strategy):
             f"{r['momentum']:.1%}（{r['window']}日）"
         )
 
-    def _industry_map(self, codes: list[str]) -> dict[str, str]:
-        try:
+    _industry_cache: dict[str, str] | None = None
 
+    def _industry_map(self, codes: list[str]) -> dict[str, str]:
+        if self._industry_cache is not None:
+            return self._industry_cache
+        try:
             path = self.loader.paths.processed / "stock_basic.parquet"
             if not path.exists():
-                return {}
+                self._industry_cache = {}
+                return self._industry_cache
             df = pd.read_parquet(path, columns=["code", "industry_l1"])
-            df = df[df["code"].isin(codes)]
-            return {
+            self._industry_cache = {
                 str(r["code"]): str(r.get("industry_l1") or "_all") for _, r in df.iterrows()
             }
+            return self._industry_cache
         except Exception:  # pragma: no cover - 数据缺失时降级
-            return {}
+            self._industry_cache = {}
+            return self._industry_cache
 
     def _empty(self, as_of: date) -> SignalSet:
         return SignalSet(

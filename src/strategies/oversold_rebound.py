@@ -42,10 +42,9 @@ class OversoldRebound(Strategy):
         panel["date"] = pd.to_datetime(panel["date"]).dt.date
 
         for code, group in panel.groupby("code", sort=False):
-            sub = group.sort_values("date")
-            if len(sub) < self.params.drawdown_window:
+            if len(group) < self.params.drawdown_window:
                 continue
-            close = sub["close"].astype(float).reset_index(drop=True)
+            close = group["close"]
             rsi_val = t.rsi(close, self.params.rsi_window).iloc[-1]
             dd = r.max_drawdown(close, self.params.drawdown_window).iloc[-1]
             if pd.isna(rsi_val) or pd.isna(dd):

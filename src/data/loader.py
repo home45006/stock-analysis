@@ -43,6 +43,9 @@ class Loader:
     def __init__(self, paths: DataPathsConfig | None = None) -> None:
         self.paths = paths or get_settings().data
         self._con: duckdb.DuckDBPyConnection | None = None
+        # 内存缓存：key=(frozenset(codes), adjust) -> 全量 DataFrame
+        # 回测里反复用相同 codes 不同窗口调 get_kline 时，命中后只切片
+        self._kline_full_cache: dict[tuple[frozenset[str], str], pd.DataFrame] = {}
 
     # ---------------------------------------------------------------
     # DuckDB lifecycle
@@ -124,44 +127,67 @@ class Loader:
         if s > e:
             raise ValueError(f"start ({s}) > end ({e})")
         codes_list = _coerce_codes(codes)
+        codes_key = frozenset(codes_list)
+        cache_key = (codes_key, adjust)
 
-        glob = str(self.paths.processed / "kline_daily_qfq" / "date=*" / "data.parquet")
-        from glob import glob as fglob
-
-        files = fglob(glob)
-        if not files:
-            return pd.DataFrame(
-                columns=[
-                    "date",
-                    "code",
-                    "open",
-                    "high",
-                    "low",
-                    "close",
-                    "volume",
-                    "amount",
-                    "turnover",
-                    "pct_change",
-                    "is_trading",
-                ]
+        # 命中内存缓存：直接二分切片，不再走 DuckDB
+        full = self._kline_full_cache.get(cache_key)
+        if full is None:
+            glob_path = str(
+                self.paths.processed / "kline_daily_qfq" / "date=*" / "data.parquet"
             )
+            from glob import glob as fglob
 
-        try:
-            df = self.con.execute(
-                """
-                SELECT * FROM read_parquet(?, union_by_name=true)
-                WHERE date BETWEEN ? AND ? AND code IN (SELECT UNNEST(?))
-                ORDER BY date, code
-                """,
-                [files, s, e, codes_list],
-            ).fetchdf()
-        except duckdb.Error as exc:
-            raise LoaderError(f"get_kline failed: {exc}") from exc
+            files = fglob(glob_path)
+            if not files:
+                return pd.DataFrame(
+                    columns=[
+                        "date",
+                        "code",
+                        "open",
+                        "high",
+                        "low",
+                        "close",
+                        "volume",
+                        "amount",
+                        "turnover",
+                        "pct_change",
+                        "is_trading",
+                    ]
+                )
 
+            try:
+                full = self.con.execute(
+                    """
+                    SELECT * FROM read_parquet(?, union_by_name=true)
+                    WHERE code IN (SELECT UNNEST(?))
+                    ORDER BY date, code
+                    """,
+                    [files, codes_list],
+                ).fetchdf()
+            except duckdb.Error as exc:
+                raise LoaderError(f"get_kline failed: {exc}") from exc
+
+            # 把 date 列提前转成 datetime64[ns]，方便后续向量化切片
+            if not full.empty:
+                full["date"] = pd.to_datetime(full["date"])
+            self._kline_full_cache[cache_key] = full
+
+        if full.empty:
+            return full.copy()
+
+        s_ts = pd.Timestamp(s)
+        e_ts = pd.Timestamp(e)
+        mask = (full["date"] >= s_ts) & (full["date"] <= e_ts)
+        df = full.loc[mask].reset_index(drop=True)
         if fields:
             keep = [c for c in fields if c in df.columns]
             df = df.loc[:, keep]
         return df
+
+    def clear_cache(self) -> None:
+        """清空 Loader 的内存缓存。"""
+        self._kline_full_cache.clear()
 
     def get_universe(
         self,

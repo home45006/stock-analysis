@@ -41,10 +41,9 @@ class MACDMomentum(Strategy):
         panel["date"] = pd.to_datetime(panel["date"]).dt.date
 
         for code, group in panel.groupby("code", sort=False):
-            sub = group.sort_values("date")
-            if len(sub) < self.params.slow + self.params.signal_period:
+            if len(group) < self.params.slow + self.params.signal_period:
                 continue
-            close = sub["close"].astype(float).reset_index(drop=True)
+            close = group["close"]
             macd_df = t.macd(
                 close,
                 fast=self.params.fast,

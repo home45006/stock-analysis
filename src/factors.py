@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 import pandas as pd
 from loguru import logger
@@ -173,8 +173,11 @@ def compute_factors(
         out = pd.DataFrame(cols)
         out_frames.append(out)
     out = pd.concat(out_frames, ignore_index=True)
+    # 把 date 列统一转 datetime.date，避免 Timestamp/date 比较失败
+    out["date"] = pd.to_datetime(out["date"]).dt.date
     if as_of is not None:
-        out = out[out["date"] == as_of]
+        as_of_d = as_of.date() if isinstance(as_of, datetime) else as_of
+        out = out[out["date"] == as_of_d]
     return out.sort_values(["date", "code"]).reset_index(drop=True)
 
 
