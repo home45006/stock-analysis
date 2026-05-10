@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档首页 · stock-analysis docs</title>
+<link rel="stylesheet" href="_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="index.html" class="active">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="05_dev/CODING_STYLE.html">代码规范</a>
+<a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb">docs</div>
+    <article class="content">
+<h1>📚 stock-analysis 文档</h1>
+<p>本站由 <code>scripts/build_docs_html.py</code> 自动从 <code>docs/</code> 渲染。源文件：<code>docs/*.md</code>。</p>
+<h2>📑 顶层</h2><ul>
+<li><a href="ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a></li>
+<li><a href="DOCUMENTATION_PLAN.html">项目文档体系规划</a></li>
+</ul>
+<h2>总览</h2><ul>
+<li><a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a> <code>00_overview/DEVELOPMENT_PLAN.html</code></li>
+</ul>
+<h2>架构</h2><ul>
+<li><a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a> <code>01_architecture/adr/0001-storage-duckdb.html</code></li>
+<li><a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a> <code>01_architecture/adr/0002-backtest-vectorbt.html</code></li>
+<li><a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a> <code>01_architecture/adr/0003-data-source-akshare.html</code></li>
+<li><a href="01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a> <code>01_architecture/adr/0004-factor-wide-table.html</code></li>
+<li><a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a> <code>01_architecture/adr/0005-single-machine-deploy.html</code></li>
+<li><a href="01_architecture/adr/README.html">架构决策记录（ADR）</a> <code>01_architecture/adr/README.html</code></li>
+</ul>
+<h2>API 契约</h2><ul>
+<li><a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a> <code>02_api/backtest-api.html</code></li>
+<li><a href="02_api/data-loader-api.html">Data Loader API 接口契约</a> <code>02_api/data-loader-api.html</code></li>
+<li><a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a> <code>02_api/signal-schema.html</code></li>
+<li><a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a> <code>02_api/strategy-base-api.html</code></li>
+</ul>
+<h2>数据规范</h2><ul>
+<li><a href="03_data/DATA_DICTIONARY.html">数据字典</a> <code>03_data/DATA_DICTIONARY.html</code></li>
+<li><a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a> <code>03_data/DATA_QUALITY_RULES.html</code></li>
+<li><a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a> <code>03_data/SCHEMAS/README.html</code></li>
+</ul>
+<h2>A股领域</h2><ul>
+<li><a href="04_domain/FACTOR_BOOK.html">因子说明书</a> <code>04_domain/FACTOR_BOOK.html</code></li>
+<li><a href="04_domain/MARKET_RULES.html">A股市场规则速查</a> <code>04_domain/MARKET_RULES.html</code></li>
+<li><a href="04_domain/STRATEGY_BOOK.html">策略说明书</a> <code>04_domain/STRATEGY_BOOK.html</code></li>
+</ul>
+<h2>开发规范</h2><ul>
+<li><a href="05_dev/CODING_STYLE.html">代码规范</a> <code>05_dev/CODING_STYLE.html</code></li>
+<li><a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a> <code>05_dev/GIT_WORKFLOW.html</code></li>
+<li><a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a> <code>05_dev/PROJECT_STRUCTURE.html</code></li>
+</ul>
+<h2>测试与回测</h2><ul>
+<li><a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a> <code>06_test/BACKTEST_VALIDATION.html</code></li>
+<li><a href="06_test/TEST_STRATEGY.html">测试策略</a> <code>06_test/TEST_STRATEGY.html</code></li>
+</ul>
+<h2>运维</h2><ul>
+<li><a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a> <code>07_ops/CONFIG_REFERENCE.html</code></li>
+</ul>
+<h2>流程模板</h2><ul>
+<li><a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a> <code>09_process/BACKTEST_REPORT_TEMPLATE.html</code></li>
+<li><a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a> <code>09_process/E2E_DEMO_REPORT.html</code></li>
+<li><a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a> <code>09_process/INVESTMENT_JOURNAL_TEMPLATE.html</code></li>
+<li><a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a> <code>09_process/STRATEGY_COMPARISON_DEMO.html</code></li>
+</ul>
+    </article>
+  </main>
+</div>
+</body>
+</html>

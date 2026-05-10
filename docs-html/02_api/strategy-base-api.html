@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy 基类 API 接口契约 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html" class="active">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../02_api/index.html">02_api</a> / strategy-base-api.html</div>
+    <article class="content">
+<h1 id="strategy-api">Strategy 基类 API 接口契约<a class="headerlink" href="#strategy-api" title="Permanent link">#</a></h1>
+<blockquote>
+<p>所有策略实现的统一抽象。新增策略只需继承基类、实现三个方法，即可被 Screener 自动发现与调度。</p>
+</blockquote>
+<p>模块路径：<code>src/strategies/base.py</code></p>
+<hr>
+<h2 id="_1">基类定义<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Strategy</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;策略抽象基类&quot;&quot;&quot;</span>
+
+    <span class="c1"># 子类必须覆写</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>           <span class="c1"># 策略唯一标识（snake_case）</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;0.1.0&quot;</span>   <span class="c1"># 策略版本（参数变化时升 patch，逻辑变化升 minor）</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>    <span class="c1"># 一句话描述</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_schema</span><span class="p">()(</span><span class="o">**</span><span class="p">(</span><span class="n">params</span> <span class="ow">or</span> <span class="p">{}))</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">config_schema</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">BaseModel</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;返回策略参数的 pydantic schema 类&quot;&quot;&quot;</span>
+        <span class="o">...</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_signals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">as_of</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;SignalSet&quot;</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;生成 as_of 日的信号集合&quot;&quot;&quot;</span>
+        <span class="o">...</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signal</span><span class="p">:</span> <span class="s2">&quot;Signal&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;用一句中文解释 signal 为什么触发&quot;&quot;&quot;</span>
+        <span class="o">...</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_2">子类约束<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<h3 id="1">1. 命名<a class="headerlink" href="#1" title="Permanent link">#</a></h3>
+<ul>
+<li><code>name</code> 全局唯一，snake_case，长度 ≤ 30</li>
+<li>文件名与 <code>name</code> 一致：<code>src/strategies/{name}.py</code></li>
+<li>类名 PascalCase，如 <code>TrendMA</code>, <code>MACDMomentum</code></li>
+</ul>
+<h3 id="2">2. 配置<a class="headerlink" href="#2" title="Permanent link">#</a></h3>
+<p>参数必须用 pydantic 模型定义，提供默认值与字段说明：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TrendMAParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">short_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;短均线窗口&quot;</span><span class="p">)</span>
+    <span class="n">long_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;长均线窗口&quot;</span><span class="p">)</span>
+    <span class="n">vol_filter</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;量能放大倍数阈值&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="3">3. 数据访问<a class="headerlink" href="#3" title="Permanent link">#</a></h3>
+<p>策略代码<strong>只能</strong>通过 <code>loader</code> 访问数据，禁止直接读 Parquet、禁止直接 import akshare。</p>
+<h3 id="4">4. 无未来函数<a class="headerlink" href="#4" title="Permanent link">#</a></h3>
+<p><code>generate_signals(as_of)</code> 中所有计算只能用 <code>as_of</code> 及之前的数据。如果使用滚动窗口，确保窗口完全在 <code>as_of</code> 之前。</p>
+<hr>
+<h2 id="signalset-signal">SignalSet 与 Signal<a class="headerlink" href="#signalset-signal" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Signal</span><span class="p">:</span>
+    <span class="n">code</span><span class="p">:</span> <span class="nb">str</span>                            <span class="c1"># 股票代码 6 位</span>
+    <span class="n">action</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">&#39;buy&#39;</span><span class="p">,</span> <span class="s1">&#39;sell&#39;</span><span class="p">,</span> <span class="s1">&#39;hold&#39;</span><span class="p">]</span>
+    <span class="n">score</span><span class="p">:</span> <span class="nb">float</span>                         <span class="c1"># 0–100，越高越强</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>               <span class="c1"># 触发原因结构化记录</span>
+    <span class="n">generated_at</span><span class="p">:</span> <span class="n">datetime</span>               <span class="c1"># 信号生成时间</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SignalSet</span><span class="p">:</span>
+    <span class="n">strategy_name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">strategy_version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">as_of</span><span class="p">:</span> <span class="n">date</span>
+    <span class="n">signals</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Signal</span><span class="p">]</span>
+    <span class="n">params_hash</span><span class="p">:</span> <span class="nb">str</span>                     <span class="c1"># 参数指纹，用于追溯</span>
+</code></pre></div>
+
+<p>详细字段定义见 <a href="signal-schema.html"><code>signal-schema.md</code></a>。</p>
+<hr>
+<h2 id="_3">完整示例<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># src/strategies/trend_ma.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.strategies.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Strategy</span><span class="p">,</span> <span class="n">Signal</span><span class="p">,</span> <span class="n">SignalSet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">loader</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TrendMAParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">short_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+    <span class="n">long_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">250</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TrendMA</span><span class="p">(</span><span class="n">Strategy</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;trend_ma&quot;</span>
+    <span class="n">version</span> <span class="o">=</span> <span class="s2">&quot;0.1.0&quot;</span>
+    <span class="n">description</span> <span class="o">=</span> <span class="s2">&quot;短均线上穿长均线 + 量能放大&quot;</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">config_schema</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">TrendMAParams</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate_signals</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">as_of</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalSet</span><span class="p">:</span>
+        <span class="n">factors</span> <span class="o">=</span> <span class="n">loader</span><span class="o">.</span><span class="n">get_factors</span><span class="p">(</span>
+            <span class="n">date</span><span class="o">=</span><span class="n">as_of</span><span class="p">,</span>
+            <span class="n">factor_names</span><span class="o">=</span><span class="p">[</span>
+                <span class="sa">f</span><span class="s2">&quot;tech_ma</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">short_window</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">&quot;tech_ma</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">long_window</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;tech_volume_ratio_5d&quot;</span><span class="p">,</span>
+            <span class="p">],</span>
+        <span class="p">)</span>
+        <span class="c1"># 选股逻辑：短均线 &gt; 长均线 且 量比 &gt; 1.5</span>
+        <span class="c1"># ...省略...</span>
+        <span class="k">return</span> <span class="n">SignalSet</span><span class="p">(</span>
+            <span class="n">strategy_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">strategy_version</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+            <span class="n">as_of</span><span class="o">=</span><span class="n">as_of</span><span class="p">,</span>
+            <span class="n">signals</span><span class="o">=</span><span class="n">signals</span><span class="p">,</span>
+            <span class="n">params_hash</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_params_hash</span><span class="p">(),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signal</span><span class="p">:</span> <span class="n">Signal</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">signal</span><span class="o">.</span><span class="n">reason</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">signal</span><span class="o">.</span><span class="n">code</span><span class="si">}</span><span class="s2">: MA</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">short_window</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;ma_short&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;上穿 MA</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">long_window</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;ma_long&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">，&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;5日量比 </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;vol_ratio&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_4">策略注册与发现<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>策略通过文件存在自动发现，不需要手动注册：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># src/strategies/__init__.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.strategies.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Strategy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pkgutil</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">discover_strategies</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Strategy</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;扫描 strategies 包，发现所有 Strategy 子类&quot;&quot;&quot;</span>
+    <span class="c1"># ...实现略...</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_5">测试要求<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<p>每个策略至少包含三类测试：</p>
+<ol>
+<li><strong>逻辑测试</strong>：构造已知输入，验证信号生成正确</li>
+<li><strong>无未来函数测试</strong>：用 <code>as_of</code> 之前的数据计算的因子，与 <code>as_of</code> 当日因子值完全一致</li>
+<li><strong>回归测试</strong>：固定输入下，输出与历史快照一致</li>
+</ol>
+<hr>
+<h2 id="_6">版本兼容<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
+<p><code>Strategy</code> 基类签名变化需要全项目同步升级（major 版本）。新增可选方法（带默认实现）属于 minor。子类自身的 <code>version</code> 字段独立管理。</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

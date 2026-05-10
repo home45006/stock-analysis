@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据 Schema 定义 · stock-analysis docs</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../../03_data/SCHEMAS/README.html" class="active">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../../index.html">docs</a> / <a href="../../03_data/index.html">03_data</a> / <a href="../../03_data/SCHEMAS/index.html">SCHEMAS</a> / README.html</div>
+    <article class="content">
+<h1 id="schema">数据 Schema 定义<a class="headerlink" href="#schema" title="Permanent link">#</a></h1>
+<blockquote>
+<p>各表的物理 schema 定义、示例数据、Parquet 列类型映射。代码中使用 pyarrow schema 强制约束。</p>
+</blockquote>
+<hr>
+<h2 id="_1">文件清单<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<p>每个表一份独立文档：</p>
+<table>
+<thead>
+<tr>
+<th>Schema 文件</th>
+<th>对应表</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="kline_daily.html">kline_daily.md</a></td>
+<td>kline_daily_qfq / kline_daily_raw</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="stock_basic.html">stock_basic.md</a></td>
+<td>stock_basic</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="financial.html">financial.md</a></td>
+<td>financial_report</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="factors_daily.html">factors_daily.md</a></td>
+<td>factors_daily</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="signals.html">signals.md</a></td>
+<td>signals</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="north_money.html">north_money.md</a></td>
+<td>north_money</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="dragon_tiger.html">dragon_tiger.md</a></td>
+<td>dragon_tiger</td>
+<td>待补</td>
+</tr>
+<tr>
+<td><a href="calendar.html">calendar.md</a></td>
+<td>calendar</td>
+<td>待补</td>
+</tr>
+</tbody>
+</table>
+<p>字段定义已经在 <a href="../DATA_DICTIONARY.html"><code>../DATA_DICTIONARY.md</code></a>。本目录的 schema 文档补充：</p>
+<ul>
+<li>pyarrow schema 代码定义</li>
+<li>Parquet 文件物理布局（分区策略、压缩）</li>
+<li>示例数据（前 5 行）</li>
+<li>索引/排序约定</li>
+</ul>
+<hr>
+<h2 id="pyarrow-schema">pyarrow schema 模板<a class="headerlink" href="#pyarrow-schema" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pa</span>
+
+<span class="n">KLINE_DAILY_SCHEMA</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">schema</span><span class="p">([</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;date&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">date32</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;code&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">string</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;open&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;high&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;low&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;close&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;volume&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">int64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;amount&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;turnover&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;pct_change&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">float64</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">pa</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">&quot;is_trading&quot;</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">int8</span><span class="p">(),</span> <span class="n">nullable</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+<span class="p">])</span>
+</code></pre></div>
+
+<p>所有 schema 集中在 <code>src/data/schemas.py</code>，写入前调用 <code>df = df.astype(schema_to_dtypes(SCHEMA))</code> 强制类型一致。</p>
+<hr>
+<h2 id="parquet">Parquet 物理约定<a class="headerlink" href="#parquet" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>压缩</strong>：默认 <code>snappy</code>（速度+压缩比平衡）</li>
+<li><strong>行组大小</strong>：100,000 行</li>
+<li><strong>分区</strong>：大表按 <code>date</code> 分区，路径形如 <code>kline_daily_qfq/year=2026/month=05/data.parquet</code></li>
+<li><strong>统计信息</strong>：写入时启用列统计（min/max/null count），加速 DuckDB 谓词下推</li>
+</ul>
+<hr>
+<blockquote>
+<p>本目录的具体 schema 文件在 v0.1.0 数据底座阶段同步产出。</p>
+</blockquote>
+    </article>
+  </main>
+</div>
+</body>
+</html>

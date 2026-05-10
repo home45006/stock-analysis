@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略说明书 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html" class="active">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../04_domain/index.html">04_domain</a> / STRATEGY_BOOK.html</div>
+    <article class="content">
+<h1 id="_1">策略说明书<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>项目所有策略的权威说明。每条策略包含逻辑、参数、适用场景、历史表现、失效情境。开盘前看一眼心里有底，事后复盘有依据。</p>
+</blockquote>
+<hr>
+<h2 id="_2">通用模板<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p>每条策略按下述模板说明：</p>
+<div class="highlight"><pre><span></span><code>### {strategy_name}
+
+- **类别**：趋势 / 反转 / 动量 / 轮动 / 套利
+- **基本逻辑**：1-2 句话说清&quot;用什么因子触发什么动作&quot;
+- **入场条件**：用因子表达
+- **出场条件**：止盈、止损、时间止损、信号反转
+- **仓位**：等权 / 按分数加权 / 凯利仓位
+- **适用市场环境**：牛 / 熊 / 震荡 / 全市场
+- **历史回测概览**：年化、最大回撤、夏普、胜率（链接到完整报告）
+- **已知失效情境**：什么时候不要用
+- **风险提示**：最大单笔亏损可能多大
+- **配置文件**：参数 yaml 路径
+- **实现位置**：源码路径
+</code></pre></div>
+
+<hr>
+<h1 id="v10">v1.0 内置策略<a class="headerlink" href="#v10" title="Permanent link">#</a></h1>
+<h2 id="1-trend_ma">1. trend_ma — 均线趋势策略<a class="headerlink" href="#1-trend_ma" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>类别</strong>：趋势跟随</li>
+<li><strong>基本逻辑</strong>：短期均线上穿长期均线（多头排列形成）+ 量能放大确认</li>
+<li><strong>入场条件</strong>：</li>
+<li><code>tech_ma{short}</code> 上穿 <code>tech_ma{long}</code> 的当日（金叉）</li>
+<li><code>tech_volume_ratio_5d &gt; vol_filter</code>（默认 1.5）</li>
+<li>不在涨停板</li>
+<li>通过流动性过滤（<code>risk_amount_avg_20d &gt; 5000 万</code>）</li>
+<li><strong>出场条件</strong>：</li>
+<li><code>tech_ma{short}</code> 下穿 <code>tech_ma{long}</code>（死叉）</li>
+<li>或：单笔亏损达到 <code>stop_loss</code>（默认 8%）</li>
+<li>或：浮盈达到 <code>take_profit</code>（默认 25%）</li>
+<li>或：持仓超过 <code>max_holding_days</code>（默认 30 个交易日）</li>
+<li><strong>仓位</strong>：等权，最多同时持仓 10 只</li>
+<li><strong>适用市场环境</strong>：单边上涨或趋势市</li>
+<li><strong>失效情境</strong>：</li>
+<li>震荡市频繁假信号（金叉死叉反复）</li>
+<li>缩量上涨（量能不配合）</li>
+<li>重大利空导致跳空</li>
+<li><strong>历史回测概览</strong>：待 v0.3.0 完成后填入（参考 <code>data/backtest/runs/</code>）</li>
+<li><strong>风险提示</strong>：单笔最大亏损约 8%（受止损约束）；震荡市可能连续止损导致组合回撤 15%-20%</li>
+<li><strong>参数</strong>：</li>
+<li><code>short_window</code>: 5（可调 3-10）</li>
+<li><code>long_window</code>: 20（可调 10-60）</li>
+<li><code>vol_filter</code>: 1.5（可调 1.0-3.0）</li>
+<li><code>stop_loss</code>: 0.08</li>
+<li><code>take_profit</code>: 0.25</li>
+<li><code>max_holding_days</code>: 30</li>
+<li><strong>配置文件</strong>：<code>config/strategies/trend_ma.yaml</code></li>
+<li><strong>实现位置</strong>：<code>src/strategies/trend_ma.py</code></li>
+</ul>
+<hr>
+<h2 id="2-macd_momentum-macd">2. macd_momentum — MACD 动量策略<a class="headerlink" href="#2-macd_momentum-macd" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>类别</strong>：动量</li>
+<li><strong>基本逻辑</strong>：MACD 金叉 + 红柱放大 + 量能配合</li>
+<li><strong>入场条件</strong>：</li>
+<li><code>tech_macd_hist</code> 由负转正（首日为正）</li>
+<li><code>tech_macd_hist</code> 当日值 &gt; 前日值（红柱放大）</li>
+<li><code>tech_volume_ratio_5d &gt; 1.3</code></li>
+<li>通过基础风控过滤</li>
+<li><strong>出场条件</strong>：</li>
+<li><code>tech_macd_hist</code> 转负（MACD 死叉）</li>
+<li>或：止损 8%、止盈 20%</li>
+<li><strong>仓位</strong>：等权</li>
+<li><strong>适用市场环境</strong>：温和上涨、风格切换初期</li>
+<li><strong>失效情境</strong>：连续阴跌后的反弹假信号；横盘整理</li>
+<li><strong>风险提示</strong>：MACD 滞后性较强，常在高位金叉、低位死叉导致追高杀低</li>
+<li><strong>参数</strong>：</li>
+<li><code>fast</code>: 12, <code>slow</code>: 26, <code>signal</code>: 9</li>
+<li><code>vol_filter</code>: 1.3</li>
+<li><code>stop_loss</code>: 0.08</li>
+<li><code>take_profit</code>: 0.20</li>
+<li><strong>配置文件</strong>：<code>config/strategies/macd_momentum.yaml</code></li>
+<li><strong>实现位置</strong>：<code>src/strategies/macd_momentum.py</code></li>
+</ul>
+<hr>
+<h2 id="3-oversold_rebound">3. oversold_rebound — 超跌反弹策略<a class="headerlink" href="#3-oversold_rebound" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>类别</strong>：反转</li>
+<li><strong>基本逻辑</strong>：RSI 超卖 + 基本面过滤 + 不在下降趋势中部</li>
+<li><strong>入场条件</strong>：</li>
+<li><code>tech_rsi6 &lt; 20</code>（极度超卖）</li>
+<li><code>fund_roe_ttm &gt; 0.10</code>（基本面过滤）</li>
+<li><code>fund_pe_pct_ind &lt; 0.50</code>（估值不贵）</li>
+<li>当前价格 &gt; <code>tech_ma120</code>（不在长期下降趋势）</li>
+<li>流动性过滤</li>
+<li><strong>出场条件</strong>：</li>
+<li><code>tech_rsi6 &gt; 50</code>（反弹到中性）</li>
+<li>或：浮盈 15%</li>
+<li>或：持仓超过 10 个交易日</li>
+<li>或：跌破入场低点 5%</li>
+<li><strong>仓位</strong>：等权，最多 5 只（反转风险高，仓位偏低）</li>
+<li><strong>适用市场环境</strong>：恐慌性下跌后的反弹；不适合熊市主跌段</li>
+<li><strong>失效情境</strong>：</li>
+<li>系统性风险（板块/全市场普跌）</li>
+<li>基本面恶化（财报暴雷）</li>
+<li>退市/重整等极端事件</li>
+<li><strong>风险提示</strong>：单笔可能亏 10% 触止损；切忌在下降趋势中部使用</li>
+<li><strong>参数</strong>：</li>
+<li><code>rsi_threshold</code>: 20</li>
+<li><code>roe_min</code>: 0.10</li>
+<li><code>pe_pct_max</code>: 0.50</li>
+<li><code>stop_loss</code>: 0.10</li>
+<li><code>take_profit</code>: 0.15</li>
+<li><strong>配置文件</strong>：<code>config/strategies/oversold_rebound.yaml</code></li>
+<li><strong>实现位置</strong>：<code>src/strategies/oversold_rebound.py</code></li>
+</ul>
+<hr>
+<h2 id="4-industry_rotation">4. industry_rotation — 行业轮动策略<a class="headerlink" href="#4-industry_rotation" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>类别</strong>：轮动</li>
+<li><strong>基本逻辑</strong>：跟踪申万一级行业指数 N 日动量，做多动量最强的 K 个行业的龙头股</li>
+<li><strong>入场条件</strong>：</li>
+<li>计算所有申万一级行业指数过去 20 日收益率</li>
+<li>取 Top 3 行业</li>
+<li>在每个行业内按市值取前 3 大流通市值股</li>
+<li>共持仓 9 只</li>
+<li><strong>再平衡频率</strong>：每周一开盘后再平衡</li>
+<li><strong>出场条件</strong>：</li>
+<li>周度再平衡时不在 Top 3 行业的股票卖出</li>
+<li>单笔止损 10%</li>
+<li><strong>仓位</strong>：等权</li>
+<li><strong>适用市场环境</strong>：板块轮动明显的结构性行情</li>
+<li><strong>失效情境</strong>：</li>
+<li>全市场普涨/普跌（行业差异小）</li>
+<li>极端事件冲击导致行业排名剧烈翻转（追涨杀跌）</li>
+<li><strong>风险提示</strong>：换手率高（约每月 100%-200%），交易成本侵蚀；龙头股集中度高</li>
+<li><strong>参数</strong>：</li>
+<li><code>momentum_window</code>: 20</li>
+<li><code>top_industries</code>: 3</li>
+<li><code>picks_per_industry</code>: 3</li>
+<li><code>rebalance_freq</code>: weekly</li>
+<li><code>stop_loss</code>: 0.10</li>
+<li><strong>配置文件</strong>：<code>config/strategies/industry_rotation.yaml</code></li>
+<li><strong>实现位置</strong>：<code>src/strategies/industry_rotation.py</code></li>
+</ul>
+<hr>
+<h1 id="_3">策略组合（融合）<a class="headerlink" href="#_3" title="Permanent link">#</a></h1>
+<h2 id="_4">综合关注列表生成<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>L5 决策融合层将上述 4 个策略的 SignalSet 聚合，按以下规则输出每日"Top 20 关注列表"：</p>
+<ol>
+<li>收集所有策略当日的 buy 信号</li>
+<li>按 <code>code</code> 聚合，每只股票的 <code>final_score = Σ(weight_i × score_i)</code></li>
+<li>默认权重：<code>trend_ma=0.30, macd_momentum=0.25, oversold_rebound=0.20, industry_rotation=0.25</code></li>
+<li>风控过滤：剔除 ST、停牌、上市不足 60 天、流动性不足、当日涨停</li>
+<li>行业分散：同一申万一级行业最多保留 5 只</li>
+<li>按 <code>final_score</code> 排序，取 Top 20</li>
+</ol>
+<p>权重在 <code>config/strategies/weights.yaml</code> 配置，可通过组合优化反复调整。</p>
+<hr>
+<h1 id="_5">策略治理<a class="headerlink" href="#_5" title="Permanent link">#</a></h1>
+<h2 id="_6">新增策略流程<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
+<ol>
+<li><strong>设计文档</strong>：在本说明书新增条目（先写文档再写代码）</li>
+<li><strong>实现</strong>：继承 <code>Strategy</code> 基类，实现 <code>config_schema</code> / <code>generate_signals</code> / <code>describe</code></li>
+<li><strong>单元测试</strong>：构造已知输入验证信号正确（覆盖正例、负例、边界）</li>
+<li><strong>回测验证</strong>：通过 <code>BACKTEST_VALIDATION.md</code> 全部硬性项；至少 5 年回测数据</li>
+<li><strong>走出样本</strong>：用前 70% 时间调参，后 30% 验证；表现差异 &lt; 30% 才能上线</li>
+<li><strong>纸面跟单</strong>：上线前先纸面跟单 1 个月</li>
+</ol>
+<h2 id="_7">策略下线流程<a class="headerlink" href="#_7" title="Permanent link">#</a></h2>
+<p>策略表现持续不达预期（连续 3 个月跑输基准 5%）时启动评估：</p>
+<ol>
+<li>分析失效原因（市场环境变化？参数过拟合？数据问题？）</li>
+<li>决定调参/暂停/下线</li>
+<li>下线策略保留代码与历史信号；从 <code>config/strategies/weights.yaml</code> 移除即可</li>
+<li>在本文档标注 <code>[Retired since YYYY-MM-DD]</code>，记录下线原因</li>
+</ol>
+<hr>
+<h2 id="_8">修订历史<a class="headerlink" href="#_8" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-09</td>
+<td>v1.0</td>
+<td>初版，4 个 v1.0 内置策略</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+</div>
+</body>
+</html>

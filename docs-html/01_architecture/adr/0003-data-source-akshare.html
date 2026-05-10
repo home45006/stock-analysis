@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR 0003 — 数据源以 AKShare 为主、Tushare 为备 · stock-analysis docs</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../../01_architecture/adr/0003-data-source-akshare.html" class="active">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../../index.html">docs</a> / <a href="../../01_architecture/index.html">01_architecture</a> / <a href="../../01_architecture/adr/index.html">adr</a> / 0003-data-source-akshare.html</div>
+    <article class="content">
+<h1 id="adr-0003-akshare-tushare">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备<a class="headerlink" href="#adr-0003-akshare-tushare" title="Permanent link">#</a></h1>
+<ul>
+<li><strong>状态</strong>：Accepted</li>
+<li><strong>日期</strong>：2026-05-09</li>
+<li><strong>决策者</strong>：项目作者</li>
+</ul>
+<h2 id="_1">背景<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<p>数据源决定了项目能做什么、做得多准确、长期可持续性如何。A股可选数据源较多，价格、稳定性、覆盖范围差异很大。</p>
+<h2 id="_2">选项<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p><strong>选项 A — AKShare</strong>：完全免费、开源、覆盖广（行情/财务/资金/龙虎榜/北向/新闻等）、社区活跃；接口稳定性中等，偶有变更；从公开网站抓取，存在被对方限流或封 IP 的风险。</p>
+<p><strong>选项 B — Tushare Pro</strong>：数据规范、接口稳定、文档好；多数接口需要积分/付费；个人用户需要积累积分才能用全功能。</p>
+<p><strong>选项 C — Wind / iFinD</strong>：最专业、数据最准；价格高（年费数万元）；接口受限于授权范围。</p>
+<p><strong>选项 D — 同花顺/东方财富 API</strong>：公开数据丰富但接口非官方，稳定性靠社区维护。</p>
+<p><strong>选项 E — 多源混合</strong>：用 A 拿大头免费数据，用 B 补关键缺口。</p>
+<h2 id="_3">决定<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<p>选 <strong>E</strong> 的轻量版：<strong>AKShare 为主，Tushare 为备</strong>。</p>
+<p>具体策略：
+- 默认所有数据走 AKShare（免费、覆盖全）
+- <code>Fetcher</code> 抽象层预留 Tushare 实现，当 AKShare 接口失效或某项数据 AKShare 没有时，可一行配置切到 Tushare
+- 不引入 Wind / iFinD（成本不匹配个人项目）</p>
+<h2 id="_4">后果<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p><strong>好处</strong>：
+- 零数据成本启动
+- AKShare 覆盖足以支撑 v1.0 全部需求（行情、财务、资金流、龙虎榜、北向）
+- 抽象层让未来数据源切换或混用零摩擦</p>
+<p><strong>代价</strong>：
+- AKShare 接口变更时需要被动跟进（mitigated by 抽象层 + 测试覆盖）
+- 限流风险需要客户端做令牌桶 + 重试 + 缓存（见 <code>MARKET_RULES.md</code> 的"数据获取礼仪"）
+- 部分长历史数据（如 2000 年前）可能不全</p>
+<p><strong>约束</strong>：
+- 所有数据访问必须经过 <code>Fetcher</code> 抽象层，业务代码不直接 <code>import akshare</code>
+- 数据更新模块必须实现指数退避重试、令牌桶限速、断点续传
+- 数据校验在写入前完成，脏数据进隔离区不污染主库</p>
+<p><strong>重新评估时机</strong>：
+- AKShare 关键接口被官方封停且无替代
+- 需要 Level-2 行情、龙虎榜历史完整数据等付费数据
+- 项目演进到需要分钟级或 tick 级数据</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

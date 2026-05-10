@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置项详表 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html" class="active">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../07_ops/index.html">07_ops</a> / CONFIG_REFERENCE.html</div>
+    <article class="content">
+<h1 id="_1">配置项详表<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>所有 yaml 配置项的字典：路径、类型、默认值、取值范围、说明、示例。无歧义、可复制。</p>
+</blockquote>
+<hr>
+<h2 id="_2">配置加载<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p>所有配置由 <code>src/settings.py</code> 用 pydantic-settings 加载，遵循优先级：</p>
+<div class="highlight"><pre><span></span><code>环境变量（最高） &gt; config/secrets.yaml &gt; config/settings.yaml &gt; 代码默认值
+</code></pre></div>
+
+<p>环境变量命名：<code>STOCK_&lt;嵌套路径大写&gt;</code>，如 <code>STOCK_DATA__ROOT_PATH=/data/stock</code>。</p>
+<hr>
+<h2 id="configsettingsyaml">config/settings.yaml — 全局配置<a class="headerlink" href="#configsettingsyaml" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># === 路径配置 ===</span>
+<span class="nt">data</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">root_path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;./data&quot;</span><span class="w">               </span><span class="c1"># 数据根目录</span>
+<span class="w">  </span><span class="nt">raw_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;raw&quot;</span>
+<span class="w">  </span><span class="nt">processed_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;processed&quot;</span>
+<span class="w">  </span><span class="nt">cache_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;cache&quot;</span>
+<span class="w">  </span><span class="nt">audit_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;audit&quot;</span>
+<span class="w">  </span><span class="nt">quarantine_subpath</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;quarantine&quot;</span>
+
+<span class="c1"># === DuckDB 配置 ===</span>
+<span class="nt">duckdb</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">database_path</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;:memory:&quot;</span><span class="w">         </span><span class="c1"># 默认内存模式，按需切到文件 &quot;./data/main.duckdb&quot;</span>
+<span class="w">  </span><span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span><span class="w">                        </span><span class="c1"># 并发线程数</span>
+<span class="w">  </span><span class="nt">memory_limit</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;4GB&quot;</span>
+
+<span class="c1"># === 数据获取 ===</span>
+<span class="nt">fetcher</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">rate_limit_per_sec</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">             </span><span class="c1"># AKShare 每秒请求上限</span>
+<span class="w">  </span><span class="nt">retry_max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">                      </span><span class="c1"># 失败最大重试次数</span>
+<span class="w">  </span><span class="nt">retry_backoff</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.0</span><span class="w">                </span><span class="c1"># 退避因子</span>
+<span class="w">  </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span><span class="w">                       </span><span class="c1"># 单次请求超时（秒）</span>
+<span class="w">  </span><span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span><span class="w">                   </span><span class="c1"># 批量抓取的批大小</span>
+
+<span class="c1"># === 时区与日历 ===</span>
+<span class="nt">locale</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">timezone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Asia/Shanghai&quot;</span>
+<span class="w">  </span><span class="nt">market</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;A_SHARE&quot;</span>
+
+<span class="c1"># === 日志 ===</span>
+<span class="nt">logging</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">level</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;INFO&quot;</span><span class="w">                     </span><span class="c1"># DEBUG / INFO / WARNING / ERROR</span>
+<span class="w">  </span><span class="nt">rotation</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1</span><span class="nv"> </span><span class="s">day&quot;</span>
+<span class="w">  </span><span class="nt">retention</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;30</span><span class="nv"> </span><span class="s">days&quot;</span>
+<span class="w">  </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;json&quot;</span><span class="w">                    </span><span class="c1"># json / text</span>
+
+<span class="c1"># === 调度 ===</span>
+<span class="nt">scheduler</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">daily_update_time</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;17:00&quot;</span><span class="w">        </span><span class="c1"># 每日数据更新时间</span>
+<span class="w">  </span><span class="nt">signal_generation_time</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;17:30&quot;</span><span class="w">   </span><span class="c1"># 信号生成时间</span>
+
+<span class="c1"># === 通知 ===</span>
+<span class="nt">notify</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">channels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;email&quot;</span><span class="p p-Indicator">]</span><span class="w">               </span><span class="c1"># email / dingtalk</span>
+<span class="w">  </span><span class="nt">on_signal</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                   </span><span class="c1"># 收盘信号生成完成时推送</span>
+<span class="w">  </span><span class="nt">on_error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                    </span><span class="c1"># 任何 ERROR 级日志触发推送</span>
+
+<span class="c1"># === 资金与风控（默认值，可被策略级覆盖）===</span>
+<span class="nt">risk</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">capital_total</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000000</span><span class="w">            </span><span class="c1"># 模拟资金（元）</span>
+<span class="w">  </span><span class="nt">max_positions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span><span class="w">                 </span><span class="c1"># 最多同时持仓数</span>
+<span class="w">  </span><span class="nt">max_single_weight</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.10</span><span class="w">           </span><span class="c1"># 单只持仓上限</span>
+<span class="w">  </span><span class="nt">max_industry_weight</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.30</span><span class="w">         </span><span class="c1"># 单行业持仓上限</span>
+<span class="w">  </span><span class="nt">max_drawdown_stop</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.20</span><span class="w">           </span><span class="c1"># 最大回撤熔断</span>
+<span class="w">  </span><span class="nt">liquidity_min_amount</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50000000</span><span class="w">    </span><span class="c1"># 最低日均成交额（元，5000 万）</span>
+
+<span class="c1"># === 回测默认 ===</span>
+<span class="nt">backtest</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">fee_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.00025</span><span class="w">                 </span><span class="c1"># 佣金率</span>
+<span class="w">  </span><span class="nt">fee_min</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5.0</span><span class="w">                      </span><span class="c1"># 单笔最低佣金</span>
+<span class="w">  </span><span class="nt">stamp_duty</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0005</span><span class="w">                </span><span class="c1"># 印花税（卖出 0.05%）</span>
+<span class="w">  </span><span class="nt">slippage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.001</span><span class="w">                   </span><span class="c1"># 滑点（买卖各 0.1%）</span>
+<span class="w">  </span><span class="nt">benchmark</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;000300.SH&quot;</span>
+<span class="w">  </span><span class="nt">enforce_t_plus_1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">enforce_price_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">enforce_suspension</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">exclude_st</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">exclude_new_listing_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+</code></pre></div>
+
+<hr>
+<h2 id="configsecretsyaml-git">config/secrets.yaml — 凭证（不入 git）<a class="headerlink" href="#configsecretsyaml-git" title="Permanent link">#</a></h2>
+<p>模板文件 <code>config/secrets.example.yaml</code>：</p>
+<div class="highlight"><pre><span></span><code><span class="nt">notify</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">email</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">smtp_host</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;smtp.qq.com&quot;</span>
+<span class="w">    </span><span class="nt">smtp_port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">465</span>
+<span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;your@qq.com&quot;</span>
+<span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;授权码&quot;</span>
+<span class="w">    </span><span class="nt">from_addr</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;your@qq.com&quot;</span>
+<span class="w">    </span><span class="nt">to_addrs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;your@qq.com&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">dingtalk</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">webhook_url</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;https://oapi.dingtalk.com/robot/send?access_token=...&quot;</span>
+<span class="w">    </span><span class="nt">secret</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;SEC...&quot;</span>
+
+<span class="c1"># 备用数据源</span>
+<span class="nt">tushare</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">token</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;...&quot;</span>
+</code></pre></div>
+
+<hr>
+<h2 id="configstrategiesnameyaml">config/strategies/{name}.yaml — 策略配置<a class="headerlink" href="#configstrategiesnameyaml" title="Permanent link">#</a></h2>
+<p>每个策略一份。结构与策略类的 <code>config_schema()</code> 严格对应。</p>
+<p><code>trend_ma.yaml</code> 示例：</p>
+<div class="highlight"><pre><span></span><code><span class="nt">short_window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="nt">long_window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<span class="nt">vol_filter</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
+<span class="nt">stop_loss</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.08</span>
+<span class="nt">take_profit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
+<span class="nt">max_holding_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+<span class="nt">universe</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;all&quot;</span><span class="w">                   </span><span class="c1"># all / csi300 / csi500 / 自定义代码列表</span>
+</code></pre></div>
+
+<hr>
+<h2 id="configstrategiesweightsyaml">config/strategies/weights.yaml — 融合权重<a class="headerlink" href="#configstrategiesweightsyaml" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nt">strategies</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">trend_ma</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.30</span>
+<span class="w">  </span><span class="nt">macd_momentum</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
+<span class="w">  </span><span class="nt">oversold_rebound</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.20</span>
+<span class="w">  </span><span class="nt">industry_rotation</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
+
+<span class="c1"># 融合规则</span>
+<span class="nt">top_n</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span><span class="w">                         </span><span class="c1"># 输出前 N</span>
+<span class="nt">min_strategies_voted</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">           </span><span class="c1"># 至少 N 个策略看好才入选</span>
+<span class="nt">industry_max_picks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">             </span><span class="c1"># 同行业最多保留几只</span>
+</code></pre></div>
+
+<hr>
+<h2 id="configwatchlistyaml">config/watchlist.yaml — 自选股<a class="headerlink" href="#configwatchlistyaml" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nt">holdings</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;600519&quot;</span>
+<span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1680.00</span>
+<span class="w">    </span><span class="nt">shares</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
+<span class="w">    </span><span class="nt">bought_at</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2024-08-15&quot;</span>
+<span class="w">    </span><span class="nt">notes</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;长期持有&quot;</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">code</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;300750&quot;</span>
+<span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">220.50</span>
+<span class="w">    </span><span class="nt">shares</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200</span>
+<span class="w">    </span><span class="nt">bought_at</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2025-03-10&quot;</span>
+
+<span class="nt">watchlist</span><span class="p">:</span><span class="w">                        </span><span class="c1"># 关注但不持仓</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;000001&quot;</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;601318&quot;</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;688981&quot;</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_3">配置项详表（汇总）<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>类型</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.root_path</code></td>
+<td>str</td>
+<td><code>./data</code></td>
+<td>数据根目录</td>
+</tr>
+<tr>
+<td><code>duckdb.database_path</code></td>
+<td>str</td>
+<td><code>:memory:</code></td>
+<td>DuckDB 路径，<code>:memory:</code> 为内存模式</td>
+</tr>
+<tr>
+<td><code>duckdb.threads</code></td>
+<td>int</td>
+<td>4</td>
+<td>查询并行度</td>
+</tr>
+<tr>
+<td><code>duckdb.memory_limit</code></td>
+<td>str</td>
+<td><code>4GB</code></td>
+<td>内存上限</td>
+</tr>
+<tr>
+<td><code>fetcher.rate_limit_per_sec</code></td>
+<td>int</td>
+<td>5</td>
+<td>AKShare 限速</td>
+</tr>
+<tr>
+<td><code>fetcher.retry_max</code></td>
+<td>int</td>
+<td>3</td>
+<td>失败重试次数</td>
+</tr>
+<tr>
+<td><code>fetcher.retry_backoff</code></td>
+<td>float</td>
+<td>2.0</td>
+<td>指数退避因子</td>
+</tr>
+<tr>
+<td><code>fetcher.timeout</code></td>
+<td>int</td>
+<td>30</td>
+<td>单请求超时（秒）</td>
+</tr>
+<tr>
+<td><code>fetcher.batch_size</code></td>
+<td>int</td>
+<td>100</td>
+<td>批抓批大小</td>
+</tr>
+<tr>
+<td><code>locale.timezone</code></td>
+<td>str</td>
+<td><code>Asia/Shanghai</code></td>
+<td>时区</td>
+</tr>
+<tr>
+<td><code>logging.level</code></td>
+<td>enum</td>
+<td><code>INFO</code></td>
+<td>日志级别</td>
+</tr>
+<tr>
+<td><code>logging.rotation</code></td>
+<td>str</td>
+<td><code>1 day</code></td>
+<td>日志滚动周期</td>
+</tr>
+<tr>
+<td><code>logging.retention</code></td>
+<td>str</td>
+<td><code>30 days</code></td>
+<td>日志保留</td>
+</tr>
+<tr>
+<td><code>scheduler.daily_update_time</code></td>
+<td>str</td>
+<td><code>17:00</code></td>
+<td>数据更新触发时间</td>
+</tr>
+<tr>
+<td><code>scheduler.signal_generation_time</code></td>
+<td>str</td>
+<td><code>17:30</code></td>
+<td>信号生成触发时间</td>
+</tr>
+<tr>
+<td><code>notify.enabled</code></td>
+<td>bool</td>
+<td>true</td>
+<td>是否启用通知</td>
+</tr>
+<tr>
+<td><code>notify.channels</code></td>
+<td>list</td>
+<td><code>[email]</code></td>
+<td>通知渠道</td>
+</tr>
+<tr>
+<td><code>risk.capital_total</code></td>
+<td>float</td>
+<td>1000000</td>
+<td>模拟资金</td>
+</tr>
+<tr>
+<td><code>risk.max_positions</code></td>
+<td>int</td>
+<td>10</td>
+<td>最多持仓数</td>
+</tr>
+<tr>
+<td><code>risk.max_single_weight</code></td>
+<td>float</td>
+<td>0.10</td>
+<td>单只仓位上限</td>
+</tr>
+<tr>
+<td><code>risk.max_industry_weight</code></td>
+<td>float</td>
+<td>0.30</td>
+<td>单行业上限</td>
+</tr>
+<tr>
+<td><code>risk.max_drawdown_stop</code></td>
+<td>float</td>
+<td>0.20</td>
+<td>回撤熔断</td>
+</tr>
+<tr>
+<td><code>risk.liquidity_min_amount</code></td>
+<td>float</td>
+<td>5e7</td>
+<td>流动性下限</td>
+</tr>
+<tr>
+<td><code>backtest.fee_rate</code></td>
+<td>float</td>
+<td>0.00025</td>
+<td>佣金率（万 2.5）</td>
+</tr>
+<tr>
+<td><code>backtest.fee_min</code></td>
+<td>float</td>
+<td>5.0</td>
+<td>单笔最低佣金</td>
+</tr>
+<tr>
+<td><code>backtest.stamp_duty</code></td>
+<td>float</td>
+<td>0.0005</td>
+<td>印花税</td>
+</tr>
+<tr>
+<td><code>backtest.slippage</code></td>
+<td>float</td>
+<td>0.001</td>
+<td>滑点</td>
+</tr>
+<tr>
+<td><code>backtest.benchmark</code></td>
+<td>str</td>
+<td><code>000300.SH</code></td>
+<td>基准指数</td>
+</tr>
+<tr>
+<td><code>backtest.enforce_t_plus_1</code></td>
+<td>bool</td>
+<td>true</td>
+<td>T+1 约束</td>
+</tr>
+<tr>
+<td><code>backtest.enforce_price_limit</code></td>
+<td>bool</td>
+<td>true</td>
+<td>涨跌停约束</td>
+</tr>
+<tr>
+<td><code>backtest.enforce_suspension</code></td>
+<td>bool</td>
+<td>true</td>
+<td>停牌约束</td>
+</tr>
+<tr>
+<td><code>backtest.exclude_st</code></td>
+<td>bool</td>
+<td>true</td>
+<td>剔除 ST</td>
+</tr>
+<tr>
+<td><code>backtest.exclude_new_listing_days</code></td>
+<td>int</td>
+<td>60</td>
+<td>新股剔除天数</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_4">配置变更流程<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>新增配置项：</p>
+<ol>
+<li>在本表新增一行</li>
+<li>在对应 yaml 与 <code>src/settings.py</code> pydantic 模型中添加</li>
+<li>提供合理默认值</li>
+<li>在 CHANGELOG 标注</li>
+</ol>
+<p>废弃配置项：</p>
+<ol>
+<li>标注 <code>[Deprecated]</code></li>
+<li>加载时打印 warning 但不报错</li>
+<li>至少一个 minor 版本后才删除</li>
+</ol>
+<hr>
+<h2 id="_5">环境变量覆盖示例<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># 临时切换到生产数据目录</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_DATA__ROOT_PATH</span><span class="o">=</span>/data/stock
+
+<span class="c1"># 临时调高 DuckDB 内存</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_DUCKDB__MEMORY_LIMIT</span><span class="o">=</span>16GB
+
+<span class="c1"># 临时关闭通知（用于测试）</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_NOTIFY__ENABLED</span><span class="o">=</span><span class="nb">false</span>
+</code></pre></div>
+    </article>
+  </main>
+</div>
+</body>
+</html>

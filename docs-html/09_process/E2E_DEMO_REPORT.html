@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端到端流水线验证报告（合成数据） · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html" class="active">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../09_process/index.html">09_process</a> / E2E_DEMO_REPORT.html</div>
+    <article class="content">
+<h1 id="_1">端到端流水线验证报告（合成数据）<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>⚠️ <strong>重要警示</strong>：本报告基于 <code>scripts/seed_synthetic_data.py</code> 生成的合成数据。
+合成数据有正向 drift 偏置且无大幅熊市，<strong>所有数字都不能用于评估策略真实表现</strong>。
+本报告唯一目的是验证从"数据 → 因子 → 信号 → 回测"全流水线在真实 parquet 上跑通。</p>
+</blockquote>
+<h2 id="_2">输入<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>股票池</strong>：30 只（6 行业 × 5 只）</li>
+<li><strong>行情数据</strong>：5 年日 K，每只股票 1305 个交易日</li>
+<li><strong>数据落盘</strong>：</li>
+<li><code>data/processed/kline_daily_qfq/</code> — 1305 个分区文件</li>
+<li><code>data/processed/stock_basic.parquet</code></li>
+<li><code>data/processed/calendar.parquet</code></li>
+<li><code>data/processed/factors_daily/date=2026-05-08/</code> — 14 个因子全部 100% 覆盖率</li>
+<li><code>data/processed/signals/date=2026-05-08/</code> — 13 只入选</li>
+</ul>
+<h2 id="4-5">4 策略 5 年回测对比<a class="headerlink" href="#4-5" title="Permanent link">#</a></h2>
+<p>区间：2021-06-01 → 2026-05-08；初始资金 1,000,000；最大持仓 5</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>波动</th>
+<th>夏普</th>
+<th>卡玛</th>
+<th>交易笔数</th>
+<th>耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>trend_ma</td>
+<td>+2187.20%</td>
+<td>+84.48%</td>
+<td>-33.92%</td>
+<td>34.49%</td>
+<td>1.89</td>
+<td>2.49</td>
+<td>5</td>
+<td>9.6s</td>
+</tr>
+<tr>
+<td>macd_momentum</td>
+<td>+1116.79%</td>
+<td>+63.05%</td>
+<td>-37.71%</td>
+<td>38.96%</td>
+<td>1.40</td>
+<td>1.67</td>
+<td>5</td>
+<td>39.5s</td>
+</tr>
+<tr>
+<td>oversold_rebound</td>
+<td>+222.46%</td>
+<td>+25.74%</td>
+<td>-57.66%</td>
+<td>26.69%</td>
+<td>0.92</td>
+<td>0.45</td>
+<td>5</td>
+<td>114.1s</td>
+</tr>
+<tr>
+<td>industry_rotation</td>
+<td>+353.37%</td>
+<td>+34.41%</td>
+<td>-14.26%</td>
+<td>17.94%</td>
+<td>1.63</td>
+<td>2.41</td>
+<td>5</td>
+<td>18.9s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">流水线验证清单<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<ul>
+<li>[x] Validator HARD/SOFT 规则在真实 parquet 上跑通</li>
+<li>[x] Storage 原子写、按 date 分区、PK 去重 upsert 全部工作</li>
+<li>[x] Loader 在 39k 行 × 5 年数据上稳定查询，加内存缓存后 &lt; 1ms 切片</li>
+<li>[x] 因子 orchestrator 在真实 parquet 上覆盖率 100%</li>
+<li>[x] Watchlist build_watchlist + persist_signals 写出真实 signals 表</li>
+<li>[x] 4 个策略 5 年回测全部产生信号、产生交易、收敛</li>
+<li>[x] 回测引擎完整跑过 1305 个交易日 × 30 只股票，无报错</li>
+<li>[x] CLI 全套子命令 (<code>init</code> / <code>factors recompute</code> / <code>signal</code> / <code>backtest</code>) 工作</li>
+<li>[x] BacktestResult 持久化（config/metrics/equity/trades/positions/signals）</li>
+</ul>
+<h2 id="_4">暴露的真实问题 + 已修复<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>跑这次端到端我们发现并修复了下面的问题：</p>
+<ol>
+<li>
+<p><strong><code>compute_factors(as_of=...)</code> 类型不匹配</strong>
+   - DuckDB 返回 Timestamp 但 <code>as_of</code> 是 date，<code>==</code> 永远 false
+   - 修复：把 date 列统一转 <code>datetime.date</code>，as_of 也归一化</p>
+</li>
+<li>
+<p><strong>回测引擎 <code>_prev_close_map</code> 全表扫描</strong>
+   - 每个交易日 <code>panel[panel["date"] == prev_day]</code> 全扫 39k 行
+   - 修复：预计算 <code>close_by_date</code> 字典，O(1) 查询</p>
+</li>
+<li>
+<p><strong>回测引擎 <code>_portfolio_value</code> 每持仓全表扫描</strong>
+   - 每天 mark-to-market 都对每只持仓做全表 <code>today_df[today_df["code"] == code]</code>
+   - 修复：新增 <code>_portfolio_value_fast</code> 用预计算的 close 字典</p>
+</li>
+<li>
+<p><strong>Loader 重复 DuckDB 查询</strong>
+   - 策略每天调用 <code>loader.get_kline(codes, start, end)</code>，5220 次重复 DuckDB 查询
+   - 修复：内存 LRU cache，第一次拉全量后续切片</p>
+</li>
+<li>
+<p><strong>策略冗余 rolling 计算</strong>
+   - <code>trend_ma</code> 4 次 rolling，每次都重算同一窗口
+   - <code>oversold_rebound</code>、<code>macd_momentum</code>、<code>industry_rotation</code> 都有冗余 sort_values / astype / reset_index
+   - 修复：尽量用 numpy 切片，去掉冗余 pandas 操作</p>
+</li>
+</ol>
+<p><strong>性能提升</strong>：trend_ma 5 年回测从 &gt; 3 分钟 降到 9.6 秒（~20×）。</p>
+<h2 id="_5">下一步建议<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<p>按真实业务优先级：</p>
+<ol>
+<li><strong>真实数据验证</strong>：当能拉到 AKShare 数据后，重跑这套流水线。合成数据下的"夏普 1.89"
+   不可信，真实数据下回归到 0.5-1.0 是正常的。</li>
+<li><strong>走出样本测试</strong>：4 个策略各做 70/30 in-sample/out-sample，差异 &lt; 30% 才进 v1.0。</li>
+<li><strong>参数扫描</strong>：trend_ma 的 <code>(short_window, long_window)</code> 网格搜索，看稳健性。</li>
+<li><strong>加更多因子</strong>：FACTOR_BOOK.md 里还有不少未实现（PE 分位、ROE-TTM、增速等）。</li>
+<li><strong>真实基准</strong>：现在 benchmark 是常数 1.0，需要接入沪深300 真实指数。</li>
+</ol>
+    </article>
+  </main>
+</div>
+</body>
+</html>

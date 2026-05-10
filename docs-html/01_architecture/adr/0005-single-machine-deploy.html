@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR 0005 — 采用单机单用户部署，不引入容器编排 · stock-analysis docs</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../../01_architecture/adr/0005-single-machine-deploy.html" class="active">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../../index.html">docs</a> / <a href="../../01_architecture/index.html">01_architecture</a> / <a href="../../01_architecture/adr/index.html">adr</a> / 0005-single-machine-deploy.html</div>
+    <article class="content">
+<h1 id="adr-0005">ADR 0005 — 采用单机单用户部署，不引入容器编排<a class="headerlink" href="#adr-0005" title="Permanent link">#</a></h1>
+<ul>
+<li><strong>状态</strong>：Accepted</li>
+<li><strong>日期</strong>：2026-05-09</li>
+<li><strong>决策者</strong>：项目作者</li>
+</ul>
+<h2 id="_1">背景<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<p>项目是个人决策辅助工具，使用者只有一人。需要决定部署形态：纯本机脚本、Docker 容器、Docker Compose 多服务、还是 Kubernetes。这关系到环境一致性、运维成本、上手门槛。</p>
+<h2 id="_2">选项<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p><strong>选项 A — 本机直接跑</strong>：uv 装依赖，cron 调度，Streamlit 常驻。零容器化。</p>
+<p><strong>选项 B — Docker 单容器</strong>：所有依赖打包进一个镜像，本机 docker run。</p>
+<p><strong>选项 C — Docker Compose</strong>：拆分为数据更新、信号生成、Dashboard 三个容器。</p>
+<p><strong>选项 D — Kubernetes</strong>：完整云原生编排。</p>
+<h2 id="_3">决定<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<p>主选 <strong>A：本机直接跑</strong>。</p>
+<p>附带提供 <strong>B：可选 Dockerfile</strong>，但不强制使用。</p>
+<p>理由：
+- 单人单机使用，没有"环境一致性跨机器"的痛点
+- uv 提供的虚拟环境 + 锁文件已经足够保证依赖一致性
+- ta-lib 等 C 扩展在容器中安装并不省事
+- Streamlit 用 <code>tmux</code> 或 <code>systemd</code> 常驻足够
+- 数据存在本机 Parquet 文件，挂载磁盘即可备份
+- C/D 对单人项目是过度工程</p>
+<h2 id="_4">后果<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p><strong>好处</strong>：
+- 上手门槛低（<code>uv sync</code> + <code>cron</code> 配置即可）
+- 排错直接（无容器隔离层）
+- 性能损耗为零
+- 备份恢复简单（拷贝 <code>data/</code> 目录）</p>
+<p><strong>代价</strong>：
+- 跨机器迁移时需要手动安装系统依赖（ta-lib、tzdata 等）
+- 没有内置的崩溃自愈（mitigated by <code>systemd Restart=on-failure</code>）</p>
+<p><strong>约束</strong>：
+- 所有路径必须支持配置（不硬编码 <code>/Users/...</code>），便于跨机器迁移
+- 必须维护一份 <code>INSTALL.md</code> 列清楚系统级依赖
+- 提供 Dockerfile 但不作为推荐路径</p>
+<p><strong>重新评估时机</strong>：
+- 项目对外开放，需要服务多个用户
+- 引入实时数据流（持续连接 + 自愈需求）
+- 部署到云服务器并需要 CI/CD</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

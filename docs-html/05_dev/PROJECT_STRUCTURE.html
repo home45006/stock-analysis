@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目目录结构 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html" class="active">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../05_dev/index.html">05_dev</a> / PROJECT_STRUCTURE.html</div>
+    <article class="content">
+<h1 id="_1">项目目录结构<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>每个文件该放哪、新模块怎么命名、什么不进仓库。规范越早定越省心。</p>
+</blockquote>
+<hr>
+<h2 id="_2">完整目录<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code>stock-analysis/
+├── README.md
+├── CHANGELOG.md
+├── PROJECT_PLAN.md
+├── pyproject.toml                  # uv / pip 依赖与工具配置
+├── uv.lock                         # 锁定依赖版本
+├── .python-version                 # 指定 Python 版本（3.11+）
+├── .gitignore
+├── .pre-commit-config.yaml
+│
+├── config/                         # 全部配置（yaml）
+│   ├── settings.yaml               # 全局配置（路径、限速、时区）
+│   ├── strategies/
+│   │   ├── trend_ma.yaml
+│   │   ├── macd_momentum.yaml
+│   │   ├── oversold_rebound.yaml
+│   │   ├── industry_rotation.yaml
+│   │   └── weights.yaml            # 策略融合权重
+│   ├── watchlist.yaml              # 自选股
+│   └── secrets.example.yaml        # 凭证模板（实际 secrets.yaml 不入 git）
+│
+├── data/                           # 数据（不入 git）
+│   ├── raw/                        # AKShare 原始抓取
+│   ├── processed/                  # 清洗复权后的标准数据
+│   ├── factors/                    # 因子计算结果
+│   ├── signals/                    # 历史信号日志
+│   ├── backtest/runs/              # 历次回测结果
+│   ├── meta/                       # 元数据（last_update.json 等）
+│   ├── audit/                      # 数据修订与变更审计
+│   ├── quarantine/                 # 校验失败的数据
+│   ├── cache/                      # 计算中间缓存（可清空）
+│   └── factor_research/            # 因子有效性评估结果
+│
+├── src/                            # 全部业务代码
+│   ├── __init__.py
+│   ├── exceptions.py               # 自定义异常基类
+│   ├── settings.py                 # pydantic-settings 全局配置加载
+│   │
+│   ├── data/                       # L1+L2 数据层
+│   │   ├── __init__.py
+│   │   ├── fetcher.py              # AKShare 抽象 + 限速重试
+│   │   ├── updater.py              # 增量更新调度
+│   │   ├── validator/              # 数据校验
+│   │   │   ├── __init__.py
+│   │   │   └── rules/              # 各表校验规则
+│   │   ├── loader.py               # 统一查询接口
+│   │   └── schemas.py              # pyarrow schema 定义
+│   │
+│   ├── indicators/                 # L3 技术指标
+│   │   ├── __init__.py
+│   │   ├── technical.py            # MA/MACD/RSI/BOLL 等
+│   │   ├── risk.py                 # 波动率、流动性
+│   │   └── meta.py                 # 行业、市值
+│   │
+│   ├── fundamentals/               # L3 基本面
+│   │   ├── __init__.py
+│   │   ├── valuation.py            # PE/PB/PEG
+│   │   ├── profitability.py        # ROE/ROA/毛利率
+│   │   ├── growth.py               # 增速
+│   │   └── quality.py              # 现金流质量
+│   │
+│   ├── sentiment/                  # L3 资金/舆情
+│   │   ├── __init__.py
+│   │   ├── flow.py                 # 北向/主力净流入
+│   │   ├── dragon.py               # 龙虎榜
+│   │   └── news.py                 # 新闻情绪
+│   │
+│   ├── strategies/                 # L4 策略库
+│   │   ├── __init__.py
+│   │   ├── base.py                 # Strategy 基类
+│   │   ├── trend_ma.py
+│   │   ├── macd_momentum.py
+│   │   ├── oversold_rebound.py
+│   │   └── industry_rotation.py
+│   │
+│   ├── backtest/                   # L4 回测引擎
+│   │   ├── __init__.py
+│   │   ├── engine.py               # 主入口
+│   │   ├── metrics.py              # 绩效计算
+│   │   ├── constraints.py          # T+1/涨跌停/印花税
+│   │   └── report.py               # 报告生成
+│   │
+│   ├── screener/                   # L5 选股与融合
+│   │   ├── __init__.py
+│   │   ├── aggregator.py           # 多策略信号聚合
+│   │   └── ranker.py               # 综合打分排序
+│   │
+│   ├── risk/                       # L5 风控
+│   │   ├── __init__.py
+│   │   └── filters.py              # ST/停牌/流动性过滤
+│   │
+│   ├── notify/                     # L6 告警
+│   │   ├── __init__.py
+│   │   ├── email.py
+│   │   └── dingtalk.py
+│   │
+│   └── cli.py                      # CLI 入口（typer）
+│
+├── apps/                           # 用户界面
+│   ├── dashboard.py                # Streamlit 主入口
+│   └── pages/                      # 多页面
+│       ├── 01_market_overview.py
+│       ├── 02_screener.py
+│       ├── 03_watchlist.py
+│       └── 04_backtest.py
+│
+├── notebooks/                      # 探索性分析
+│   ├── 01_data_exploration.ipynb
+│   ├── 02_factor_research.ipynb
+│   └── ...
+│
+├── tests/
+│   ├── unit/                       # 单元测试
+│   │   ├── data/
+│   │   ├── indicators/
+│   │   ├── strategies/
+│   │   └── backtest/
+│   ├── integration/                # 集成测试
+│   ├── regression/                 # 回归（金标准）
+│   └── fixtures/                   # 测试数据
+│
+├── scripts/                        # 一次性脚本
+│   ├── init_data.py                # 全量初始化数据
+│   └── migrate_*.py                # 数据迁移
+│
+├── logs/                           # 运行日志（不入 git）
+│
+└── docs/                           # 文档（见 DOCUMENTATION_PLAN.md）
+    ├── ARCHITECTURE.md
+    ├── DOCUMENTATION_PLAN.md
+    ├── 01_architecture/
+    ├── 02_api/
+    ├── 03_data/
+    ├── 04_domain/
+    ├── 05_dev/
+    ├── 06_test/
+    ├── 07_ops/
+    ├── 08_user/
+    └── 09_process/
+</code></pre></div>
+
+<hr>
+<h2 id="_3">放置规则<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>放置位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>业务代码</td>
+<td><code>src/</code> 对应模块</td>
+</tr>
+<tr>
+<td>Streamlit / FastAPI 入口</td>
+<td><code>apps/</code></td>
+</tr>
+<tr>
+<td>一次性脚本</td>
+<td><code>scripts/</code></td>
+</tr>
+<tr>
+<td>Jupyter 探索</td>
+<td><code>notebooks/</code></td>
+</tr>
+<tr>
+<td>测试</td>
+<td><code>tests/</code> 对应子目录</td>
+</tr>
+<tr>
+<td>配置 yaml</td>
+<td><code>config/</code></td>
+</tr>
+<tr>
+<td>数据</td>
+<td><code>data/</code>（不入 git）</td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>logs/</code>（不入 git）</td>
+</tr>
+<tr>
+<td>文档</td>
+<td><code>docs/</code> 对应分类</td>
+</tr>
+<tr>
+<td>临时文件</td>
+<td>系统 tmp，禁止散落仓库</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_4">模块新增规范<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>新增模块时按以下顺序：</p>
+<ol>
+<li>在 <code>src/</code> 找最匹配的现有目录，能复用就不新建</li>
+<li>新建目录必须有 <code>__init__.py</code>，并在该模块的同级 <code>README.md</code> 或类 docstring 中说明职责</li>
+<li>模块必须有对应的 <code>tests/unit/{module}/</code> 测试目录</li>
+<li>公开接口在 <code>__init__.py</code> 显式 export，避免外部 <code>from src.data.loader.internal import _xxx</code></li>
+<li>跨模块依赖只能"上层依赖下层"（参考 <code>ARCHITECTURE.md</code> 的分层）</li>
+</ol>
+<hr>
+<h2 id="_5">文件命名<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 文件</td>
+<td><code>snake_case.py</code></td>
+</tr>
+<tr>
+<td>测试文件</td>
+<td><code>test_{被测模块}.py</code></td>
+</tr>
+<tr>
+<td>配置文件</td>
+<td><code>snake_case.yaml</code>（小写）</td>
+</tr>
+<tr>
+<td>文档文件</td>
+<td><code>UPPER_CASE.md</code>（顶层文档如 README/CHANGELOG）/ <code>lower_case.md</code>（子目录文档）</td>
+</tr>
+<tr>
+<td>ADR</td>
+<td><code>{4位编号}-{kebab-case-标题}.md</code></td>
+</tr>
+<tr>
+<td>Notebook</td>
+<td><code>{2位编号}_{snake_case_主题}.ipynb</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_6">不进仓库的清单<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
+<p>参考 <code>.gitignore</code>，关键项：</p>
+<ul>
+<li><code>data/</code> 全部</li>
+<li><code>logs/</code> 全部</li>
+<li><code>config/secrets.yaml</code> 与任何 <code>.env</code></li>
+<li>任何 <code>*.parquet</code> / <code>*.duckdb</code> / <code>*.db</code></li>
+<li>IDE 配置（除非全员同款，否则 <code>.vscode/</code> 也不入）</li>
+<li><code>.venv/</code></li>
+</ul>
+<hr>
+<h2 id="_7">路径访问<a class="headerlink" href="#_7" title="Permanent link">#</a></h2>
+<p>代码中<strong>禁止硬编码绝对路径</strong>。统一用 <code>src/settings.py</code> 里的 <code>paths</code>：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ✅</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">paths</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">paths</span><span class="o">.</span><span class="n">processed</span> <span class="o">/</span> <span class="s2">&quot;kline_daily_qfq.parquet&quot;</span><span class="p">)</span>
+
+<span class="c1"># ❌</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="s2">&quot;/Users/davidzhang/data/kline_daily_qfq.parquet&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>paths</code> 默认从工作目录解析，可被环境变量覆盖（便于跨机器迁移）。</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

@@ -43,6 +43,8 @@ dev = [
     "pre-commit>=3.7",
     "freezegun>=1.5",
     "types-PyYAML>=6.0",
+    "markdown>=3.10.2",
+    "pygments>=2.20.0",
 ]
 
 [build-system]

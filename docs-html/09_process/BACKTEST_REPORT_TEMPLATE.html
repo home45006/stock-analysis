@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回测报告模板 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html" class="active">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../09_process/index.html">09_process</a> / BACKTEST_REPORT_TEMPLATE.html</div>
+    <article class="content">
+<h1 id="_1">回测报告模板<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>每次回测产出统一格式的报告。便于横向对比、事后审阅、给自己提个醒。</p>
+</blockquote>
+<p>报告生成方式：
+- 自动生成：<code>stock-cli backtest report &lt;run_id&gt;</code> 输出 <code>data/backtest/runs/&lt;run_id&gt;/REPORT.md</code>
+- Dashboard 一键导出 PDF
+- 模板基于本文件</p>
+<hr>
+<h1 id="strategy_name-vversion">回测报告 — {strategy_name} v{version}<a class="headerlink" href="#strategy_name-vversion" title="Permanent link">#</a></h1>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回测 ID</td>
+<td><code>{run_id}</code></td>
+</tr>
+<tr>
+<td>策略</td>
+<td><code>{strategy_name}</code> v<code>{strategy_version}</code></td>
+</tr>
+<tr>
+<td>参数指纹</td>
+<td><code>{params_hash}</code></td>
+</tr>
+<tr>
+<td>股票池</td>
+<td><code>{universe}</code></td>
+</tr>
+<tr>
+<td>时间窗口</td>
+<td><code>{start}</code> ~ <code>{end}</code>（{days} 个交易日）</td>
+</tr>
+<tr>
+<td>初始资金</td>
+<td>{capital:,.0f} 元</td>
+</tr>
+<tr>
+<td>基准</td>
+<td><code>{benchmark}</code></td>
+</tr>
+<tr>
+<td>回测日期</td>
+<td><code>{created_at}</code></td>
+</tr>
+<tr>
+<td>引擎版本</td>
+<td><code>{engine_version}</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1">1. 验证清单状态<a class="headerlink" href="#1" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>项目</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HARD-1</td>
+<td>数据完整性</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-2</td>
+<td>无未来函数</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-3</td>
+<td>T+1 约束</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-4</td>
+<td>涨跌停约束</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-5</td>
+<td>停牌约束</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-6</td>
+<td>ST/新股过滤</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-7</td>
+<td>交易成本计入</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>HARD-8</td>
+<td>持仓约束</td>
+<td>✅/❌</td>
+</tr>
+<tr>
+<td>SOFT-9</td>
+<td>走出样本测试</td>
+<td>✅/⚠️/❌</td>
+</tr>
+<tr>
+<td>SOFT-10</td>
+<td>参数敏感性</td>
+<td>✅/⚠️/❌</td>
+</tr>
+<tr>
+<td>SOFT-11</td>
+<td>与基准对比</td>
+<td>✅/⚠️/❌</td>
+</tr>
+<tr>
+<td>SOFT-12</td>
+<td>极端时段表现</td>
+<td>✅/⚠️/❌</td>
+</tr>
+<tr>
+<td>SOFT-13</td>
+<td>交易频率合理</td>
+<td>✅/⚠️/❌</td>
+</tr>
+<tr>
+<td>SOFT-14</td>
+<td>集中度可控</td>
+<td>✅/⚠️/❌</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>❌ 任何 HARD 项失败的回测<strong>结果不可信</strong>，需要修复后重跑。</p>
+</blockquote>
+<hr>
+<h2 id="2">2. 关键指标<a class="headerlink" href="#2" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>策略</th>
+<th>基准</th>
+<th>差值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>累计收益</td>
+<td>{total_return:.2%}</td>
+<td>{bench_total:.2%}</td>
+<td>{diff:.2%}</td>
+</tr>
+<tr>
+<td>年化收益</td>
+<td>{annual_return:.2%}</td>
+<td>{bench_annual:.2%}</td>
+<td>{diff:.2%}</td>
+</tr>
+<tr>
+<td>年化波动率</td>
+<td>{volatility:.2%}</td>
+<td>{bench_vol:.2%}</td>
+<td>—</td>
+</tr>
+<tr>
+<td>最大回撤</td>
+<td>{max_dd:.2%}</td>
+<td>{bench_dd:.2%}</td>
+<td>—</td>
+</tr>
+<tr>
+<td>最长回撤天数</td>
+<td>{max_dd_days}</td>
+<td>{bench_dd_days}</td>
+<td>—</td>
+</tr>
+<tr>
+<td>夏普比</td>
+<td>{sharpe:.2f}</td>
+<td>{bench_sharpe:.2f}</td>
+<td>—</td>
+</tr>
+<tr>
+<td>索提诺</td>
+<td>{sortino:.2f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>卡玛比</td>
+<td>{calmar:.2f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>信息比率</td>
+<td>{information_ratio:.2f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Beta</td>
+<td>{beta:.2f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Alpha（年化）</td>
+<td>{alpha:.2%}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>胜率</td>
+<td>{win_rate:.2%}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>盈亏比</td>
+<td>{pl_ratio:.2f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>平均持仓天数</td>
+<td>{avg_holding_days:.1f}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>年化换手率</td>
+<td>{turnover:.2f}x</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>总交易笔数</td>
+<td>{trade_count}</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3">3. 净值曲线<a class="headerlink" href="#3" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code>[此处插入策略净值 vs 基准净值的曲线图]
+</code></pre></div>
+
+<p>数据：<code>{run_dir}/equity.parquet</code></p>
+<hr>
+<h2 id="4">4. 回撤分析<a class="headerlink" href="#4" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code>[此处插入回撤曲线]
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>排名</th>
+<th>起始日</th>
+<th>结束日</th>
+<th>持续天数</th>
+<th>回撤幅度</th>
+<th>恢复天数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5">5. 月度收益热力图<a class="headerlink" href="#5" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code>[此处插入月度收益热力图]
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>年/月</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+<th>全年</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="6">6. 风险敞口<a class="headerlink" href="#6" title="Permanent link">#</a></h2>
+<h3 id="61">6.1 行业分布（持仓加权平均）<a class="headerlink" href="#61" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>行业</th>
+<th>占比</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="62">6.2 市值分布<a class="headerlink" href="#62" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>区间</th>
+<th>占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大盘（&gt;1000 亿）</td>
+<td></td>
+</tr>
+<tr>
+<td>中盘（200-1000 亿）</td>
+<td></td>
+</tr>
+<tr>
+<td>小盘（&lt;200 亿）</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3 集中度敏感性<a class="headerlink" href="#63" title="Permanent link">#</a></h3>
+<p>删除最赚钱的 N 只股票后整体表现变化：</p>
+<table>
+<thead>
+<tr>
+<th>删除前 N</th>
+<th>累计收益</th>
+<th>年化收益</th>
+<th>夏普</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0（原值）</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="7">7. 走出样本对比<a class="headerlink" href="#7" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>In-Sample（前 70%）</th>
+<th>Out-of-Sample（后 30%）</th>
+<th>差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年化收益</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>最大回撤</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>夏普比</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>胜率</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>差异 &gt; 30% 视为可能过拟合，谨慎使用。</p>
+</blockquote>
+<hr>
+<h2 id="8">8. 参数敏感性<a class="headerlink" href="#8" title="Permanent link">#</a></h2>
+<p>关键参数 ±20% 后的指标变化：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认</th>
+<th>-20%</th>
+<th>+20%</th>
+<th>年化变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>{param_name}</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>热力图：<code>{run_dir}/sensitivity.png</code></p>
+<hr>
+<h2 id="9">9. 交易明细统计<a class="headerlink" href="#9" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总交易笔数</td>
+<td></td>
+</tr>
+<tr>
+<td>盈利笔数</td>
+<td></td>
+</tr>
+<tr>
+<td>亏损笔数</td>
+<td></td>
+</tr>
+<tr>
+<td>最大单笔盈利</td>
+<td></td>
+</tr>
+<tr>
+<td>最大单笔亏损</td>
+<td></td>
+</tr>
+<tr>
+<td>平均单笔盈利</td>
+<td></td>
+</tr>
+<tr>
+<td>平均单笔亏损</td>
+<td></td>
+</tr>
+<tr>
+<td>平均持仓天数</td>
+<td></td>
+</tr>
+<tr>
+<td>最长持仓</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="10">最赚的 10 笔<a class="headerlink" href="#10" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>名称</th>
+<th>入场日</th>
+<th>出场日</th>
+<th>收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="10_1">最亏的 10 笔<a class="headerlink" href="#10_1" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>名称</th>
+<th>入场日</th>
+<th>出场日</th>
+<th>亏损</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="10_2">10. 极端时段表现<a class="headerlink" href="#10_2" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>时段</th>
+<th>名称</th>
+<th>策略表现</th>
+<th>基准表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2015-06 ~ 2016-01</td>
+<td>股灾</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2018-01 ~ 2018-12</td>
+<td>熊市</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2020-01 ~ 2020-04</td>
+<td>疫情冲击</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2024-01 ~ 2024-02</td>
+<td>雪球敲入</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="11">11. 配置快照<a class="headerlink" href="#11" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># 实际使用的配置（含默认与覆盖）</span>
+<span class="nt">strategy_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="nt">strategy_params</span><span class="p">:</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="nt">backtest</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">fee_rate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.00025</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="nt">risk</span><span class="p">:</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+</code></pre></div>
+
+<hr>
+<h2 id="12">12. 警告（来自引擎）<a class="headerlink" href="#12" title="Permanent link">#</a></h2>
+<p>回测过程中产生的告警：</p>
+<ul>
+<li>⚠️ ...</li>
+<li>⚠️ ...</li>
+</ul>
+<hr>
+<h2 id="13">13. 结论与下一步<a class="headerlink" href="#13" title="Permanent link">#</a></h2>
+<p><strong>回测结论</strong>（人工填写）：</p>
+<ul>
+<li>这次回测说明了什么？</li>
+<li>表现是否符合策略设计预期？</li>
+<li>适合什么市场环境？</li>
+<li>不适合什么场景？</li>
+</ul>
+<p><strong>下一步</strong>：</p>
+<ul>
+<li>[ ] 是否上纸面跟单？</li>
+<li>[ ] 是否进入策略池？</li>
+<li>[ ] 是否需要调参？方向？</li>
+<li>[ ] 是否发现新问题需要修复？</li>
+</ul>
+<hr>
+<h2 id="14">14. 附件<a class="headerlink" href="#14" title="Permanent link">#</a></h2>
+<ul>
+<li><code>{run_dir}/config.json</code> — 完整配置</li>
+<li><code>{run_dir}/metrics.json</code> — 完整指标</li>
+<li><code>{run_dir}/equity.parquet</code> — 净值曲线</li>
+<li><code>{run_dir}/trades.parquet</code> — 逐笔交易</li>
+<li><code>{run_dir}/positions.parquet</code> — 每日持仓快照</li>
+<li><code>{run_dir}/signals.parquet</code> — 期间所有信号</li>
+</ul>
+<hr>
+<blockquote>
+<p><strong>声明</strong>：回测结果不代表实盘表现。市场结构变化、流动性差异、心理因素等都可能导致实盘偏离。</p>
+</blockquote>
+    </article>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码规范 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html" class="active">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../05_dev/index.html">05_dev</a> / CODING_STYLE.html</div>
+    <article class="content">
+<h1 id="_1">代码规范<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>单人项目也要规范。三个月后回看自己的代码，能否一眼看懂决定项目能否继续。</p>
+</blockquote>
+<hr>
+<h2 id="_2">工具链<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+<th>配置文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ruff</strong></td>
+<td>Lint + 格式化（替代 flake8/isort）</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><strong>black</strong></td>
+<td>代码格式化</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><strong>mypy</strong></td>
+<td>静态类型检查</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><strong>loguru</strong></td>
+<td>日志（替代 print 与 logging）</td>
+<td>代码中初始化</td>
+</tr>
+<tr>
+<td><strong>pytest</strong></td>
+<td>测试</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><strong>pre-commit</strong></td>
+<td>提交前自动跑 ruff + black + mypy</td>
+<td><code>.pre-commit-config.yaml</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="python">Python 版本<a class="headerlink" href="#python" title="Permanent link">#</a></h2>
+<p>最低 <strong>Python 3.11</strong>。优先使用现代语法：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ✅ 用 PEP 604 联合类型</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span> <span class="o">...</span>
+
+<span class="c1"># ❌ 不用 typing.Union / typing.Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span> <span class="o">...</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_3">命名约定<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>风格</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模块 / 文件</td>
+<td><code>snake_case</code></td>
+<td><code>data_loader.py</code></td>
+</tr>
+<tr>
+<td>类</td>
+<td><code>PascalCase</code></td>
+<td><code>BacktestEngine</code></td>
+</tr>
+<tr>
+<td>函数 / 方法 / 变量</td>
+<td><code>snake_case</code></td>
+<td><code>get_kline_qfq</code></td>
+</tr>
+<tr>
+<td>常量</td>
+<td><code>UPPER_SNAKE_CASE</code></td>
+<td><code>MAX_RETRY = 3</code></td>
+</tr>
+<tr>
+<td>私有（模块内不导出）</td>
+<td>前缀 <code>_</code></td>
+<td><code>_normalize_code</code></td>
+</tr>
+<tr>
+<td>真正私有（强调不要碰）</td>
+<td>前缀 <code>__</code>（少用，触发名称改写）</td>
+<td><code>__internal_state</code></td>
+</tr>
+<tr>
+<td>类型变量</td>
+<td><code>T</code>, <code>K</code>, <code>V</code> 或 <code>TStrategy</code></td>
+<td><code>TStrategy = TypeVar(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>业务命名</strong>：股票代码字段统一 <code>code</code>；日期字段统一 <code>date</code>；不要混用 <code>symbol</code>/<code>ticker</code>/<code>stock_id</code>。</p>
+<hr>
+<h2 id="_4">类型注解<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p><strong>必须有 type hint 的场景</strong>：</p>
+<ul>
+<li>所有公开函数（模块外可调用）</li>
+<li>类的 <code>__init__</code> 与公开方法</li>
+<li>复杂返回类型（DataFrame、自定义类）</li>
+</ul>
+<p><strong>可以省略 type hint 的场景</strong>：</p>
+<ul>
+<li>模块内部的辅助小函数（&lt; 5 行）</li>
+<li>一次性脚本</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1"># ✅</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_kline</span><span class="p">(</span>
+    <span class="n">codes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">start</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span>
+    <span class="n">end</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span>
+    <span class="n">adjust</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s1">&#39;qfq&#39;</span><span class="p">,</span> <span class="s1">&#39;hfq&#39;</span><span class="p">,</span> <span class="s1">&#39;none&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;qfq&#39;</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="o">...</span>
+
+<span class="c1"># ❌</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_kline</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">adjust</span><span class="o">=</span><span class="s1">&#39;qfq&#39;</span><span class="p">):</span>
+    <span class="o">...</span>
+</code></pre></div>
+
+<p><strong>mypy 严格度</strong>：项目级 <code>--strict</code> 对核心模块（<code>src/data</code>, <code>src/strategies</code>, <code>src/backtest</code>）开启；对 <code>notebooks/</code> 与 <code>tests/</code> 放宽。</p>
+<hr>
+<h2 id="_5">文档字符串<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<p>公开函数与类必须有 docstring，使用 <strong>Google 风格</strong>：</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_backtest</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">BacktestConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BacktestResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;执行一次完整回测。</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        config: 回测配置，包含策略、参数、时间窗口、成本等。</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        BacktestResult，包含净值曲线、绩效指标、交易明细等。</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        BacktestValidationError: 当配置未通过验证清单时。</span>
+<span class="sd">        BacktestDataError: 当所需数据缺失时。</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; result = run_backtest(BacktestConfig(</span>
+<span class="sd">        ...     strategy_name=&quot;trend_ma&quot;,</span>
+<span class="sd">        ...     start=&quot;2020-01-01&quot;,</span>
+<span class="sd">        ...     end=&quot;2025-12-31&quot;,</span>
+<span class="sd">        ... ))</span>
+<span class="sd">        &gt;&gt;&gt; result.metrics.sharpe</span>
+<span class="sd">        1.23</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_6">日志<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
+<p><strong>禁止用 <code>print()</code></strong>，统一用 loguru：</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;data update started&quot;</span><span class="p">,</span> <span class="n">date</span><span class="o">=</span><span class="n">as_of</span><span class="p">,</span> <span class="n">codes_count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">codes</span><span class="p">))</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;akshare returned empty for </span><span class="si">{code}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="n">code</span><span class="p">)</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;validation failed&quot;</span><span class="p">,</span> <span class="n">violations</span><span class="o">=</span><span class="n">violations</span><span class="p">)</span>
+</code></pre></div>
+
+<p>日志规范：</p>
+<ul>
+<li>INFO：流程进度（开始/结束/关键节点）</li>
+<li>WARNING：可恢复的异常（重试、降级、默认值）</li>
+<li>ERROR：影响业务的失败</li>
+<li>DEBUG：开发调试用，生产环境关闭</li>
+<li>结构化字段：用关键字参数传，不用 f-string 拼</li>
+</ul>
+<hr>
+<h2 id="_7">异常处理<a class="headerlink" href="#_7" title="Permanent link">#</a></h2>
+<p><strong>禁止裸 <code>except:</code></strong>，必须捕获具体异常类型：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ✅</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">fetcher</span><span class="o">.</span><span class="n">fetch_kline</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">akshare</span><span class="o">.</span><span class="n">AKShareError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;fetch failed for </span><span class="si">{code}</span><span class="s2">: </span><span class="si">{err}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">code</span><span class="o">=</span><span class="n">code</span><span class="p">,</span> <span class="n">err</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+
+<span class="c1"># ❌</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">fetcher</span><span class="o">.</span><span class="n">fetch_kline</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+<span class="k">except</span><span class="p">:</span>
+    <span class="k">pass</span>
+</code></pre></div>
+
+<p>自定义异常基类放在 <code>src/exceptions.py</code>，按模块分子类。</p>
+<hr>
+<h2 id="dataframe">DataFrame 操作<a class="headerlink" href="#dataframe" title="Permanent link">#</a></h2>
+<ul>
+<li>优先<strong>链式调用</strong> + <code>assign</code>，避免反复中间变量</li>
+<li>复杂转换拆函数，用 <code>pipe</code> 串联</li>
+<li>大表处理用 <code>pd.merge</code> 而非 <code>for</code> 循环</li>
+<li>时间索引明确用 <code>pd.DatetimeIndex</code>，时区用 <code>Asia/Shanghai</code></li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1"># ✅</span>
+<span class="n">result</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span>
+    <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">ma5</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">signal</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">[</span><span class="s1">&#39;ma5&#39;</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">filter_tradable</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># ❌</span>
+<span class="n">df</span><span class="p">[</span><span class="s1">&#39;ma5&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">df</span><span class="p">[</span><span class="s1">&#39;signal&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;close&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">df</span><span class="p">[</span><span class="s1">&#39;ma5&#39;</span><span class="p">]</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">filter_tradable</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_8">配置管理<a class="headerlink" href="#_8" title="Permanent link">#</a></h2>
+<p><strong>禁止硬编码参数</strong>，所有可调项进 yaml + pydantic：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># config/strategies/trend_ma.yaml</span>
+<span class="n">short_window</span><span class="p">:</span> <span class="mi">5</span>
+<span class="n">long_window</span><span class="p">:</span> <span class="mi">20</span>
+<span class="n">vol_filter</span><span class="p">:</span> <span class="mf">1.5</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># src/strategies/trend_ma.py</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TrendMAParams</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">short_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">long_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
+    <span class="n">vol_filter</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_9">注释<a class="headerlink" href="#_9" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>解释 why，不解释 what</strong>。代码本身解释 what</li>
+<li>TODO 注释格式：<code># TODO(yourname, 2026-05-09): ...</code></li>
+<li>复杂业务逻辑必须注释（如 A股特殊规则的处理）</li>
+<li>删除"死代码"，不要靠注释保留</li>
+</ul>
+<hr>
+<h2 id="_10">函数与类<a class="headerlink" href="#_10" title="Permanent link">#</a></h2>
+<ul>
+<li>函数 ≤ 50 行；超过则拆</li>
+<li>函数参数 ≤ 5 个；超过则用 dataclass / pydantic 模型</li>
+<li>类的方法 ≤ 15 个；超过则考虑拆类</li>
+<li>单一职责：一个函数只做一件事</li>
+</ul>
+<hr>
+<h2 id="_11">导入顺序<a class="headerlink" href="#_11" title="Permanent link">#</a></h2>
+<p>ruff 自动管理。手动写时遵循：</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 标准库</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="c1"># 2. 第三方</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="c1"># 3. 本项目</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">loader</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src.strategies.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Strategy</span>
+</code></pre></div>
+
+<hr>
+<h2 id="git">Git 提交前检查<a class="headerlink" href="#git" title="Permanent link">#</a></h2>
+<p>提交前自动跑（pre-commit hook）：</p>
+<div class="highlight"><pre><span></span><code>ruff<span class="w"> </span>check<span class="w"> </span>.<span class="w"> </span>--fix
+black<span class="w"> </span>.
+mypy<span class="w"> </span>src/
+pytest<span class="w"> </span>tests/unit<span class="w"> </span>-q
+</code></pre></div>
+
+<p>任一失败禁止提交。</p>
+<hr>
+<h2 id="_12">代码审查（自审）<a class="headerlink" href="#_12" title="Permanent link">#</a></h2>
+<p>每次 commit 前问自己：</p>
+<ol>
+<li>三个月后看得懂吗？</li>
+<li>测试覆盖了吗？</li>
+<li>文档（特别是接口文档与字典）同步了吗？</li>
+<li>有没有引入未来函数？</li>
+<li>有没有硬编码路径或参数？</li>
+</ol>
+<hr>
+<h2 id="pyprojecttoml">pyproject.toml 关键配置示例<a class="headerlink" href="#pyprojecttoml" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="k">[tool.ruff]</span>
+<span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+<span class="n">target-version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;py311&quot;</span>
+<span class="n">select</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;E&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;F&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;I&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;N&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;W&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;B&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;UP&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;SIM&quot;</span><span class="p">]</span>
+
+<span class="k">[tool.black]</span>
+<span class="n">line-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+<span class="n">target-version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;py311&quot;</span><span class="p">]</span>
+
+<span class="k">[tool.mypy]</span>
+<span class="n">python_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;3.11&quot;</span>
+<span class="n">strict</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;notebooks/&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;tests/&quot;</span><span class="p">]</span>
+
+<span class="k">[tool.pytest.ini_options]</span>
+<span class="n">addopts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;-ra --strict-markers&quot;</span>
+<span class="n">testpaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;tests&quot;</span><span class="p">]</span>
+</code></pre></div>
+    </article>
+  </main>
+</div>
+</body>
+</html>

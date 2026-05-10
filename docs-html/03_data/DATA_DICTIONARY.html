@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据字典 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html" class="active">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../03_data/index.html">03_data</a> / DATA_DICTIONARY.html</div>
+    <article class="content">
+<h1 id="_1">数据字典<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>项目所有数据表与字段的权威定义。歧义零容忍：每个字段的含义、单位、口径、空值处理在此唯一定义。任何实现都必须严格符合本字典。</p>
+</blockquote>
+<hr>
+<h2 id="_2">通用约定<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<ul>
+<li><strong>时区</strong>：所有时间字段统一为 UTC+8（北京时间）</li>
+<li><strong>金额单位</strong>：默认"元"；明确为"万元/亿元"时在字段名加 <code>_wan</code>/<code>_yi</code> 后缀</li>
+<li><strong>百分比</strong>：以小数表示（5% = 0.05），字段名加 <code>_pct</code> 后缀</li>
+<li><strong>股票代码</strong>：6 位数字字符串，如 <code>'600519'</code>；带交易所前缀时用 <code>'sh.600519'</code> / <code>'sz.000001'</code></li>
+<li><strong>空值</strong>：缺失数据用 NaN（数值）/ NULL（字符串）；停牌成交量为 0 而非 NaN</li>
+<li><strong>日期</strong>：<code>date</code> 类型；时间戳用 <code>timestamp</code> 类型，精度到秒</li>
+</ul>
+<hr>
+<h2 id="kline_daily_qfq">kline_daily_qfq — 前复权日线<a class="headerlink" href="#kline_daily_qfq" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/kline_daily_qfq.parquet</code>，按 <code>date</code> 分区。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>单位</th>
+<th>说明</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date</td>
+<td>date</td>
+<td>—</td>
+<td>交易日</td>
+<td>AKShare <code>stock_zh_a_hist</code></td>
+</tr>
+<tr>
+<td>code</td>
+<td>varchar(10)</td>
+<td>—</td>
+<td>股票代码（6 位）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>open</td>
+<td>double</td>
+<td>元</td>
+<td>开盘价（前复权）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>high</td>
+<td>double</td>
+<td>元</td>
+<td>最高价（前复权）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>low</td>
+<td>double</td>
+<td>元</td>
+<td>最低价（前复权）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>close</td>
+<td>double</td>
+<td>元</td>
+<td>收盘价（前复权）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>volume</td>
+<td>bigint</td>
+<td>股</td>
+<td>成交量</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>double</td>
+<td>元</td>
+<td>成交额</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>turnover</td>
+<td>double</td>
+<td>小数</td>
+<td>换手率（流通股口径）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>pct_change</td>
+<td>double</td>
+<td>小数</td>
+<td>当日涨跌幅</td>
+<td>计算</td>
+</tr>
+<tr>
+<td>is_trading</td>
+<td>tinyint</td>
+<td>—</td>
+<td>是否正常交易（0=停牌，1=交易）</td>
+<td>计算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：
+- 价格字段必须是<strong>前复权</strong>口径，用于技术分析与回测
+- <code>volume</code> 单位是"股"不是"手"
+- <code>turnover</code> 是小数（0.05 表示 5%），不是百分数
+- 停牌日 <code>is_trading=0</code>，OHLC 沿用前一交易日收盘价填充，volume/amount=0</p>
+<hr>
+<h2 id="kline_daily_raw">kline_daily_raw — 不复权日线<a class="headerlink" href="#kline_daily_raw" title="Permanent link">#</a></h2>
+<p>同 <code>kline_daily_qfq</code>，但价格不做复权。用于计算市值、市盈率等需要"真实价格"的因子。</p>
+<p>存储路径：<code>data/processed/kline_daily_raw.parquet</code></p>
+<hr>
+<h2 id="stock_basic">stock_basic — 股票基本信息<a class="headerlink" href="#stock_basic" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/stock_basic.parquet</code>，每日全量更新。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td>varchar(10)</td>
+<td>股票代码</td>
+</tr>
+<tr>
+<td>name</td>
+<td>varchar(20)</td>
+<td>当前股票简称</td>
+</tr>
+<tr>
+<td>exchange</td>
+<td>varchar(4)</td>
+<td><code>SH</code>/<code>SZ</code>/<code>BJ</code></td>
+</tr>
+<tr>
+<td>board</td>
+<td>varchar(16)</td>
+<td><code>main</code>(主板) / <code>gem</code>(创业板) / <code>star</code>(科创板) / <code>bj</code>(北交所)</td>
+</tr>
+<tr>
+<td>industry_l1</td>
+<td>varchar(40)</td>
+<td>申万一级行业</td>
+</tr>
+<tr>
+<td>industry_l2</td>
+<td>varchar(40)</td>
+<td>申万二级行业</td>
+</tr>
+<tr>
+<td>industry_l3</td>
+<td>varchar(40)</td>
+<td>申万三级行业</td>
+</tr>
+<tr>
+<td>list_date</td>
+<td>date</td>
+<td>上市日期</td>
+</tr>
+<tr>
+<td>delist_date</td>
+<td>date</td>
+<td>退市日期，未退市为 NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>varchar(8)</td>
+<td><code>normal</code> / <code>st</code> / <code>*st</code> / <code>suspended</code> / <code>delisted</code></td>
+</tr>
+<tr>
+<td>total_share</td>
+<td>bigint</td>
+<td>总股本（股）</td>
+</tr>
+<tr>
+<td>float_share</td>
+<td>bigint</td>
+<td>流通股本（股）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="financial_report">financial_report — 财务报表<a class="headerlink" href="#financial_report" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/financial.parquet</code></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>单位</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td>varchar(10)</td>
+<td>—</td>
+<td>股票代码</td>
+</tr>
+<tr>
+<td>period</td>
+<td>varchar(8)</td>
+<td>—</td>
+<td>报告期，如 <code>'2025Q3'</code></td>
+</tr>
+<tr>
+<td>ann_date</td>
+<td>date</td>
+<td>—</td>
+<td>公告披露日期（用于无未来函数对齐）</td>
+</tr>
+<tr>
+<td>revenue</td>
+<td>double</td>
+<td>元</td>
+<td>营业收入</td>
+</tr>
+<tr>
+<td>net_profit</td>
+<td>double</td>
+<td>元</td>
+<td>归母净利润</td>
+</tr>
+<tr>
+<td>op_profit</td>
+<td>double</td>
+<td>元</td>
+<td>营业利润</td>
+</tr>
+<tr>
+<td>total_assets</td>
+<td>double</td>
+<td>元</td>
+<td>总资产</td>
+</tr>
+<tr>
+<td>total_liab</td>
+<td>double</td>
+<td>元</td>
+<td>总负债</td>
+</tr>
+<tr>
+<td>total_equity</td>
+<td>double</td>
+<td>元</td>
+<td>股东权益合计</td>
+</tr>
+<tr>
+<td>op_cash_flow</td>
+<td>double</td>
+<td>元</td>
+<td>经营活动现金流净额</td>
+</tr>
+<tr>
+<td>eps</td>
+<td>double</td>
+<td>元</td>
+<td>每股收益</td>
+</tr>
+<tr>
+<td>roe</td>
+<td>double</td>
+<td>小数</td>
+<td>净资产收益率</td>
+</tr>
+<tr>
+<td>...</td>
+<td></td>
+<td></td>
+<td>其余字段见 SCHEMAS/financial_full.md</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键约束</strong>：
+- 任何使用财务数据的代码必须按 <code>ann_date</code> 对齐，不允许按 <code>period</code> 直接 join
+- 后续公告修正旧报告时，新数据覆盖旧数据，原数据进 <code>financial_revisions/</code></p>
+<hr>
+<h2 id="factors_daily">factors_daily — 截面因子宽表<a class="headerlink" href="#factors_daily" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/factors_daily.parquet</code>，按 <code>date</code> 分区。</p>
+<p>主键：<code>(date, code)</code></p>
+<p>字段命名规范：<code>{类别}_{指标}_{窗口}_{修饰}</code></p>
+<table>
+<thead>
+<tr>
+<th>前缀</th>
+<th>类别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tech_</code></td>
+<td>技术指标</td>
+</tr>
+<tr>
+<td><code>fund_</code></td>
+<td>基本面</td>
+</tr>
+<tr>
+<td><code>flow_</code></td>
+<td>资金流</td>
+</tr>
+<tr>
+<td><code>sent_</code></td>
+<td>舆情/情绪</td>
+</tr>
+<tr>
+<td><code>risk_</code></td>
+<td>风控类（波动、流动性）</td>
+</tr>
+<tr>
+<td><code>meta_</code></td>
+<td>元数据（行业、市值分位）</td>
+</tr>
+</tbody>
+</table>
+<p>具体因子见 <a href="../04_domain/FACTOR_BOOK.html"><code>FACTOR_BOOK.md</code></a>。</p>
+<hr>
+<h2 id="signals">signals — 策略信号日志<a class="headerlink" href="#signals" title="Permanent link">#</a></h2>
+<p>见 <a href="../02_api/signal-schema.html"><code>signal-schema.md</code></a> 的"持久化 Schema"章节。</p>
+<hr>
+<h2 id="north_money">north_money — 北向资金<a class="headerlink" href="#north_money" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/north_money.parquet</code></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>单位</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date</td>
+<td>date</td>
+<td>—</td>
+<td>交易日</td>
+</tr>
+<tr>
+<td>code</td>
+<td>varchar(10)</td>
+<td>—</td>
+<td>股票代码</td>
+</tr>
+<tr>
+<td>hold_share</td>
+<td>bigint</td>
+<td>股</td>
+<td>北向持股数量</td>
+</tr>
+<tr>
+<td>hold_market_value</td>
+<td>double</td>
+<td>元</td>
+<td>北向持股市值</td>
+</tr>
+<tr>
+<td>hold_ratio</td>
+<td>double</td>
+<td>小数</td>
+<td>占流通股比例</td>
+</tr>
+<tr>
+<td>net_inflow</td>
+<td>double</td>
+<td>元</td>
+<td>当日净流入金额（含 NaN 表示当日不在标的内）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="dragon_tiger">dragon_tiger — 龙虎榜<a class="headerlink" href="#dragon_tiger" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/dragon_tiger.parquet</code></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date</td>
+<td>date</td>
+<td>上榜日期</td>
+</tr>
+<tr>
+<td>code</td>
+<td>varchar(10)</td>
+<td>股票代码</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>varchar(40)</td>
+<td>上榜原因（涨幅偏离、振幅、换手率等）</td>
+</tr>
+<tr>
+<td>buyer_top5</td>
+<td>json</td>
+<td>买入前 5 营业部</td>
+</tr>
+<tr>
+<td>seller_top5</td>
+<td>json</td>
+<td>卖出前 5 营业部</td>
+</tr>
+<tr>
+<td>net_buy</td>
+<td>double</td>
+<td>净买入（元）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="calendar">calendar — 交易日历<a class="headerlink" href="#calendar" title="Permanent link">#</a></h2>
+<p>存储路径：<code>data/processed/calendar.parquet</code></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date</td>
+<td>date</td>
+<td>日期</td>
+</tr>
+<tr>
+<td>is_trading</td>
+<td>tinyint</td>
+<td>是否交易日</td>
+</tr>
+<tr>
+<td>pre_close_date</td>
+<td>date</td>
+<td>上一交易日</td>
+</tr>
+<tr>
+<td>next_open_date</td>
+<td>date</td>
+<td>下一交易日</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="meta">meta — 系统元数据<a class="headerlink" href="#meta" title="Permanent link">#</a></h2>
+<p><code>data/meta/last_update.json</code>：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;kline_daily_qfq&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;last_date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-05-09&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-05-09T17:15:23+08:00&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;financial&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;last_period&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2025Q3&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;last_ann_date&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2025-10-30&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;updated_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-05-09T17:08:11+08:00&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_3">字段命名规范<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<p>新增字段必须遵守：</p>
+<ol>
+<li><strong>snake_case</strong>，全小写，下划线分隔</li>
+<li><strong>类别前缀</strong>：因子表用 <code>tech_/fund_/flow_/sent_/risk_/meta_</code></li>
+<li><strong>窗口与单位后缀</strong>：<code>_5d</code>（5 日）、<code>_pct</code>（小数百分比）、<code>_yi</code>（亿元）</li>
+<li><strong>避免歧义</strong>：如 <code>pe_ttm</code> 比 <code>pe</code> 好；<code>market_cap_total_yi</code> 比 <code>mc</code> 好</li>
+<li><strong>必须登记</strong>：新字段加入本字典与 <code>FACTOR_BOOK.md</code>，否则不允许写入存储</li>
+</ol>
+<hr>
+<h2 id="_4">修订历史<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>修订人</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-09</td>
+<td>v1.0</td>
+<td>项目作者</td>
+<td>初版</td>
+</tr>
+</tbody>
+</table>
+    </article>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADR 0001 — 存储层选用 DuckDB + Parquet · stock-analysis docs</title>
+<link rel="stylesheet" href="../../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../../01_architecture/adr/0001-storage-duckdb.html" class="active">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../../03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="../../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../../index.html">docs</a> / <a href="../../01_architecture/index.html">01_architecture</a> / <a href="../../01_architecture/adr/index.html">adr</a> / 0001-storage-duckdb.html</div>
+    <article class="content">
+<h1 id="adr-0001-duckdb-parquet">ADR 0001 — 存储层选用 DuckDB + Parquet<a class="headerlink" href="#adr-0001-duckdb-parquet" title="Permanent link">#</a></h1>
+<ul>
+<li><strong>状态</strong>：Accepted</li>
+<li><strong>日期</strong>：2026-05-09</li>
+<li><strong>决策者</strong>：项目作者</li>
+</ul>
+<h2 id="_1">背景<a class="headerlink" href="#_1" title="Permanent link">#</a></h2>
+<p>A股全市场日线 5000+ 股票 × 10 年 × 250 交易日 ≈ 1200 万行；加上财务、资金流、因子表，总数据量在数 GB 级。访问模式以"批量读 + 列上聚合"为主（按日期、按股票切片，计算技术指标），事务性极弱（个人单机使用，无并发写入）。需要一个零运维、查询快、原生支持时序与列式分析的存储方案。</p>
+<h2 id="_2">选项<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p><strong>选项 A — SQLite</strong>：零运维，单文件。但行存、单线程、对大表的列聚合性能差；不支持原生 Parquet。</p>
+<p><strong>选项 B — PostgreSQL</strong>：成熟、事务强、生态广。但 OLAP 查询慢（除非加 Citus / TimescaleDB），需要单独运维数据库进程，对单机个人项目过重。</p>
+<p><strong>选项 C — DuckDB + Parquet</strong>：嵌入式 OLAP 数据库，列存，向量化执行；可直接 SQL 查询 Parquet 文件零导入；零运维。生态较新但活跃。</p>
+<p><strong>选项 D — ClickHouse</strong>：列存王者，性能最强。但单机部署复杂，运维成本高，对个人项目过重。</p>
+<h2 id="_3">决定<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<p>选 <strong>C：DuckDB + Parquet</strong>。</p>
+<p>理由：访问模式天然契合列存 + OLAP；零运维匹配单人项目；Parquet 物理文件格式开放，未来切到任何引擎都不需要数据迁移；DuckDB Python 集成简单（<code>duckdb.query("...").df()</code> 直接得 DataFrame）。</p>
+<h2 id="_4">后果<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p><strong>好处</strong>：
+- 零运维，无单独进程
+- 全市场全表扫描在秒级完成
+- Parquet 文件易备份、易跨语言读取（R、Spark 也能读）
+- 与 pandas 互操作零成本</p>
+<p><strong>代价</strong>：
+- 不适合高并发事务（本项目无此需求）
+- DuckDB 还相对年轻，遇到边缘 Bug 需要自己绕</p>
+<p><strong>重新评估时机</strong>：
+- 数据量增长到单机内存装不下（&gt;32 GB）
+- 引入多用户并发写入需求
+- 接入实时流数据（毫秒级写入）</p>
+<p>任一条触发时，重新考虑 ClickHouse 或 PostgreSQL+TimescaleDB。</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>

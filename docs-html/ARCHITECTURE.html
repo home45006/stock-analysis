@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股投资分析系统 — 系统架构设计文档 · stock-analysis docs</title>
+<link rel="stylesheet" href="_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="ARCHITECTURE.html" class="active">A股投资分析系统 — 系统架构设计文档</a>
+<a href="DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="03_data/DATA_QUALITY_RULES.html">数据校验规则</a>
+<a href="03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="05_dev/CODING_STYLE.html">代码规范</a>
+<a href="05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="index.html">docs</a> / ARCHITECTURE.html</div>
+    <article class="content">
+<h1 id="a">A股投资分析系统 — 系统架构设计文档<a class="headerlink" href="#a" title="Permanent link">#</a></h1>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>A股投资分析系统（stock-analysis）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文档版本</td>
+<td>v1.0</td>
+</tr>
+<tr>
+<td>编写日期</td>
+<td>2026-05-09</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>设计稿</td>
+</tr>
+<tr>
+<td>适用读者</td>
+<td>项目作者（个人开发者）、未来贡献者、复盘审阅者</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="0">0. 文档说明<a class="headerlink" href="#0" title="Permanent link">#</a></h2>
+<p>本文档描述系统的<strong>架构设计</strong>而非实现细节。它回答四个问题：系统要做什么、由哪些部分组成、各部分如何协作、为什么这么选。具体的接口签名、参数清单、配置项详表放在 <code>docs/api/</code> 与 <code>docs/configs/</code> 中，不在本文档范围内。</p>
+<hr>
+<h2 id="1">1. 系统目标与非目标<a class="headerlink" href="#1" title="Permanent link">#</a></h2>
+<h3 id="11">1.1 业务目标<a class="headerlink" href="#11" title="Permanent link">#</a></h3>
+<p>为波段/趋势风格的个人投资者提供一个<strong>可解释、可回测、可审计</strong>的 A股决策辅助系统。系统每天在收盘后处理全市场数据，输出选股候选、信号解释、风险告警，并支持任意策略在历史数据上的回测验证。</p>
+<p>成功的标准有三条：信号可复现（同样输入产出同样输出）、信号可解释（每个建议附带触发原因）、策略可验证（每个策略有完整的回测报告）。</p>
+<h3 id="12">1.2 非目标<a class="headerlink" href="#12" title="Permanent link">#</a></h3>
+<p>系统不追求高频交易（最小时间粒度为日线），不做实盘下单（仅做信号输出），不引入需要 GPU 的深度学习模型（保持 CPU 可跑），不构建多用户/多租户能力（单人单机使用）。这些边界让架构可以保持极简。</p>
+<h3 id="13">1.3 关键约束<a class="headerlink" href="#13" title="Permanent link">#</a></h3>
+<p>A股市场的特殊性是架构必须正面应对的约束：T+1 交易、涨跌停限制、ST 股票特殊规则、停复牌、分红送转复权、财务数据按公告日对齐而非报告期。任何忽略这些约束的设计都会在实盘中失效。同时数据源 AKShare 是免费但有不稳定与限速风险的接口，系统必须容忍单次抓取失败、支持断点续传与缓存。</p>
+<hr>
+<h2 id="2">2. 架构总览<a class="headerlink" href="#2" title="Permanent link">#</a></h2>
+<h3 id="21">2.1 分层视图<a class="headerlink" href="#21" title="Permanent link">#</a></h3>
+<p>系统采用经典的<strong>六层分层架构</strong>，自下而上分别是数据采集层、数据存储层、特征计算层、策略与回测层、决策融合层、应用与交互层。每一层只依赖其下层的接口，不跨层调用。</p>
+<div class="highlight"><pre><span></span><code>flowchart TB
+    subgraph L6[&quot;L6 应用与交互层&quot;]
+        UI[Streamlit Dashboard]
+        Notify[邮件/钉钉告警]
+        CLI[CLI 命令行工具]
+    end
+    subgraph L5[&quot;L5 决策融合层&quot;]
+        Screener[多策略选股器]
+        Risk[风控过滤器]
+        Ranker[综合打分排序]
+    end
+    subgraph L4[&quot;L4 策略与回测层&quot;]
+        Strategy[策略库]
+        Backtest[回测引擎]
+        Metrics[绩效评估]
+    end
+    subgraph L3[&quot;L3 特征计算层&quot;]
+        TechInd[技术指标]
+        Funda[基本面打分]
+        Sentiment[资金/舆情因子]
+    end
+    subgraph L2[&quot;L2 数据存储层&quot;]
+        DuckDB[(DuckDB 查询层)]
+        Parquet[(Parquet 文件)]
+        Cache[(本地缓存)]
+    end
+    subgraph L1[&quot;L1 数据采集层&quot;]
+        Fetcher[AKShare Fetcher]
+        Updater[增量更新器]
+        Validator[数据校验]
+    end
+
+    L1 --&gt; L2 --&gt; L3 --&gt; L4 --&gt; L5 --&gt; L6
+</code></pre></div>
+
+<h3 id="22">2.2 设计原则<a class="headerlink" href="#22" title="Permanent link">#</a></h3>
+<p><strong>单向数据流</strong>。数据严格自下而上流动，上层不写下层。Dashboard 不能直接写数据库，必须通过明确的接口请求计算或读取。这避免了状态散落与隐式耦合。</p>
+<p><strong>计算与存储分离</strong>。所有原始与中间数据沉淀到 Parquet 文件，DuckDB 作为统一查询层。计算模块不直接读文件，统一通过 <code>loader.py</code> 的 SQL/DataFrame 接口访问数据。换存储引擎时只需改 <code>loader.py</code>。</p>
+<p><strong>策略即插即用</strong>。每个策略实现统一基类 <code>Strategy</code>，对外暴露 <code>generate_signals(df) -&gt; SignalSet</code> 单一接口。新增策略不修改任何现有代码。</p>
+<p><strong>可解释优于精度</strong>。任何信号必须能用一句中文说清"为什么"。复杂模型（如机器学习分类器）只在能输出特征重要性的前提下使用。</p>
+<p><strong>幂等与可重放</strong>。所有数据更新与信号生成支持按日期重跑，结果一致。日志与中间结果留痕，便于事后复盘。</p>
+<hr>
+<h2 id="3">3. 模块设计<a class="headerlink" href="#3" title="Permanent link">#</a></h2>
+<h3 id="31-l1">3.1 L1 数据采集层<a class="headerlink" href="#31-l1" title="Permanent link">#</a></h3>
+<p>数据采集层封装 AKShare，对上层屏蔽接口细节、限速、失败重试。核心组件是 <code>Fetcher</code>（无状态的接口封装）、<code>Updater</code>（有状态的增量更新调度器）、<code>Validator</code>（数据完整性校验）。</p>
+<p><code>Fetcher</code> 提供按数据类型分组的方法，例如 <code>fetch_kline_daily(code, start, end)</code>、<code>fetch_financial_report(code, period)</code>、<code>fetch_north_money(date)</code>。所有方法返回 pandas DataFrame，列名与单位在文档中固定。Fetcher 内置令牌桶限速（默认每秒 5 请求）和指数退避重试（最多 3 次）。</p>
+<p><code>Updater</code> 负责"今天该抓什么"。它读取上次更新元数据（保存在 <code>data/meta/last_update.json</code>），计算需要抓取的日期与股票范围，调用 Fetcher 完成抓取后写入 L2 存储层，并更新元数据。Updater 必须支持断点续传：如果中途失败，下次运行只补抓未完成部分。</p>
+<p><code>Validator</code> 在写入前做基本校验：日线 OHLCV 字段非空、价格大于零、High≥Low、成交量为非负整数。校验失败的数据进入 <code>data/quarantine/</code> 隔离区并记录告警，不污染主数据。</p>
+<h3 id="32-l2">3.2 L2 数据存储层<a class="headerlink" href="#32-l2" title="Permanent link">#</a></h3>
+<p>存储层采用 <strong>Parquet（列存文件） + DuckDB（嵌入式分析数据库）</strong> 的组合。Parquet 提供压缩高、读取快、跨语言、易备份的物理存储；DuckDB 提供 SQL 查询能力且能直接查询 Parquet 文件，零导入成本。</p>
+<p>物理目录结构按数据类型与日期分区：</p>
+<div class="highlight"><pre><span></span><code>data/
+├── raw/                         # 原始抓取（保留以备追溯）
+│   ├── kline_daily/year=2026/month=05/*.parquet
+│   ├── financial/period=2026Q1/*.parquet
+│   └── north_money/date=2026-05-08.parquet
+├── processed/                   # 清洗复权后的标准数据
+│   ├── kline_daily_qfq.parquet  # 前复权日线（全市场单文件）
+│   ├── factors_daily.parquet    # 截面因子表
+│   └── universe.parquet         # 可交易股票池快照
+├── meta/
+│   └── last_update.json         # 增量更新元数据
+└── cache/                       # 计算中间结果（可清空）
+</code></pre></div>
+
+<p>对外暴露 <code>loader.py</code> 作为统一访问接口，例如：</p>
+<div class="highlight"><pre><span></span><code><span class="n">loader</span><span class="o">.</span><span class="n">get_kline</span><span class="p">(</span><span class="n">codes</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">adjust</span><span class="o">=</span><span class="s1">&#39;qfq&#39;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+<span class="n">loader</span><span class="o">.</span><span class="n">get_factors</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">factor_names</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+<span class="n">loader</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">sql</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>   <span class="c1"># 透传到 DuckDB</span>
+</code></pre></div>
+
+<p>任何上层模块不允许直接读 Parquet 文件，必须通过 loader。这给未来切换到 ClickHouse 或云存储留出空间。</p>
+<h3 id="33-l3">3.3 L3 特征计算层<a class="headerlink" href="#33-l3" title="Permanent link">#</a></h3>
+<p>特征层把原始数据转换为可被策略消费的"因子"。每日产出一张<strong>截面因子宽表</strong> <code>factors_daily.parquet</code>，每行是一只股票一天，列是所有因子。这是后续所有策略与选股的统一输入。</p>
+<p>因子分三大类。<strong>技术指标</strong>由 <code>indicators/technical.py</code> 用 ta-lib 与 pandas 实现，包括 MA/EMA/MACD/RSI/BOLL/KDJ/ATR、量比、换手率、N 日新高新低标记。<strong>基本面打分</strong>由 <code>fundamentals/scorer.py</code> 实现，输出 PE/PB 行业分位、ROE 趋势、营收&amp;利润增速、现金流质量评分。<strong>资金与舆情</strong>由 <code>sentiment/</code> 实现，包括北向持股变化、龙虎榜上榜频率、近 5 日新闻情绪极性（可选 LLM 打分）。</p>
+<p>因子计算严格遵守<strong>无未来函数</strong>原则：t 日的因子只能使用 t 日及之前的数据。基本面因子按公告日对齐，不按报告期对齐。代码层面通过 <code>as_of</code> 参数强制传入截止日期，禁止使用 <code>latest()</code> 这类无时间约束的函数。</p>
+<h3 id="34-l4">3.4 L4 策略与回测层<a class="headerlink" href="#34-l4" title="Permanent link">#</a></h3>
+<p>策略层定义统一的 <code>Strategy</code> 基类，对外暴露三个方法：<code>generate_signals(date) -&gt; SignalSet</code>（生成当日信号）、<code>describe(signal) -&gt; str</code>（解释信号触发原因）、<code>config_schema() -&gt; dict</code>（声明可配置参数）。</p>
+<div class="highlight"><pre><span></span><code>classDiagram
+    class Strategy {
+        &lt;&lt;abstract&gt;&gt;
+        +name: str
+        +generate_signals(date) SignalSet
+        +describe(signal) str
+        +config_schema() dict
+    }
+    class TrendMA {
+        +short_window: int
+        +long_window: int
+    }
+    class MACDMomentum {
+        +fast: int
+        +slow: int
+        +signal: int
+    }
+    class OversoldRebound
+    class IndustryRotation
+    Strategy &lt;|-- TrendMA
+    Strategy &lt;|-- MACDMomentum
+    Strategy &lt;|-- OversoldRebound
+    Strategy &lt;|-- IndustryRotation
+</code></pre></div>
+
+<p><code>SignalSet</code> 是一个标准化的数据结构：<code>{code, action(buy/sell/hold), score, reason, generated_at}</code>。这是所有策略对外的唯一输出契约。</p>
+<p>回测引擎选用 <strong>vectorbt</strong> 作为主框架（向量化、快、适合参数扫描），保留 backtrader 作为事件驱动场景的备选。回测引擎封装在 <code>backtest/engine.py</code>，对外接口为 <code>run_backtest(strategy, universe, start, end, capital, costs) -&gt; BacktestResult</code>。</p>
+<p>回测必须包含真实的交易成本：印花税（卖出 0.05%）、佣金（默认万 2.5，最低 5 元）、滑点（默认买卖各 0.1%）。同时强制实现三条约束：T+1（当日买入次日才能卖）、涨跌停拒单（涨停板买入失败、跌停板卖出失败）、停牌跳过。这三条任意缺失，回测结果都会偏离实盘。</p>
+<p>绩效评估 <code>metrics.py</code> 计算累计收益、年化收益、最大回撤、夏普比、卡玛比、胜率、盈亏比，与基准（默认沪深300）对比。</p>
+<h3 id="35-l5">3.5 L5 决策融合层<a class="headerlink" href="#35-l5" title="Permanent link">#</a></h3>
+<p>单一策略的信号往往噪声大。决策层负责把多个策略的信号融合为最终的"今日关注列表"。</p>
+<p><code>Screener</code> 收集所有启用策略当日的 <code>SignalSet</code>，按股票聚合：一只股票被几个策略同时看好、各自打多少分、触发原因是什么。<code>Risk</code> 过滤器在此之上做硬性剔除：剔除 ST/退市风险、停牌、上市不足 60 天、近期重大违规公告、流动性不足（日均成交额 &lt; 5000 万）、波动过大（30 日年化波动率 &gt; 80%）。<code>Ranker</code> 对剩余候选做综合打分排序，输出 Top N 关注列表。</p>
+<p>融合公式默认采用加权平均：<code>final_score = Σ(strategy_weight × strategy_score)</code>。权重在 <code>config/strategies/weights.yaml</code> 中配置，便于回测调优。未来可替换为更复杂的组合优化器（如均值-方差优化），接口保持不变。</p>
+<h3 id="36-l6">3.6 L6 应用与交互层<a class="headerlink" href="#36-l6" title="Permanent link">#</a></h3>
+<p>Dashboard 用 Streamlit 实现，至少包含市场概览、选股结果、自选股监控、策略回测四个页面。所有页面只调用 L2~L5 暴露的只读接口，不持有业务逻辑。这意味着 CLI 工具与 Web 界面共享同一套底层。</p>
+<p>告警模块支持邮件（SMTP）与钉钉机器人 Webhook 两种渠道，默认在收盘后信号生成完成时推送。CLI 工具用 <code>typer</code> 实现，覆盖数据更新、回测、信号生成、报告导出四个常用动作，例如 <code>stock-cli update --since 2026-05-01</code>。</p>
+<hr>
+<h2 id="4">4. 数据模型<a class="headerlink" href="#4" title="Permanent link">#</a></h2>
+<h3 id="41">4.1 核心实体关系<a class="headerlink" href="#41" title="Permanent link">#</a></h3>
+<div class="highlight"><pre><span></span><code>erDiagram
+    STOCK ||--o{ KLINE_DAILY : has
+    STOCK ||--o{ FINANCIAL_REPORT : publishes
+    STOCK ||--o{ FACTOR_DAILY : &quot;computes per day&quot;
+    STOCK }o--|| INDUSTRY : &quot;belongs to&quot;
+    STRATEGY ||--o{ SIGNAL : generates
+    SIGNAL }o--|| STOCK : &quot;refers to&quot;
+    BACKTEST_RUN ||--o{ TRADE : produces
+    BACKTEST_RUN }o--|| STRATEGY : &quot;tests&quot;
+</code></pre></div>
+
+<h3 id="42">4.2 关键表结构<a class="headerlink" href="#42" title="Permanent link">#</a></h3>
+<p><code>kline_daily_qfq</code>（前复权日线，全市场所有股票全部历史）的字段为：<code>date, code, open, high, low, close, volume, amount, turnover, is_trading</code>。<code>is_trading</code> 字段标记当日是否正常交易，停牌日期记为 0。</p>
+<p><code>factors_daily</code>（每日截面因子表）的字段为：<code>date, code</code> 主键，加上数十列因子。命名规范是 <code>{类别}_{指标}_{窗口}</code>，如 <code>tech_ma5</code>、<code>tech_rsi14</code>、<code>fund_pe_pct_ind</code>（行业 PE 分位）、<code>flow_north_5d_chg</code>。</p>
+<p><code>signals</code>（策略信号日志）的字段为：<code>generated_at, strategy_name, code, action, score, reason_json, params_hash</code>。<code>params_hash</code> 记录生成此信号时的策略参数版本，用于事后追溯。</p>
+<p><code>backtest_runs</code>（回测记录）的字段为：<code>run_id, strategy_name, params_json, universe, start, end, metrics_json, created_at</code>，配套 <code>backtest_trades</code> 记录每笔模拟交易。</p>
+<h3 id="43">4.3 时间一致性<a class="headerlink" href="#43" title="Permanent link">#</a></h3>
+<p>所有时间字段统一用 UTC+8（A股交易所时区），日级数据用 <code>date</code> 类型而非 <code>timestamp</code>。任何跨日的滚动计算必须以"自然交易日"为单位（跳过周末与节假日），交易日历从 AKShare 获取后缓存到 <code>data/calendar.parquet</code>。</p>
+<hr>
+<h2 id="5">5. 关键流程<a class="headerlink" href="#5" title="Permanent link">#</a></h2>
+<h3 id="51">5.1 每日收盘后批处理<a class="headerlink" href="#51" title="Permanent link">#</a></h3>
+<div class="highlight"><pre><span></span><code>sequenceDiagram
+    autonumber
+    participant Cron as 调度器
+    participant Up as Updater
+    participant L2 as 存储层
+    participant L3 as 特征层
+    participant L4 as 策略层
+    participant L5 as 融合层
+    participant N as 通知
+
+    Cron-&gt;&gt;Up: 17:00 触发更新
+    Up-&gt;&gt;Up: 读取 last_update 元数据
+    Up-&gt;&gt;L2: 抓取并写入今日日线/资金流
+    L2--&gt;&gt;Up: 写入完成
+    Up-&gt;&gt;L3: 触发因子重算 (today)
+    L3-&gt;&gt;L2: 读取近 N 日数据
+    L3-&gt;&gt;L2: 写入 factors_daily
+    L3--&gt;&gt;L4: 通知策略层
+    L4-&gt;&gt;L4: 各策略并行 generate_signals
+    L4-&gt;&gt;L5: 推送 SignalSet 集合
+    L5-&gt;&gt;L5: 风控过滤 + 综合打分
+    L5-&gt;&gt;L2: 写入 signals 表
+    L5-&gt;&gt;N: 推送 Top N 关注列表
+    N--&gt;&gt;Cron: 完成
+</code></pre></div>
+
+<p>整个流程需要在 17:00 启动后 15 分钟内完成，否则说明数据规模或计算复杂度需要优化。任意步骤失败都不影响下一日重跑。</p>
+<h3 id="52">5.2 策略回测流程<a class="headerlink" href="#52" title="Permanent link">#</a></h3>
+<p>回测是离线、按需触发的。用户在 Dashboard 选定策略、参数、股票池、时间窗口后，请求被发送到 <code>backtest/engine.py</code>。引擎从 L2 拉取所需数据、调用策略生成完整时间段的信号、按 T+1 与涨跌停规则模拟撮合、计算绩效指标、写入 <code>backtest_runs</code> 表，最终返回结果给前端渲染净值曲线、回撤曲线、交易明细。</p>
+<h3 id="53">5.3 数据回溯与修正<a class="headerlink" href="#53" title="Permanent link">#</a></h3>
+<p>A股财务数据存在事后修正（如年报追溯调整）。系统每日会重新拉取最近 N 个报告期的财务数据，与已有数据比对，差异超过阈值时记录到 <code>data/audit/financial_revisions.parquet</code> 并触发告警。这避免了"用了被修正前的数据做回测"的偏差。</p>
+<hr>
+<h2 id="6">6. 技术选型与权衡<a class="headerlink" href="#6" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>决策点</th>
+<th>选择</th>
+<th>替代方案</th>
+<th>权衡说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据源</td>
+<td>AKShare</td>
+<td>Tushare / Wind</td>
+<td>AKShare 免费、覆盖广、社区活跃；Tushare Pro 数据更规范但部分接口需积分；Wind 专业但贵</td>
+</tr>
+<tr>
+<td>存储</td>
+<td>Parquet + DuckDB</td>
+<td>SQLite / PostgreSQL / ClickHouse</td>
+<td>DuckDB 零运维、原生支持 Parquet、列存查询飞快；PG 适合事务但 OLAP 慢；CH 强但单机过重</td>
+</tr>
+<tr>
+<td>回测框架</td>
+<td>vectorbt（主） + backtrader（备）</td>
+<td>zipline / bt</td>
+<td>vectorbt 快且适合参数扫描；backtrader 贴近实盘事件驱动；zipline 老旧维护差</td>
+</tr>
+<tr>
+<td>技术指标</td>
+<td>ta-lib</td>
+<td>pandas-ta / 手写</td>
+<td>ta-lib 是行业标准、C 实现、快；pandas-ta 纯 Python 慢；手写易错</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>Streamlit</td>
+<td>Dash / FastAPI+Vue</td>
+<td>Streamlit 几十行出原型；Dash 自由度高但模板代码多；前后端分离对单人项目过重</td>
+</tr>
+<tr>
+<td>调度</td>
+<td>APScheduler + cron</td>
+<td>Airflow / Prefect</td>
+<td>单人单机不需要 DAG 引擎，cron + Python 足够</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>yaml + pydantic</td>
+<td>json / toml</td>
+<td>yaml 可读性好，pydantic 提供类型校验</td>
+</tr>
+<tr>
+<td>包管理</td>
+<td>uv</td>
+<td>poetry / pip</td>
+<td>uv 速度快、锁文件稳定、未来已来</td>
+</tr>
+</tbody>
+</table>
+<p>每一处选择都符合"对单人项目最简、对未来扩展不挡路"的原则。任何一项要替换，影响面被限制在一两个模块内。</p>
+<hr>
+<h2 id="7">7. 部署与运行<a class="headerlink" href="#7" title="Permanent link">#</a></h2>
+<h3 id="71">7.1 部署形态<a class="headerlink" href="#71" title="Permanent link">#</a></h3>
+<p>系统设计为<strong>单机单用户</strong>部署，运行在用户本机或一台个人云服务器上。无容器化是默认选项；如果用户希望隔离环境，提供 Dockerfile 但不强制。</p>
+<p>启动方式有三种：<code>stock-cli update</code> 触发数据更新，<code>stock-cli signal</code> 触发当日信号生成，<code>streamlit run apps/dashboard.py</code> 启动 Dashboard。生产环境用 cron 在每日 17:00 触发前两个命令、Dashboard 用 <code>tmux</code> 或 <code>systemd</code> 常驻。</p>
+<h3 id="72">7.2 资源需求<a class="headerlink" href="#72" title="Permanent link">#</a></h3>
+<p>冷启动全市场约 5000 只股票、10 年日线、Parquet 压缩后约 2-3 GB；财务数据约 500 MB；因子表约 1 GB。日常运行内存占用 &lt; 2 GB，CPU 4 核足够。回测大规模参数扫描时可能短时打满 CPU。</p>
+<h3 id="73">7.3 可观测性<a class="headerlink" href="#73" title="Permanent link">#</a></h3>
+<p>系统通过 <code>loguru</code> 输出结构化日志到 <code>logs/</code>，按天滚动。关键指标（每日抓取股票数、失败重试数、信号数、回测耗时）写入 <code>metrics/daily.parquet</code>，Dashboard 提供"系统健康"页面展示。任何异常通过告警渠道推送。</p>
+<hr>
+<h2 id="8">8. 性能、可靠性、可扩展性<a class="headerlink" href="#8" title="Permanent link">#</a></h2>
+<h3 id="81">8.1 性能目标<a class="headerlink" href="#81" title="Permanent link">#</a></h3>
+<ul>
+<li>单只股票任意时间段日线查询 &lt; 500 ms</li>
+<li>全市场日因子重算 &lt; 5 分钟</li>
+<li>端到端"收盘后流水线" &lt; 15 分钟</li>
+<li>单策略 5 年全市场回测 &lt; 30 秒（vectorbt 向量化）</li>
+</ul>
+<p>性能不达标时优先用 DuckDB 的列存与并行能力优化，其次考虑因子缓存与增量计算，最后才考虑改架构。</p>
+<h3 id="82">8.2 可靠性策略<a class="headerlink" href="#82" title="Permanent link">#</a></h3>
+<p>数据采集层的限速与重试已经覆盖接口级失败。文件系统层面，所有写入采用"写临时文件 → fsync → 原子 rename"模式，防止断电导致半截文件。每周自动备份 <code>data/processed/</code> 与 <code>data/meta/</code> 到外部位置（用户配置）。</p>
+<h3 id="83">8.3 扩展点<a class="headerlink" href="#83" title="Permanent link">#</a></h3>
+<p>未来可能的扩展方向已经在架构中预留接口。<strong>数据源切换</strong>只需新增 <code>Fetcher</code> 子类。<strong>新策略</strong>实现 <code>Strategy</code> 基类即可被自动发现。<strong>新存储引擎</strong>只需替换 <code>loader.py</code> 实现。<strong>实盘对接</strong>可在 L6 之上加一个独立的 <code>executor</code> 模块订阅 <code>signals</code> 表，不影响现有任何代码。<strong>多账户/多组合</strong>可通过引入 <code>portfolio_id</code> 字段在 L5 之上加一层路由实现，但这超出当前 v1.0 范围。</p>
+<hr>
+<h2 id="9">9. 风险与缓解<a class="headerlink" href="#9" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响</th>
+<th>缓解措施</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKShare 接口变更或限流加严</td>
+<td>数据更新中断</td>
+<td>数据源抽象层；保留原始抓取留底；启用 Tushare 备用通道</td>
+</tr>
+<tr>
+<td>财务数据事后修正</td>
+<td>回测引入未来偏差</td>
+<td>每日比对修正记录；回测以"当时可知"数据为准</td>
+</tr>
+<tr>
+<td>复权处理错误</td>
+<td>技术指标全部失真</td>
+<td>用 AKShare 自带的前复权数据；增加对照单元测试</td>
+</tr>
+<tr>
+<td>策略过拟合</td>
+<td>回测好看实盘亏损</td>
+<td>强制走出样本测试；参数敏感性分析；纸面跟踪 1-3 月</td>
+</tr>
+<tr>
+<td>政策黑天鹅</td>
+<td>系统信号失效</td>
+<td>风控层硬性熔断（最大单日回撤、最大持仓集中度）</td>
+</tr>
+<tr>
+<td>系统失败用户照单全收</td>
+<td>投资损失</td>
+<td>UI 显式标注"参考性质"；每个信号附带"反对意见"展示</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="10">10. 演进路径<a class="headerlink" href="#10" title="Permanent link">#</a></h2>
+<p><strong>v1.0（当前文档）</strong>：单机、日级、Streamlit Dashboard、四类基础策略、纸面跟单。</p>
+<p><strong>v1.5</strong>：增加分钟级数据支持（应对波段进出场时机）、引入因子分析报告（IC/IR、分组回测）、策略组合优化器（均值-方差、风险平价）。</p>
+<p><strong>v2.0</strong>：可选的实盘对接（券商 API）、多账户支持、移动端通知优化、引入轻量机器学习模型（XGBoost）做截面排序但保持特征可解释。</p>
+<p><strong>v3.0（远期）</strong>：可能引入事件驱动架构（Kafka/Redis Streams）支持准实时信号、多用户 SaaS 化（如果用户希望开放给朋友）。这一步会重写部分模块，因此当前架构只保留"不挡路"而不主动适配。</p>
+<hr>
+<h2 id="11_1">11. 附录<a class="headerlink" href="#11_1" title="Permanent link">#</a></h2>
+<h3 id="111">11.1 术语表<a class="headerlink" href="#111" title="Permanent link">#</a></h3>
+<p><strong>前复权</strong>：以最新价格为基准向历史调整，消除分红送转导致的价格断层，技术分析必须使用的口径。<strong>T+1</strong>：当日买入的股票次日才能卖出。<strong>未来函数</strong>：在 t 日的计算中使用了 t 日之后才知道的信息，会导致回测结果虚高。<strong>IC/IR</strong>：信息系数与信息比率，因子有效性的统计指标。<strong>夏普比</strong>：超额收益除以波动率，衡量风险调整后的收益。</p>
+<h3 id="112">11.2 决策日志<a class="headerlink" href="#112" title="Permanent link">#</a></h3>
+<p>任何后续对架构的重大调整应在 <code>docs/adr/</code> 目录下以 ADR（Architecture Decision Record）格式记录，包含背景、选项、决定、后果四要素。这保证未来回头看时知道"当初为什么这么做"。</p>
+<h3 id="113">11.3 待办<a class="headerlink" href="#113" title="Permanent link">#</a></h3>
+<p>本文档落地需要后续配套产出：模块详细接口文档、配置项详表、运维手册、回测报告模板、ADR 起始记录。这些不阻塞代码开发但需要在 v1.0 发布前补齐。</p>
+<hr>
+<blockquote>
+<p><strong>声明</strong>：本系统为个人决策辅助工具，所有信号、回测、报告均不构成投资建议。投资有风险，决策需独立。</p>
+</blockquote>
+    </article>
+  </main>
+</div>
+</body>
+</html>

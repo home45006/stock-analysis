@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据校验规则 · stock-analysis docs</title>
+<link rel="stylesheet" href="../_assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>📚 stock-analysis</h2>
+    <a href="../index.html">🏠 首页</a>
+    <div class="group">
+<div class="group-name">📑 顶层</div>
+<a href="../ARCHITECTURE.html">A股投资分析系统 — 系统架构设计文档</a>
+<a href="../DOCUMENTATION_PLAN.html">项目文档体系规划</a>
+</div>
+<div class="group">
+<div class="group-name">📋 总览</div>
+<a href="../00_overview/DEVELOPMENT_PLAN.html">开发计划</a>
+</div>
+<div class="group">
+<div class="group-name">🏛️ 架构</div>
+<a href="../01_architecture/adr/0001-storage-duckdb.html">ADR 0001 — 存储层选用 DuckDB + Parquet</a>
+<a href="../01_architecture/adr/0002-backtest-vectorbt.html">ADR 0002 — 回测主框架选用 vectorbt</a>
+<a href="../01_architecture/adr/0003-data-source-akshare.html">ADR 0003 — 数据源以 AKShare 为主、Tushare 为备</a>
+<a href="../01_architecture/adr/0004-factor-wide-table.html">ADR 0004 — 因子统一沉淀为每日截面宽表</a>
+<a href="../01_architecture/adr/0005-single-machine-deploy.html">ADR 0005 — 采用单机单用户部署，不引入容器编排</a>
+<a href="../01_architecture/adr/README.html">架构决策记录（ADR）</a>
+</div>
+<div class="group">
+<div class="group-name">🔌 API 契约</div>
+<a href="../02_api/backtest-api.html">Backtest 引擎 API 接口契约</a>
+<a href="../02_api/data-loader-api.html">Data Loader API 接口契约</a>
+<a href="../02_api/signal-schema.html">Signal Schema 信号数据契约</a>
+<a href="../02_api/strategy-base-api.html">Strategy 基类 API 接口契约</a>
+</div>
+<div class="group">
+<div class="group-name">💾 数据规范</div>
+<a href="../03_data/DATA_DICTIONARY.html">数据字典</a>
+<a href="../03_data/DATA_QUALITY_RULES.html" class="active">数据校验规则</a>
+<a href="../03_data/SCHEMAS/README.html">数据 Schema 定义</a>
+</div>
+<div class="group">
+<div class="group-name">📈 A股领域</div>
+<a href="../04_domain/FACTOR_BOOK.html">因子说明书</a>
+<a href="../04_domain/MARKET_RULES.html">A股市场规则速查</a>
+<a href="../04_domain/STRATEGY_BOOK.html">策略说明书</a>
+</div>
+<div class="group">
+<div class="group-name">🛠️ 开发规范</div>
+<a href="../05_dev/CODING_STYLE.html">代码规范</a>
+<a href="../05_dev/GIT_WORKFLOW.html">Git 工作流</a>
+<a href="../05_dev/PROJECT_STRUCTURE.html">项目目录结构</a>
+</div>
+<div class="group">
+<div class="group-name">🧪 测试与回测</div>
+<a href="../06_test/BACKTEST_VALIDATION.html">回测验证清单</a>
+<a href="../06_test/TEST_STRATEGY.html">测试策略</a>
+</div>
+<div class="group">
+<div class="group-name">⚙️ 运维</div>
+<a href="../07_ops/CONFIG_REFERENCE.html">配置项详表</a>
+</div>
+<div class="group">
+<div class="group-name">📔 流程模板</div>
+<a href="../09_process/BACKTEST_REPORT_TEMPLATE.html">回测报告模板</a>
+<a href="../09_process/E2E_DEMO_REPORT.html">端到端流水线验证报告（合成数据）</a>
+<a href="../09_process/INVESTMENT_JOURNAL_TEMPLATE.html">投资复盘日志模板</a>
+<a href="../09_process/STRATEGY_COMPARISON_DEMO.html">4 策略 5 年回测对比（合成数据）</a>
+</div>
+  </aside>
+  <main class="main">
+    <div class="breadcrumb"><a href="../index.html">docs</a> / <a href="../03_data/index.html">03_data</a> / DATA_QUALITY_RULES.html</div>
+    <article class="content">
+<h1 id="_1">数据校验规则<a class="headerlink" href="#_1" title="Permanent link">#</a></h1>
+<blockquote>
+<p>Validator 模块的执行依据。所有从 Fetcher 抓取的数据必须通过本文档定义的校验后才能写入主存储。校验失败的数据进入 <code>data/quarantine/</code> 隔离区并触发告警。</p>
+</blockquote>
+<hr>
+<h2 id="_2">校验层次<a class="headerlink" href="#_2" title="Permanent link">#</a></h2>
+<p>按严重程度分三档：</p>
+<ul>
+<li><strong>HARD（硬规则）</strong>：违反则<strong>拒绝写入</strong>主表，进隔离区，告警</li>
+<li><strong>SOFT（软规则）</strong>：违反则<strong>写入但打标</strong>，记录到 <code>data/audit/</code>，告警</li>
+<li><strong>INFO（提示）</strong>：仅记录到日志，不告警</li>
+</ul>
+<hr>
+<h2 id="kline_daily_qfq">kline_daily_qfq 校验<a class="headerlink" href="#kline_daily_qfq" title="Permanent link">#</a></h2>
+<h3 id="hard">HARD<a class="headerlink" href="#hard" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1</td>
+<td><code>date</code> 不为空且为合法交易日</td>
+</tr>
+<tr>
+<td>K2</td>
+<td><code>code</code> 6 位数字字符串</td>
+</tr>
+<tr>
+<td>K3</td>
+<td><code>open, high, low, close</code> 都不为空，且 &gt; 0</td>
+</tr>
+<tr>
+<td>K4</td>
+<td><code>high &gt;= max(open, close)</code> 且 <code>low &lt;= min(open, close)</code></td>
+</tr>
+<tr>
+<td>K5</td>
+<td><code>high &gt;= low</code></td>
+</tr>
+<tr>
+<td>K6</td>
+<td><code>volume &gt;= 0</code>，<code>amount &gt;= 0</code></td>
+</tr>
+<tr>
+<td>K7</td>
+<td>当日 <code>is_trading=1</code> 时 <code>volume &gt; 0</code>（停牌当日成交量必为 0）</td>
+</tr>
+<tr>
+<td>K8</td>
+<td>同一 <code>(date, code)</code> 不允许重复</td>
+</tr>
+</tbody>
+</table>
+<h3 id="soft">SOFT<a class="headerlink" href="#soft" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+<th>触发处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K9</td>
+<td>当日涨跌幅 |pct_change| ≤ 板块涨跌停限制 + 0.5% 容错</td>
+<td>记录"疑似复权错误"</td>
+</tr>
+<tr>
+<td>K10</td>
+<td>当日 <code>volume &gt; 0</code> 但 <code>amount == 0</code>（或反之）</td>
+<td>记录"成交数据矛盾"</td>
+</tr>
+<tr>
+<td>K11</td>
+<td>与前一交易日相比，<code>close</code> 变化超过该股票 30 日波动率的 5 倍</td>
+<td>记录"异常波动"</td>
+</tr>
+<tr>
+<td>K12</td>
+<td>与上次抓取相比，历史数据发生变化</td>
+<td>记录"历史数据被修改"</td>
+</tr>
+</tbody>
+</table>
+<h3 id="info">INFO<a class="headerlink" href="#info" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K13</td>
+<td><code>turnover &gt; 1.0</code>（换手率超过 100%，理论上小盘股可能发生）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="financial_report">financial_report 校验<a class="headerlink" href="#financial_report" title="Permanent link">#</a></h2>
+<h3 id="hard_1">HARD<a class="headerlink" href="#hard_1" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><code>period</code> 格式 <code>YYYY[Q1\|Q2\|Q3\|Q4]</code></td>
+</tr>
+<tr>
+<td>F2</td>
+<td><code>ann_date &gt;= period 最后一天</code>（公告必在报告期之后）</td>
+</tr>
+<tr>
+<td>F3</td>
+<td><code>total_assets = total_liab + total_equity</code>（资产负债平衡，容差 &lt; 0.5%）</td>
+</tr>
+<tr>
+<td>F4</td>
+<td><code>total_assets &gt; 0</code></td>
+</tr>
+<tr>
+<td>F5</td>
+<td>同一 <code>(code, period)</code> 不允许重复（修订需走单独流程）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="soft_1">SOFT<a class="headerlink" href="#soft_1" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+<th>触发处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F6</td>
+<td><code>ann_date</code> 距 <code>period 最后一天</code> 超过 6 个月</td>
+<td>记录"披露异常迟"</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>关键字段（revenue, net_profit）相比上期变化 &gt; 200%</td>
+<td>记录"剧烈变化"</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>同 <code>(code, period)</code> 重新抓到的数据与已有不一致</td>
+<td>写入 <code>data/audit/financial_revisions.parquet</code> 并保留新版本</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="stock_basic">stock_basic 校验<a class="headerlink" href="#stock_basic" title="Permanent link">#</a></h2>
+<h3 id="hard_2">HARD<a class="headerlink" href="#hard_2" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td><code>code</code> 6 位且与 <code>exchange</code> 一致（SH 以 6 开头、SZ 以 0/3 开头、BJ 以 4/8 开头）</td>
+</tr>
+<tr>
+<td>B2</td>
+<td><code>total_share &gt;= float_share &gt; 0</code></td>
+</tr>
+<tr>
+<td>B3</td>
+<td><code>list_date &lt;= 当日</code>，<code>delist_date IS NULL OR delist_date &gt;= list_date</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="soft_2">SOFT<a class="headerlink" href="#soft_2" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>触发处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B4</td>
+<td>股票名称变化（如加 ST 标记）</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>行业分类变化</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="north_money">north_money 校验<a class="headerlink" href="#north_money" title="Permanent link">#</a></h2>
+<h3 id="hard_3">HARD<a class="headerlink" href="#hard_3" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td><code>hold_share &gt;= 0</code>，<code>hold_market_value &gt;= 0</code></td>
+</tr>
+<tr>
+<td>N2</td>
+<td><code>hold_ratio</code> 在 [0, 1] 范围</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_3">跨日一致性<a class="headerlink" href="#_3" title="Permanent link">#</a></h2>
+<h3 id="soft_3">SOFT<a class="headerlink" href="#soft_3" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>校验逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>当日 <code>open</code> 应在 <code>[前日 close × (1-涨停幅度), 前日 close × (1+涨停幅度)]</code> 范围内</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><code>total_share</code> 日变化 &gt; 5% 时记录（除权除息或定增）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_4">数据修订处理<a class="headerlink" href="#_4" title="Permanent link">#</a></h2>
+<p>A股财务、行业分类、股本等存在事后修订。处理原则：</p>
+<ol>
+<li>主表始终持有"最新版本"</li>
+<li>旧版本进入 <code>data/audit/{table}_revisions.parquet</code>，含 <code>(snapshot_at, fields_diff)</code></li>
+<li>任何修订触发告警</li>
+<li>回测代码使用 <code>as_of</code> 参数从 <code>audit/</code> 重建"当时可知"快照（避免未来函数）</li>
+</ol>
+<hr>
+<h2 id="_5">隔离区管理<a class="headerlink" href="#_5" title="Permanent link">#</a></h2>
+<p><code>data/quarantine/</code> 结构：</p>
+<div class="highlight"><pre><span></span><code>quarantine/
+├── kline_daily_qfq/
+│   └── {抓取日期}_{原因}.parquet
+└── financial/
+    └── ...
+</code></pre></div>
+
+<p>每周人工审阅一次（dashboard 提供"待审清单"页）。决定：</p>
+<ul>
+<li>修复后重抓：移回主流程</li>
+<li>数据源问题无法修复：标记并跳过</li>
+<li>误报：调整规则</li>
+</ul>
+<hr>
+<h2 id="_6">校验执行接口<a class="headerlink" href="#_6" title="Permanent link">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">src.data.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate</span><span class="p">,</span> <span class="n">ValidationResult</span>
+
+<span class="n">result</span><span class="p">:</span> <span class="n">ValidationResult</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span>
+    <span class="n">df</span><span class="o">=</span><span class="n">raw_df</span><span class="p">,</span>
+    <span class="n">schema_name</span><span class="o">=</span><span class="s2">&quot;kline_daily_qfq&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># result.passed: bool</span>
+<span class="c1"># result.hard_violations: list[ViolationReport]</span>
+<span class="c1"># result.soft_violations: list[ViolationReport]</span>
+<span class="c1"># result.clean_df: pd.DataFrame  # 通过校验的数据</span>
+<span class="c1"># result.quarantine_df: pd.DataFrame  # 进隔离区的数据</span>
+</code></pre></div>
+
+<hr>
+<h2 id="_7">规则维护<a class="headerlink" href="#_7" title="Permanent link">#</a></h2>
+<p>新增规则需要：</p>
+<ol>
+<li>在本文档登记（编号顺延）</li>
+<li>在 <code>src/data/validator/rules/{schema}.py</code> 实现</li>
+<li>添加单元测试</li>
+<li>在 PR 描述里说明触发场景与误报率预估</li>
+</ol>
+<p>废弃规则需要：</p>
+<ol>
+<li>标注 <code>[Deprecated since YYYY-MM-DD]</code></li>
+<li>至少保留一个版本周期再删除</li>
+</ol>
+    </article>
+  </main>
+</div>
+</body>
+</html>
