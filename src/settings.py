@@ -107,6 +107,23 @@ class FetcherConfig(BaseModel):
     retry_backoff: float = Field(default=2.0, ge=1.0)
     timeout: int = Field(default=30, ge=1)
     batch_size: int = Field(default=100, ge=1)
+    # 数据源策略：akshare（默认，单源）/ tushare（仅主源）/ fallback（双源容灾）
+    source_strategy: Literal["akshare", "tushare", "fallback"] = "akshare"
+    # Tushare 限频（每分钟），按会员等级配置；TushareFetcher 内部按 / 60 转 QPS
+    tushare_rate_limit_per_min: int = Field(default=500, ge=1)
+    # FallbackFetcher 累计降级告警阈值（1 小时内 ≥ 此值触发 WARNING）
+    fallback_alert_threshold_per_hour: int = Field(default=5, ge=1)
+
+
+class TushareConfig(BaseModel):
+    """Tushare 凭证。
+
+    放顶层（而非嵌在 FetcherConfig 内）的原因：
+    - 与既有 config/secrets.example.yaml 的 tushare.token 约定保持一致
+    - 未来非 fetcher 用途（独立财务客户端、指数组件等）可复用同一凭证
+    """
+
+    token: str | None = None
 
 
 class LocaleConfig(BaseModel):
@@ -227,6 +244,7 @@ class Settings(BaseSettings):
     data: DataPathsConfig = Field(default_factory=DataPathsConfig)
     duckdb: DuckDBConfig = Field(default_factory=DuckDBConfig)
     fetcher: FetcherConfig = Field(default_factory=FetcherConfig)
+    tushare: TushareConfig = Field(default_factory=TushareConfig)
     locale: LocaleConfig = Field(default_factory=LocaleConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     scheduler: SchedulerConfig = Field(default_factory=SchedulerConfig)
@@ -277,6 +295,7 @@ __all__ = [
     "RiskConfig",
     "SchedulerConfig",
     "Settings",
+    "TushareConfig",
     "get_settings",
     "paths",
     "settings",

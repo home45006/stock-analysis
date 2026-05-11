@@ -19,6 +19,7 @@ import streamlit as st  # type: ignore[import-not-found]
 
 from apps._charts import grouped_curves, histogram, timeseries
 from apps._data_access import (
+    attach_names,
     demo_banner,
     demo_factor_panel,
     demo_ic_series,
@@ -69,11 +70,11 @@ colA, colB = st.columns(2)
 with colA:
     st.markdown("### Top 10 高暴露")
     top = panel.nlargest(10, factor_choice)[["code", factor_choice]].reset_index(drop=True)
-    st.dataframe(top, use_container_width=True, hide_index=True)
+    st.dataframe(attach_names(top), use_container_width=True, hide_index=True)
 with colB:
     st.markdown("### Bottom 10 低暴露")
     bot = panel.nsmallest(10, factor_choice)[["code", factor_choice]].reset_index(drop=True)
-    st.dataframe(bot, use_container_width=True, hide_index=True)
+    st.dataframe(attach_names(bot), use_container_width=True, hide_index=True)
 
 
 # IC 时序

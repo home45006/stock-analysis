@@ -32,6 +32,37 @@ def load_basic() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=300)
+def code_name_map() -> dict[str, str]:
+    """code → 中文名 字典；缺数据时返回空。"""
+    basic = load_basic()
+    if basic.empty or "name" not in basic.columns:
+        return {}
+    return dict(zip(basic["code"].astype(str), basic["name"].astype(str), strict=False))
+
+
+def code_label(code: str, mapping: dict[str, str] | None = None) -> str:
+    """渲染成 ``000001 平安银行``；无名称时只显示 code。"""
+    m = mapping if mapping is not None else code_name_map()
+    name = m.get(str(code), "")
+    return f"{code} {name}" if name else str(code)
+
+
+def attach_names(df: pd.DataFrame, code_col: str = "code") -> pd.DataFrame:
+    """在 ``code`` 列后插入 ``name`` 列。已有 ``name`` 时填补空值。"""
+    if df.empty or code_col not in df.columns:
+        return df
+    m = code_name_map()
+    out = df.copy()
+    names = out[code_col].astype(str).map(m).fillna("")
+    if "name" in out.columns:
+        out["name"] = out["name"].astype(str).where(out["name"].astype(str) != "", names)
+    else:
+        idx = list(out.columns).index(code_col) + 1
+        out.insert(idx, "name", names)
+    return out
+
+
+@st.cache_data(ttl=300)
 def load_calendar() -> pd.DataFrame:
     path = get_settings().data.processed / "calendar.parquet"
     if not path.exists():
@@ -143,7 +174,15 @@ def demo_signals(as_of: date) -> pd.DataFrame:
         "机械",
     ]
     rows = []
-    pool = [f"{rng.integers(60, 69)}{rng.integers(1000, 9999):04d}" for _ in range(20)]
+    # 优先使用真实 stock_basic 的代码池，找不到时再退化到随机 6 位代码
+    basic = load_basic()
+    real_codes = basic["code"].astype(str).tolist() if not basic.empty else []
+    if real_codes:
+        # 用 numpy Generator.choice 取 20 个不重复
+        size = min(20, len(real_codes))
+        pool = list(rng.choice(real_codes, size=size, replace=False))
+    else:
+        pool = [f"{rng.integers(60, 69)}{rng.integers(1000, 9999):04d}" for _ in range(20)]
     for i, code in enumerate(pool):
         rows.append(
             {
@@ -279,6 +318,9 @@ def demo_banner() -> None:
 
 
 __all__ = [
+    "attach_names",
+    "code_label",
+    "code_name_map",
     "demo_banner",
     "demo_factor_panel",
     "demo_ic_series",
