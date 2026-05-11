@@ -14,6 +14,9 @@ import streamlit as st  # type: ignore[import-not-found]
 
 from apps._charts import candlestick, factor_radar, industry_pie
 from apps._data_access import (
+    attach_names,
+    code_label,
+    code_name_map,
     demo_banner,
     demo_kline,
     demo_signals,
@@ -56,8 +59,13 @@ colL, colR = st.columns([2, 1])
 with colL:
     st.markdown("### Top 关注列表")
     df = signals_df.sort_values("score", ascending=False).reset_index(drop=True)
+    df = attach_names(df)
     df.insert(0, "排名", range(1, len(df) + 1))
-    cols_to_show = [c for c in ["排名", "code", "score", "strategy", "industry", "reason"] if c in df.columns]
+    cols_to_show = [
+        c
+        for c in ["排名", "code", "name", "score", "strategy", "industry", "reason"]
+        if c in df.columns
+    ]
     st.dataframe(df[cols_to_show], use_container_width=True, hide_index=True, height=500)
 
 with colR:
@@ -73,9 +81,11 @@ if signals_df.empty:
     st.info("无可钻取的股票")
     st.stop()
 
+_name_map = code_name_map()
 selected = st.selectbox(
-    "选择代码",
+    "选择股票",
     signals_df.sort_values("score", ascending=False)["code"].tolist(),
+    format_func=lambda c: code_label(c, _name_map),
 )
 
 # K 线
@@ -85,7 +95,10 @@ kline = load_kline(selected, start, end) if not is_demo_mode() else pd.DataFrame
 if kline.empty:
     kline = demo_kline(selected, days=180)
 
-st.plotly_chart(candlestick(kline, title=f"{selected} 日 K 线（最近 180 天）"), use_container_width=True)
+st.plotly_chart(
+    candlestick(kline, title=f"{code_label(selected, _name_map)} 日 K 线（最近 180 天）"),
+    use_container_width=True,
+)
 
 # 信号原文 + 因子雷达
 colA, colB = st.columns([1, 1])
@@ -93,7 +106,7 @@ with colA:
     st.markdown("### 信号说明")
     sig = signals_df[signals_df["code"] == selected].iloc[0]
     st.markdown(
-        f"- **代码**：{sig['code']}\n"
+        f"- **股票**：{code_label(sig['code'], _name_map)}\n"
         f"- **加权分数**：{sig['score']:.2f}\n"
         f"- **策略**：{sig.get('strategy', '—')}\n"
         f"- **行业**：{sig.get('industry', '—')}\n"

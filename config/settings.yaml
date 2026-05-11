@@ -22,6 +22,11 @@ fetcher:
   retry_backoff: 2.0
   timeout: 30
   batch_size: 100
+  # 数据源策略：akshare（默认）/ tushare（仅主源）/ fallback（双源容灾）
+  # 切换到 tushare 或 fallback 前请先在 config/secrets.yaml 配置 tushare.token
+  source_strategy: fallback
+  tushare_rate_limit_per_min: 500     # 按 Tushare 会员等级调整
+  fallback_alert_threshold_per_hour: 5
 
 locale:
   timezone: "Asia/Shanghai"

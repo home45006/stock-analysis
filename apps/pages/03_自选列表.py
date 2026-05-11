@@ -18,6 +18,7 @@ import yaml
 
 from apps._charts import GREEN, RED, industry_pie, timeseries
 from apps._data_access import (
+    code_name_map,
     demo_banner,
     demo_kline,
     is_demo_mode,
@@ -64,6 +65,7 @@ basic = load_basic()
 industry_map = {}
 if not basic.empty and "industry_l1" in basic.columns:
     industry_map = dict(zip(basic["code"].astype(str), basic["industry_l1"].fillna("unknown"), strict=False))
+name_map = code_name_map()
 
 rows = []
 all_klines: dict[str, pd.DataFrame] = {}
@@ -81,6 +83,7 @@ for h in holdings:
     rows.append(
         {
             "代码": code,
+            "名称": name_map.get(code, ""),
             "行业": industry_map.get(code, "unknown") if industry_map else "unknown",
             "成本价": cost,
             "现价": price,
@@ -169,19 +172,20 @@ st.markdown("## ⚠️ 异动提醒")
 alerts = []
 for r in rows:
     code = r["代码"]
+    label = f"{code} {name_map.get(code, '')}".strip()
     kl = all_klines[code].sort_values("date").tail(20)
     if len(kl) >= 2:
         ret_1d = float(kl["close"].iloc[-1] / kl["close"].iloc[-2] - 1)
         if abs(ret_1d) >= 0.07:
-            alerts.append(f"📌 **{code}** 当日波动 {ret_1d:+.2%}")
+            alerts.append(f"📌 **{label}** 当日波动 {ret_1d:+.2%}")
         peak = float(kl["close"].max())
         cur = float(kl["close"].iloc[-1])
         if peak > 0 and (cur - peak) / peak <= -0.10:
-            alerts.append(f"📌 **{code}** 距 20 日高点回撤 {(cur - peak) / peak:+.2%}")
+            alerts.append(f"📌 **{label}** 距 20 日高点回撤 {(cur - peak) / peak:+.2%}")
     if r["浮盈%"] <= -0.10:
-        alerts.append(f"⛔ **{code}** 浮亏 {r['浮盈%']:+.2%}（建议复盘止损规则）")
+        alerts.append(f"⛔ **{label}** 浮亏 {r['浮盈%']:+.2%}（建议复盘止损规则）")
     if r["浮盈%"] >= 0.25:
-        alerts.append(f"🎯 **{code}** 浮盈 {r['浮盈%']:+.2%}（建议复盘止盈规则）")
+        alerts.append(f"🎯 **{label}** 浮盈 {r['浮盈%']:+.2%}（建议复盘止盈规则）")
 
 if alerts:
     for a in alerts:

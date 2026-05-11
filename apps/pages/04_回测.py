@@ -19,7 +19,7 @@ from apps._charts import (
     equity_curve,
     monthly_returns_heatmap,
 )
-from apps._data_access import demo_banner, list_backtest_runs
+from apps._data_access import attach_names, demo_banner, list_backtest_runs
 from src.backtest import BacktestConfig, run_backtest
 from src.strategies import discover_strategies
 
@@ -96,7 +96,7 @@ def _render_result(
     if trades is None or trades.empty:
         st.info("本次回测未产生交易")
     else:
-        st.dataframe(trades, use_container_width=True, hide_index=True, height=380)
+        st.dataframe(attach_names(trades), use_container_width=True, hide_index=True, height=380)
 
     if config is not None:
         with st.expander("配置 JSON"):
